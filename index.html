@@ -1,0 +1,1076 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>HyperSpeed Intake</title>
+<style>
+:root{
+  --bg:#0c0d10; --panel:#14161b; --panel2:#1a1d24; --line:#262a33;
+  --ink:#e8eaee; --dim:#9aa2b1; --faint:#6b7280;
+  --accent:#d4a24a; --accent2:#4a8fd4; --ok:#5aa469; --warn:#c98a3c;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink); font-family:var(--sans);
+  font-size:16px; line-height:1.55; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:720px; margin:0 auto; padding:32px 16px 96px}
+
+header{border-bottom:1px solid var(--line); padding-bottom:18px; margin-bottom:28px}
+.brand{font-family:var(--mono); font-size:13px; letter-spacing:.22em; color:var(--accent); text-transform:uppercase}
+h1{font-size:25px; line-height:1.25; margin:10px 0 6px; font-weight:600; letter-spacing:-.01em}
+.sub{color:var(--dim); font-size:14.5px; margin:0}
+
+.steps{display:flex; gap:6px; margin:22px 0 26px; font-family:var(--mono); font-size:11px; letter-spacing:.1em}
+.steps div{flex:1; padding:7px 4px; text-align:center; border:1px solid var(--line); color:var(--faint); border-radius:3px; text-transform:uppercase}
+.steps div.on{border-color:var(--accent); color:var(--accent)}
+.steps div.done{border-color:#2f3a2f; color:var(--ok)}
+
+section{display:none}
+section.on{display:block}
+
+fieldset{border:0; margin:0 0 30px; padding:0}
+legend{
+  font-family:var(--mono); font-size:11px; letter-spacing:.18em; color:var(--faint);
+  text-transform:uppercase; padding:0 0 12px; display:block; width:100%;
+  border-bottom:1px solid var(--line); margin-bottom:18px;
+}
+.q{margin-bottom:20px}
+.q > label, .qlabel{display:block; font-size:15px; margin-bottom:7px; font-weight:500}
+.hint{display:block; color:var(--faint); font-size:13px; margin:-2px 0 8px; font-weight:400}
+.opt{color:var(--faint); font-weight:400; font-size:13px}
+
+input[type=text],input[type=email],input[type=tel],input[type=date],input[type=number],select,textarea{
+  width:100%; background:var(--panel); color:var(--ink); border:1px solid var(--line);
+  border-radius:4px; padding:11px 12px; font-size:15px; font-family:inherit;
+}
+textarea{min-height:72px; resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none; border-color:var(--accent2)}
+select{appearance:none; background-image:linear-gradient(45deg,transparent 50%,var(--dim) 50%),linear-gradient(135deg,var(--dim) 50%,transparent 50%); background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%; background-size:5px 5px,5px 5px; background-repeat:no-repeat}
+
+.row{display:flex; gap:10px}
+.row > *{flex:1}
+.row.tight{gap:8px}
+
+.choices{display:flex; flex-direction:column; gap:7px}
+.choice{
+  display:flex; align-items:flex-start; gap:10px; padding:11px 13px; cursor:pointer;
+  background:var(--panel); border:1px solid var(--line); border-radius:4px; font-size:15px;
+}
+.choice:hover{border-color:#39404d}
+.choice input{margin:3px 0 0; accent-color:var(--accent)}
+.choice.sel{border-color:var(--accent); background:#1b1813}
+.choice span{flex:1}
+
+.role{border:1px solid var(--line); border-radius:5px; padding:16px; margin-bottom:12px; background:var(--panel2)}
+.role h4{margin:0 0 14px; font-family:var(--mono); font-size:11px; letter-spacing:.16em; color:var(--accent); text-transform:uppercase; display:flex; justify-content:space-between; align-items:center}
+.rm{background:none; border:0; color:var(--faint); cursor:pointer; font-family:var(--mono); font-size:11px; letter-spacing:.1em}
+.rm:hover{color:#c25}
+
+button.act{
+  background:var(--accent); color:#17130c; border:0; border-radius:4px; padding:13px 26px;
+  font-size:15px; font-weight:600; cursor:pointer; font-family:inherit;
+}
+button.act:hover{background:#e0ae55}
+button.ghost{
+  background:none; color:var(--dim); border:1px solid var(--line); border-radius:4px;
+  padding:13px 20px; font-size:15px; cursor:pointer; font-family:inherit;
+}
+button.ghost:hover{border-color:#39404d; color:var(--ink)}
+button.add{
+  background:none; color:var(--accent2); border:1px dashed #2f3a48; border-radius:4px;
+  padding:11px; width:100%; cursor:pointer; font-family:var(--mono); font-size:12px;
+  letter-spacing:.1em; text-transform:uppercase;
+}
+button.add:hover{border-color:var(--accent2)}
+.nav{display:flex; gap:10px; margin-top:34px; padding-top:22px; border-top:1px solid var(--line)}
+.nav .sp{flex:1}
+
+.err{color:#d4756b; font-size:13.5px; margin-top:14px; min-height:19px}
+
+/* ---- the read ---- */
+.weigh{background:var(--panel2); border:1px solid var(--line); border-radius:5px; padding:18px 20px; margin-bottom:28px}
+.weigh .t{font-family:var(--mono); font-size:11px; letter-spacing:.18em; color:var(--faint); text-transform:uppercase; margin-bottom:14px}
+.lay{display:grid; grid-template-columns:118px 1fr; gap:7px 14px; font-size:14.5px}
+.lay dt{font-family:var(--mono); font-size:11px; letter-spacing:.1em; color:var(--faint); text-transform:uppercase; padding-top:3px}
+.lay dd{margin:0; color:var(--ink)}
+
+.read h3{
+  font-family:var(--mono); font-size:11px; letter-spacing:.18em; color:var(--accent);
+  text-transform:uppercase; margin:32px 0 14px; padding-bottom:9px; border-bottom:1px solid var(--line);
+}
+.read p{margin:0 0 14px; font-size:15.5px}
+.bridge{
+  border-left:2px solid var(--accent); padding:2px 0 2px 16px; margin:4px 0 16px;
+  color:var(--ink); font-size:15.5px;
+}
+.rolehead{font-weight:600; font-size:15px; margin:20px 0 6px}
+.rolehead .c{color:var(--faint); font-weight:400}
+.consists{color:var(--dim); font-size:14px; margin:0 0 6px}
+.est{color:var(--faint); font-size:13px; font-style:italic; margin:10px 0 0}
+
+.fcard{background:var(--panel); border:1px solid var(--line); border-left:2px solid var(--warn); border-radius:4px; padding:13px 15px; margin-bottom:9px}
+.fcard .n{font-family:var(--mono); font-size:10.5px; letter-spacing:.14em; color:var(--warn); text-transform:uppercase; margin-bottom:5px}
+.fcard p{margin:0; font-size:14.5px}
+
+.syn{background:#131a14; border:1px solid #243026; border-radius:5px; padding:18px 20px; margin-top:28px}
+.syn p{margin:0; font-size:15.5px}
+
+.send{background:var(--panel2); border:1px solid var(--line); border-radius:5px; padding:20px; margin-top:28px; text-align:center}
+.send p{margin:0 0 14px; color:var(--dim); font-size:14.5px}
+.send button:disabled{opacity:.45; cursor:default}
+.sendmsg{margin-top:14px; font-size:14.5px; min-height:20px}
+.sendmsg.ok{color:var(--ok)}
+.sendmsg.bad{color:#d4756b}
+.sid{font-family:var(--mono); color:var(--accent); font-size:17px; letter-spacing:.08em}
+
+.rec{margin-top:40px; border-top:1px solid var(--line); padding-top:24px}
+.rec .t{font-family:var(--mono); font-size:11px; letter-spacing:.18em; color:var(--faint); text-transform:uppercase; margin-bottom:6px}
+.rec .note{color:var(--faint); font-size:13px; margin:0 0 12px}
+pre{
+  background:#0a0b0e; border:1px solid var(--line); border-radius:4px; padding:14px;
+  overflow-x:auto; font-family:var(--mono); font-size:12px; line-height:1.6; color:#b9c2d0; margin:0;
+}
+.tagline{font-family:var(--mono); font-size:13px; color:var(--accent); background:#17140e; border:1px solid #2e2518; border-radius:4px; padding:11px 13px; margin-bottom:10px; word-break:break-all}
+.tagline b{color:var(--faint); font-weight:400; letter-spacing:.12em; font-size:10.5px; display:block; text-transform:uppercase; margin-bottom:4px}
+
+@media (max-width:600px){
+  .row{flex-direction:column}
+  .lay{grid-template-columns:1fr; gap:2px}
+  .lay dd{margin-bottom:9px}
+  .steps div{font-size:9.5px; letter-spacing:.04em}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="brand">HyperSpeed</div>
+  <h1>What is your work actually asking of you?</h1>
+  <p class="sub">Fifteen questions. No account. You get the read on screen when you finish.</p>
+</header>
+
+<div class="steps">
+  <div id="s1" class="on">1 &middot; You</div>
+  <div id="s2">2 &middot; Work</div>
+  <div id="s3">3 &middot; Baseline</div>
+  <div id="s4">The read</div>
+</div>
+
+<!-- ============ STEP 1 ============ -->
+<section id="step1" class="on">
+  <fieldset>
+    <legend>Identity</legend>
+    <div class="row">
+      <div class="q"><label for="f1">First name</label><input type="text" id="f1" autocomplete="given-name"></div>
+      <div class="q"><label for="f2">Last name</label><input type="text" id="f2" autocomplete="family-name"></div>
+    </div>
+    <div class="q"><label for="f3">Email</label><input type="email" id="f3" autocomplete="email"></div>
+    <div class="q"><label for="f4">Phone <span class="opt">optional</span></label><input type="tel" id="f4" autocomplete="tel"></div>
+    <div class="row">
+      <div class="q"><label for="f5">Date of birth</label><input type="date" id="f5"></div>
+      <div class="q"><label for="f6">Sex</label>
+        <select id="f6"><option value="">Select</option><option value="M">Male</option><option value="F">Female</option></select>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Who you are</legend>
+    <div class="q">
+      <span class="qlabel">Which best describes you?</span>
+      <div class="choices" id="popChoices"></div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Athletic history</legend>
+    <div class="q">
+      <span class="qlabel">Did you compete in organized sports?</span>
+      <div class="choices" id="competeChoices">
+        <label class="choice"><input type="radio" name="compete" value="Y"><span>Yes</span></label>
+        <label class="choice"><input type="radio" name="compete" value="N"><span>No</span></label>
+      </div>
+    </div>
+    <div id="sportBlock" style="display:none">
+      <div class="q"><label for="f9">Primary sport</label><select id="f9"></select></div>
+      <div class="q"><label for="f10">Highest level reached</label><select id="f10"></select></div>
+      <div class="q"><label for="f10b">Position <span class="opt">optional</span></label><input type="text" id="f10b" placeholder="Slot receiver"></div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Now</legend>
+    <div class="q">
+      <label for="f11">Days per week physically active</label>
+      <select id="f11">
+        <option value="">Select</option>
+        <option value="0">0</option><option value="1">1</option><option value="2">2</option>
+        <option value="3">3</option><option value="4">4</option><option value="5">5</option>
+        <option value="6">6</option><option value="7">7</option>
+      </select>
+    </div>
+    <div class="q">
+      <span class="qlabel">What are you trying to achieve?</span>
+      <div class="choices" id="goalChoices"></div>
+    </div>
+  </fieldset>
+
+  <div class="err" id="e1"></div>
+  <div class="nav"><div class="sp"></div><button class="act" onclick="go(2)">Continue</button></div>
+</section>
+
+<!-- ============ STEP 2 ============ -->
+<section id="step2">
+  <fieldset>
+    <legend>Your work</legend>
+    <p class="sub" style="margin-bottom:20px">
+      Most people have one role. Add as many as you actually hold.
+      This is the part nothing else measures.
+    </p>
+    <div id="roles"></div>
+    <button class="add" onclick="addRole()">+ add another role</button>
+  </fieldset>
+
+  <div class="err" id="e2"></div>
+  <div class="nav">
+    <button class="ghost" onclick="go(1)">Back</button><div class="sp"></div>
+    <button class="act" onclick="go(3)">Continue</button>
+  </div>
+</section>
+
+<!-- ============ STEP 3 ============ -->
+<section id="step3">
+  <fieldset>
+    <legend>Baseline</legend>
+    <p class="sub" style="margin-bottom:20px">
+      Unverified is fine. Type what you know and leave the rest blank.
+    </p>
+    <div class="row tight">
+      <div class="q"><label for="hft">Height</label>
+        <div class="row tight">
+          <input type="number" id="hft" placeholder="ft" min="3" max="8">
+          <input type="number" id="hin" placeholder="in" min="0" max="11">
+        </div>
+      </div>
+      <div class="q"><label for="wlb">Weight <span class="opt">lb</span></label><input type="number" id="wlb" min="50" max="600"></div>
+    </div>
+    <div class="row tight">
+      <div class="q"><label for="slp">Sleep per night <span class="opt">hours</span></label><input type="number" id="slp" step="0.25" min="2" max="14"></div>
+      <div class="q"><label for="wtr">Water per day <span class="opt">cups</span></label><input type="number" id="wtr" min="0" max="30"></div>
+    </div>
+    <div class="q">
+      <label for="str">Stress right now <span class="opt">1 is calm, 10 is maxed</span></label>
+      <select id="str"><option value="">Select</option></select>
+    </div>
+    <div class="q">
+      <span class="qlabel">Does work interfere with your sleep, meals or personal time?</span>
+      <div class="choices">
+        <label class="choice"><input type="radio" name="intf" value="Y"><span>Yes</span></label>
+        <label class="choice"><input type="radio" name="intf" value="N"><span>No</span></label>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Medical</legend>
+    <div class="q">
+      <label for="cond">Current conditions or diagnoses <span class="opt">type none if none</span></label>
+      <textarea id="cond" placeholder="None"></textarea>
+    </div>
+    <div class="q">
+      <label for="meds">Current medications or supplements</label>
+      <textarea id="meds" placeholder="None"></textarea>
+    </div>
+    <div class="q">
+      <label for="surg">Significant surgeries, lifetime</label>
+      <span class="hint">Be specific. This is the field that changes what we would ask of you.</span>
+      <textarea id="surg" placeholder="None"></textarea>
+    </div>
+    <div class="q">
+      <label for="inj">Significant injuries or accidents</label>
+      <textarea id="inj" placeholder="None"></textarea>
+    </div>
+    <div class="q">
+      <label for="pain">Current ongoing pain</label>
+      <textarea id="pain" placeholder="None"></textarea>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Numbers you already have <span class="opt" style="letter-spacing:0;text-transform:none">all optional</span></legend>
+    <div class="row tight">
+      <div class="q"><label for="rhr">Resting heart rate</label><input type="number" id="rhr" min="30" max="140"></div>
+      <div class="q"><label for="bfp">Body fat <span class="opt">%</span></label><input type="number" id="bfp" step="0.1" min="2" max="70"></div>
+    </div>
+    <div class="row tight">
+      <div class="q"><label for="sys">Blood pressure, systolic</label><input type="number" id="sys" min="70" max="250"></div>
+      <div class="q"><label for="dia">Diastolic</label><input type="number" id="dia" min="40" max="160"></div>
+    </div>
+    <div class="q"><label for="dev">Wearable <span class="opt">optional</span></label><input type="text" id="dev" placeholder="WHOOP, Garmin, Apple Watch, none"></div>
+  </fieldset>
+
+  <div class="err" id="e3"></div>
+  <div class="nav">
+    <button class="ghost" onclick="go(2)">Back</button><div class="sp"></div>
+    <button class="act" onclick="go(4)">See the read</button>
+  </div>
+</section>
+
+<!-- ============ STEP 4 ============ -->
+<section id="step4">
+  <div id="readOut"></div>
+  <div class="nav">
+    <button class="ghost" onclick="go(3)">Back</button><div class="sp"></div>
+  </div>
+</section>
+
+</div>
+
+<script>
+/* ============================================================
+   REFERENCE
+   Lifted unchanged from HyperSpeed_MASTER_REFERENCE,
+   dictionary v1.0, effective 2026-10-10.
+   The only text authored here is the `learning` line on a flag
+   and the `bridge` line on a group, which is what gets shown
+   to a subject in place of a demand score.
+   ============================================================ */
+var REF = {
+  POP: [
+    {code:"ADULT",    label:"I work for a living",            reads:"a working professional"},
+    {code:"ATH",      label:"I compete in a sport",           reads:"a competitive athlete"},
+    {code:"MILITARY", label:"I serve or respond for a living", reads:"a tactical professional"},
+    {code:"STUDENT",  label:"I am a student",                 reads:"a student"}
+  ],
+  GOAL: [
+    {code:"LONG",  label:"Aging and longevity",        display:"GOAL-LONG"},
+    {code:"REHAB", label:"Rehabilitation",             display:"GOAL-REHAB"},
+    {code:"SPORT", label:"Sport-specific performance", display:"GOAL-SPORT"},
+    {code:"JOB",   label:"Job-specific performance",   display:"GOAL-JOB"},
+    {code:"TOTAL", label:"Total optimization",         display:"GOAL-TOTAL"}
+  ],
+  SPORT: [
+    {code:"FB",label:"Football"},{code:"BKB",label:"Basketball"},{code:"BSB",label:"Baseball"},
+    {code:"SOC",label:"Soccer"},{code:"TF",label:"Track and Field"},{code:"HKY",label:"Hockey"},
+    {code:"LAX",label:"Lacrosse"}
+  ],
+  LEVEL: [
+    {code:"PRO",label:"Professional"},{code:"D1",label:"NCAA Division 1"},
+    {code:"D2",label:"NCAA Division 2"},{code:"D3",label:"NCAA Division 3"},
+    {code:"NAIA",label:"NAIA"},{code:"JUCO",label:"Junior college"},
+    {code:"HS",label:"High school"},{code:"REC",label:"Recreational"},
+    {code:"MIL",label:"Military"},{code:"NA",label:"Competed, but none of these fit"}
+  ],
+  AGE: [
+    {code:"A1",label:"13-17",min:13,max:17,says:"Still developing. Recovery is rarely the limiting factor at this age, so total volume is what gets watched."},
+    {code:"A2",label:"18-24",min:18,max:24,says:"Peak tolerance. You absorb more now than you will later, which is why what you build now holds."},
+    {code:"A3",label:"25-34",min:25,max:34,says:"The decade where recovery starts to matter more than effort. Most people add work and responsibility here faster than they subtract anything."},
+    {code:"A4",label:"35-44",min:35,max:44,says:"Capacity holds, recovery narrows. The margin for a short night or a heavy week is smaller than it was."},
+    {code:"A5",label:"45-54",min:45,max:54,says:"Maintaining strength and tissue quality matters more than peaking. Consistency outperforms intensity from here."},
+    {code:"A6",label:"55-65",min:55,max:65,says:"Strength and balance protect independence. The language shifts from performance to capacity."},
+    {code:"A7",label:"66+",  min:66,max:200,says:"Function is the goal. What you can still do matters more than what you can add."}
+  ],
+  OCC: [
+    {option:"Law Enforcement / First Responders / Private Security", abbr:"LE",    group:"TACTICAL"},
+    {option:"Military Contractor / Operator",                       abbr:"MCO",   group:"TACTICAL"},
+    {option:"Construction / Trades",                                abbr:"CN",    group:"TRADES"},
+    {option:"Energy & Utilities",                                   abbr:"EU",    group:"TRADES"},
+    {option:"Agriculture & Forestry",                               abbr:"AFR",   group:"TRADES"},
+    {option:"Tech, Finance, Legal",                                 abbr:"TE+LF", group:"CORP"},
+    {option:"Government & Public Administration",                   abbr:"GP",    group:"CORP"},
+    {option:"Media & Communications",                               abbr:"MC",    group:"CORP"},
+    {option:"Insurance",                                            abbr:"IN",    group:"CORP"},
+    {option:"Real Estate & Property Management",                     abbr:"RE",    group:"CORP"},
+    {option:"Investor",                                             abbr:"IV",    group:"CORP"},
+    {option:"Healthcare",                                           abbr:"HC",    group:"HEALTH"},
+    {option:"Veterinary & Animal Services",                         abbr:"VA",    group:"HEALTH"},
+    {option:"Education",                                            abbr:"ED",    group:"EDU"},
+    {option:"Health & Fitness / Coaching / Sports Business",        abbr:"HF+AB", group:"SPORTS"},
+    {option:"Transportation & Logistics",                           abbr:"TL",    group:"TRANS"},
+    {option:"Aviation",                                             abbr:"AV",    group:"TRANS"},
+    {option:"Hospitality & Food Service",                           abbr:"HSF",   group:"HOSP"},
+    {option:"Barber / Hair Stylist",                                abbr:"BA HS", group:"HOSP"},
+    {option:"Arts & Entertainment",                                 abbr:"AE",    group:"ARTS"},
+    {option:"Student",                                              abbr:"ST",    group:"STUDENT"},
+    {option:"Graduate Student",                                     abbr:"GR ST", group:"STUDENT"},
+    {option:"Stay-at-Home Parent",                                  abbr:"HP",    group:"HOME"}
+  ],
+  GROUP: {
+    TACTICAL:{name:"Tactical / First Responder",phys:5,cog:4,risk:5,ideal:"40-50",high:55,
+      bridge:"Intermittent maximal effort against timing you do not set, in gear, on shift work. That is the hardest structure in sport and nobody gets to taper for it.",
+      day:"Load-bearing equipment, shift rotation, sudden physical engagement, sustained situational awareness."},
+    TRADES:{name:"Trades & Manual Labor",phys:5,cog:3,risk:5,ideal:"40-50",high:55,
+      bridge:"Repeated submaximal lifting for eight hours. The total tonnage in a day exceeds most training weeks and none of it gets counted.",
+      day:"Bending, overhead work, repetitive tool use, uneven terrain, weather exposure."},
+    CORP:{name:"Corporate / Office / Knowledge Work",phys:2,cog:5,risk:3,ideal:"35-45",high:50,
+      bridge:"The bus ride, not the game. Hours of stillness with the attention demand still running.",
+      day:"Seated screen work, calls, documentation, multitasking, information load."},
+    HEALTH:{name:"Healthcare & Clinical",phys:4,cog:5,risk:4,ideal:"36-48",high:55,
+      bridge:"A twelve hour shift moves closer to a match than to a desk, and it repeats three or four times a week with no taper and no bye week.",
+      day:"Patient handling, continuous walking, critical decisions, long shifts, night rotation."},
+    EDU:{name:"Education & Public Sector",phys:2,cog:4,risk:3,ideal:"35-45",high:50,
+      bridge:"Performing for an audience that did not choose to be there, several times a day, then the work that follows you home.",
+      day:"Standing instruction, voice use, attention management, planning outside hours."},
+    SPORTS:{name:"Fitness & Sports",phys:5,cog:4,risk:4,ideal:"30-45",high:50,
+      bridge:"A session you lead at intensity IS training. It shows up as strain whether or not you logged it as a workout.",
+      day:"Demonstration, spotting, standing, split shifts at the edges of the day."},
+    TRANS:{name:"Transport & Aviation",phys:3,cog:4,risk:4,ideal:"35-50",high:55,
+      bridge:"Stillness, vibration and vigilance for ten hours. There is no sport for this, which is exactly why nothing measures it.",
+      day:"Static seated posture, shift rotation, travel fatigue, loading at either end."},
+    HOSP:{name:"Food Service & Hospitality",phys:4,cog:3,risk:4,ideal:"30-45",high:50,
+      bridge:"A two hour rush is the closest thing to a competition period in any job on this list, and it happens twice a day.",
+      day:"Standing on hard floors, heat, rushed workflow, late finishes, few breaks."},
+    ARTS:{name:"Creative / Arts",phys:2,cog:4,risk:3,ideal:"25-40",high:50,
+      bridge:"Fixed positions held for hours, and deadline weeks that behave like a competition block.",
+      day:"Irregular schedule, screen or stage fatigue, repetitive hand work, emotional labour."},
+    STUDENT:{name:"Student",phys:1,cog:4,risk:3,ideal:"30-40",high:50,
+      bridge:"Exam weeks are a competition block and nobody periodises around them.",
+      day:"Seated study, forward neck posture, deadline cycles, irregular sleep and meals."},
+    HOME:{name:"Home / Family Care",phys:3,cog:4,risk:4,ideal:"40-50",high:60,
+      bridge:"Lifting an increasing load several hundred times a day on interrupted sleep, with no shift change and no relief.",
+      day:"Repeated lifting and carrying, interrupted sleep, continuous attention, no scheduled rest."}
+  },
+  BAL: {
+    "PHYS-LED":"What your work asks for is mostly physical. The output is real, and it is the kind that produces fatigue without ever producing a workout.",
+    "COG-LED":"There is somewhat of a physical aspect, but far more of a cognitive one. Your body ends the day largely unused and your attention ends it spent, and those two do not recover the same way.",
+    "BOTH-HIGH":"Your work asks for both at once, physically and mentally, and it does not let them take turns. That is the hardest profile to recover from and the one least likely to be counted anywhere.",
+    "BOTH-MOD":"Moderate on both counts, which is the profile that hides best. No single day looks heavy, and the week still adds up.",
+    "LOW":"Your work asks relatively little of either system. That means what you do with the rest of the day is the whole story.",
+    "RISK-LED":"The defining feature of your work is not how hard it is, it is what it exposes you to. That gets counted separately, because it behaves differently."
+  },
+  HIST: {
+    PRO:"You played at a professional level. Your body carries a training history almost nobody filling this out has.",
+    D1:"You competed in Division 1. Your body remembers a standard it was held to, and your current week is almost certainly not built around it.",
+    D2:"You competed in college. Your body remembers a standard it was held to, which is a real advantage, and your current week is almost certainly not built around it.",
+    D3:"You competed in college. You know what being held to a standard feels like, which puts you ahead of most people starting out.",
+    NAIA:"You competed in college. You know what being held to a standard feels like, which puts you ahead of most people starting out.",
+    JUCO:"You competed in college. You know what being held to a standard feels like, which puts you ahead of most people starting out.",
+    HS:"You have been coached before and held to a standard. You know what structure feels like.",
+    MIL:"You have been held to a physical standard as a condition of your job. That is a different kind of athletic history and it counts.",
+    REC:"You have stayed active without anyone programming it. That is its own kind of discipline.",
+    NA:"You competed. The level matters less than the fact that you know what preparing for something feels like.",
+    NONE:"No competitive background, which is a clean slate rather than a gap. Nothing here assumes you used to be someone else."
+  },
+  ACT: {
+    H:"You train five or more days a week. That is the half of the picture that already gets measured, and it is the half this spends the least time on.",
+    M:"You train a few days a week. Enough to matter, not enough to be the dominant input, which means your work is probably the bigger variable.",
+    L:"You are training once a week or less right now. That is the honest starting point, and it is worth more than an optimistic one."
+  },
+  GOALSAYS: {
+    LONG:"You want to keep doing this for a long time. That points at recovery and tissue quality rather than at peaking.",
+    REHAB:"You are working back from something. Everything said here is bounded by that.",
+    SPORT:"You want to perform in a sport. The job then is to tell you honestly when your week cannot support what you are asking of it.",
+    JOB:"You want to perform at work. That is the thing this was actually built for, and almost nothing else treats it as a training target.",
+    TOTAL:"You want all of it. That is a fair answer and it means the honest constraint is your schedule, not your effort."
+  },
+  FLAG: [
+    {code:"MED-HC", name:"Medical condition on record",
+      learning:"You have told us about a condition or a medication. That stays on your record so that nothing suggested later ignores it."},
+    {code:"INJ-HST", name:"Injury history",
+      learning:"You carry an injury or surgery history. That is context rather than a limit, and it changes what would be asked of you more than how much."},
+    {code:"SLP-LW", name:"Sleep under six hours",
+      learning:"You are sleeping under six hours. Of everything on this form, that is the input that touches the most."},
+    {code:"WK-EXC", name:"Hours above the band",
+      learning:"You work more than sixty hours a week. That is the largest single thing in your week and almost nothing else measures it."},
+    {code:"ACT-LW", name:"Training once a week or less",
+      learning:"You are training once a week or less. Combined with what your job asks, that is worth knowing before anything gets prescribed."},
+    {code:"HYDR-LW", name:"Water at the low end",
+      learning:"Your water intake sits at the low end of the range we watch. It is the easiest thing on this page to move."},
+    {code:"BURN-LD", name:"Hours, stress and sleep together",
+      learning:"Your hours, your stress and your sleep are pointing the same direction at once. That combination gets watched more closely than any one of them alone."},
+    {code:"BMI-EX", name:"Height and weight at an end of the scale",
+      learning:"Your height and weight put you at an end of the scale where a real measurement is worth more than a calculation."},
+    {code:"BP-HYP", name:"Blood pressure above threshold",
+      learning:"The blood pressure you entered sits above the common threshold. Worth knowing, and worth a proper reading from a cuff rather than an estimate."},
+    {code:"HR-RHR", name:"Resting heart rate on the high side",
+      learning:"Your resting heart rate is on the higher side of the range we watch. It moves with conditioning, stress and sleep, which makes it one of the more responsive numbers you have."},
+    {code:"BF-HGH", name:"Body composition above the band",
+      learning:"The body composition figure you entered sits above the band we use. Unverified numbers move a lot, so this is a starting point rather than a finding."},
+    {code:"PAIN-LIM", name:"Pain that limits something",
+      learning:"You have pain that limits something. From here that gets tracked daily, because pain that changes tells us more than pain that is simply present."},
+    {code:"MULTI-ROLE", name:"More than one role",
+      learning:"You hold more than one role. They get added together rather than treating the main one as the whole picture, which is usually where the hours have been hiding."},
+    {code:"NO-ANCHOR", name:"No external schedule",
+      learning:"Nothing external sets your hours. That is an advantage on paper, and in practice it removes the anchor a sleep schedule holds onto."},
+    {code:"GAP-WORK", name:"Work outweighs training",
+      learning:"What your job asks of you outweighs what your training does. That is not a criticism. It is the most common thing found here and almost nothing else measures it."}
+  ]
+};
+
+/* ============================================================
+   BACK END
+   The publishable key is designed to live in page source.
+   Every subject table has row level security on with no read
+   policy for this key, so it can write and cannot read back.
+   ============================================================ */
+var SB = {
+  url: "https://lhjiczwpffxrfsscwtqx.supabase.co",
+  key: "sb_publishable_O8nIVHcxss0kmE3U0rnN1A_FSBHOSha"
+};
+
+/* ============================================================
+   STATE
+   In memory only until the subject presses send.
+   ============================================================ */
+var S = { roles: [] };
+var roleSeq = 0;
+
+/* ============================================================
+   BUILD THE FORM
+   ============================================================ */
+function opt(sel, items, placeholder){
+  var el = document.getElementById(sel);
+  var h = '<option value="">' + (placeholder||'Select') + '</option>';
+  for (var i=0;i<items.length;i++) h += '<option value="'+items[i].code+'">'+items[i].label+'</option>';
+  el.innerHTML = h;
+}
+function radios(container, name, items){
+  var h = '';
+  for (var i=0;i<items.length;i++)
+    h += '<label class="choice"><input type="radio" name="'+name+'" value="'+items[i].code+'"><span>'+items[i].label+'</span></label>';
+  document.getElementById(container).innerHTML = h;
+}
+
+radios('popChoices','pop',REF.POP);
+radios('goalChoices','goal',REF.GOAL);
+opt('f9', REF.SPORT, 'Select a sport');
+opt('f10', REF.LEVEL, 'Select a level');
+
+(function(){
+  var s = document.getElementById('str'), h = '<option value="">Select</option>';
+  for (var i=1;i<=10;i++) h += '<option value="'+i+'">'+i+'</option>';
+  s.innerHTML = h;
+})();
+
+/* highlight selected choice */
+document.addEventListener('change', function(e){
+  if (e.target.type === 'radio'){
+    var group = document.getElementsByName(e.target.name);
+    for (var i=0;i<group.length;i++){
+      var lab = group[i].closest('.choice');
+      if (lab) lab.className = group[i].checked ? 'choice sel' : 'choice';
+    }
+    if (e.target.name === 'compete')
+      document.getElementById('sportBlock').style.display = e.target.value === 'Y' ? 'block' : 'none';
+  }
+});
+
+/* ---- roles ---- */
+function addRole(){
+  var id = ++roleSeq;
+  var occ = '<option value="">Select your industry</option>';
+  for (var i=0;i<REF.OCC.length;i++)
+    occ += '<option value="'+REF.OCC[i].abbr+'">'+REF.OCC[i].option+'</option>';
+
+  var d = document.createElement('div');
+  d.className = 'role';
+  d.id = 'role'+id;
+  d.innerHTML =
+    '<h4><span>Role '+id+'</span>'+(id>1?'<button class="rm" onclick="rmRole('+id+')">remove</button>':'')+'</h4>'+
+    '<div class="q"><label>What is the role called?</label>'+
+      '<input type="text" id="rl'+id+'" placeholder="Bedside nurse, electrician, teacher"></div>'+
+    '<div class="q"><label>Which industry is it in?</label>'+
+      '<select id="ro'+id+'">'+occ+'</select></div>'+
+    '<div class="q"><label>Where, or who for? <span class="opt">optional</span></label>'+
+      '<input type="text" id="rc'+id+'" placeholder="Employer or setting"></div>'+
+    '<div class="row tight">'+
+      '<div class="q"><label>Hours per week</label>'+
+        '<input type="number" id="rh'+id+'" min="0" max="120" step="0.5"></div>'+
+      '<div class="q"><label>What sets your hours?</label>'+
+        '<select id="rs'+id+'">'+
+          '<option value="">Select</option>'+
+          '<option value="FIXED">A fixed schedule</option>'+
+          '<option value="ROTATE">Rotating or night shifts</option>'+
+          '<option value="SELF">I set them myself</option>'+
+        '</select></div>'+
+    '</div>';
+  document.getElementById('roles').appendChild(d);
+}
+function rmRole(id){
+  var el = document.getElementById('role'+id);
+  if (el) el.parentNode.removeChild(el);
+}
+addRole();
+
+/* ============================================================
+   NAVIGATION + VALIDATION
+   ============================================================ */
+function val(id){ var e=document.getElementById(id); return e ? e.value.trim() : ''; }
+function num(id){ var v=val(id); return v==='' ? null : parseFloat(v); }
+function radio(name){
+  var g=document.getElementsByName(name);
+  for (var i=0;i<g.length;i++) if (g[i].checked) return g[i].value;
+  return '';
+}
+
+function collect1(){
+  S.first = val('f1'); S.last = val('f2'); S.email = val('f3'); S.phone = val('f4');
+  S.dob = val('f5'); S.sex = val('f6');
+  S.pop = radio('pop');
+  S.competed = radio('compete');
+  S.sport = S.competed==='Y' ? val('f9') : '';
+  S.level = S.competed==='Y' ? val('f10') : '';
+  S.position = S.competed==='Y' ? val('f10b') : '';
+  S.daysActive = val('f11');
+  S.goal = radio('goal');
+
+  var m = [];
+  if (!S.first) m.push('first name');
+  if (!S.email || S.email.indexOf('@')<1) m.push('a valid email');
+  if (!S.dob) m.push('date of birth');
+  if (!S.sex) m.push('sex');
+  if (!S.pop) m.push('which best describes you');
+  if (!S.competed) m.push('whether you competed');
+  if (S.competed==='Y' && !S.sport) m.push('your primary sport');
+  if (S.competed==='Y' && !S.level) m.push('your highest level');
+  if (S.daysActive==='') m.push('days per week active');
+  if (!S.goal) m.push('what you are trying to achieve');
+  return m;
+}
+
+function collect2(){
+  S.roles = [];
+  var nodes = document.getElementById('roles').children;
+  for (var i=0;i<nodes.length;i++){
+    var id = nodes[i].id.replace('role','');
+    var abbr = val('ro'+id);
+    if (!abbr && !val('rl'+id)) continue;
+    var rec = null;
+    for (var j=0;j<REF.OCC.length;j++) if (REF.OCC[j].abbr===abbr) rec = REF.OCC[j];
+    S.roles.push({
+      label: val('rl'+id),
+      industry: rec ? rec.option : '',
+      abbr: abbr,
+      group: rec ? rec.group : '',
+      hours: num('rh'+id),
+      shift: val('rs'+id)
+    });
+  }
+  var m = [];
+  if (!S.roles.length) m.push('at least one role');
+  for (var k=0;k<S.roles.length;k++){
+    if (!S.roles[k].group) { m.push('an industry for every role'); break; }
+  }
+  for (var k2=0;k2<S.roles.length;k2++){
+    if (S.roles[k2].hours===null) { m.push('hours per week for every role'); break; }
+  }
+  return m;
+}
+
+function collect3(){
+  S.hft=num('hft'); S.hin=num('hin'); S.wlb=num('wlb');
+  S.sleep=num('slp'); S.water=num('wtr'); S.stress=num('str');
+  S.interferes=radio('intf');
+  S.cond=val('cond'); S.meds=val('meds'); S.surg=val('surg');
+  S.inj=val('inj'); S.pain=val('pain');
+  S.rhr=num('rhr'); S.bfp=num('bfp'); S.sys=num('sys'); S.dia=num('dia');
+  S.device=val('dev');
+  return [];
+}
+
+function go(n){
+  var msgs = [];
+  if (n>1) { msgs = collect1(); if (msgs.length){ err('e1',msgs); show(1); return; } }
+  if (n>2) { msgs = collect2(); if (msgs.length){ err('e2',msgs); show(2); return; } }
+  if (n>3) { collect3(); derive(); renderRead(); }
+  err('e1',[]); err('e2',[]); err('e3',[]);
+  show(n);
+  window.scrollTo(0,0);
+}
+function err(id, msgs){
+  document.getElementById(id).textContent =
+    msgs.length ? 'Still needed: ' + msgs.join(', ') + '.' : '';
+}
+function show(n){
+  for (var i=1;i<=4;i++){
+    document.getElementById('step'+i).className = (i===n ? 'on' : '');
+    var t = document.getElementById('s'+i);
+    t.className = i===n ? 'on' : (i<n ? 'done' : '');
+  }
+}
+
+/* ============================================================
+   DERIVATION
+   The tag, per CODE_DICTIONARY v1.0.
+   POP > AGE > ACT > SPORT-LEVEL > GOAL. Flags are not in it.
+   ============================================================ */
+function ageFrom(dob){
+  var d = new Date(dob + 'T00:00:00'), n = new Date();
+  var a = n.getFullYear() - d.getFullYear();
+  var mo = n.getMonth() - d.getMonth();
+  if (mo < 0 || (mo === 0 && n.getDate() < d.getDate())) a--;
+  return a;
+}
+function bracketFor(age){
+  for (var i=0;i<REF.AGE.length;i++)
+    if (age >= REF.AGE[i].min && age <= REF.AGE[i].max) return REF.AGE[i];
+  return null;
+}
+function actFor(days){
+  var d = parseInt(days,10);
+  if (d >= 5) return 'H';
+  if (d >= 2) return 'M';
+  return 'L';
+}
+function labelOf(list, code){
+  for (var i=0;i<list.length;i++) if (list[i].code===code) return list[i].label;
+  return code;
+}
+function displayOf(list, code){
+  for (var i=0;i<list.length;i++) if (list[i].code===code) return list[i].display || list[i].code;
+  return code;
+}
+
+function derive(){
+  var D = {};
+  D.age = ageFrom(S.dob);
+  var br = bracketFor(D.age);
+  D.ageBracket = br ? br.code : '';
+  D.ageSays = br ? br.says : '';
+  D.ageLabel = br ? br.label : '';
+  D.act = actFor(S.daysActive);
+
+  /* ---- the tag ---- */
+  D.stored = [S.pop, D.ageBracket, D.act, S.sport||'', S.level||'', S.goal].join('|');
+  var parts = [S.pop, D.ageBracket, 'ACT-' + (D.act==='H'?'HIGH':D.act==='M'?'MOD':'LOW')];
+  if (S.sport) parts.push(S.level ? S.sport + '-' + S.level : S.sport);
+  parts.push(displayOf(REF.GOAL, S.goal));
+  D.display = parts.join(' · ');
+
+  /* ---- occupational load. the group score is an ESTIMATE ---- */
+  var ph=0, cg=0, rk=0, hrs=0, overIdeal=false, selfSet=false, rotate=false;
+  for (var i=0;i<S.roles.length;i++){
+    var r = S.roles[i], g = REF.GROUP[r.group];
+    if (!g) continue;
+    var h = r.hours || 0;
+    r.phys=g.phys; r.cog=g.cog; r.risk=g.risk; r.jfs=g.phys+g.cog+g.risk;
+    r.groupName=g.name; r.bridge=g.bridge; r.dayIs=g.day;
+    ph += h*g.phys; cg += h*g.cog; rk += h*g.risk; hrs += h;
+    if (h > g.high) overIdeal = true;
+    if (r.shift==='SELF') selfSet = true;
+    if (r.shift==='ROTATE') rotate = true;
+  }
+  D.physLoad=ph; D.cogLoad=cg; D.riskLoad=rk; D.hours=hrs;
+  D.overIdeal=overIdeal; D.selfSet=selfSet; D.rotate=rotate;
+
+  var physHigh = ph > 130, cogHigh = cg > 155;
+  var physLow  = ph < 50,  cogLow  = cg < 70;
+  if (!physHigh && !cogHigh && rk > ph && rk > cg) D.bal = 'RISK-LED';
+  else if (physHigh && cogHigh)   D.bal = 'BOTH-HIGH';
+  else if (physHigh)              D.bal = 'PHYS-LED';
+  else if (cogHigh)               D.bal = 'COG-LED';
+  else if (physLow && cogLow)     D.bal = 'LOW';
+  else                            D.bal = 'BOTH-MOD';
+
+  /* ---- flags. computed here, never scored to the subject ---- */
+  var F = [];
+  function raise(code, observed, field){ F.push({code:code, observed:observed, field:field}); }
+
+  var said = function(t){
+    if (!t) return false;
+    var x = t.toLowerCase().trim();
+    return x !== '' && x !== 'none' && x !== 'n/a' && x !== 'na' && x !== 'no' && x !== 'none.';
+  };
+
+  if (said(S.cond) || said(S.meds)) raise('MED-HC', 'declared', 'conditions / medications');
+  if (said(S.surg) || said(S.inj))  raise('INJ-HST', 'declared', 'surgeries / injuries');
+  if (said(S.pain))                 raise('PAIN-LIM', 'declared', 'current ongoing pain');
+  if (S.sleep !== null && S.sleep < 6)  raise('SLP-LW', S.sleep + ' h', 'sleep per night');
+  if (hrs > 60)                     raise('WK-EXC', hrs + ' h/wk', 'hours across all roles');
+  if (D.act === 'L')                raise('ACT-LW', S.daysActive + ' d/wk', 'days per week active');
+  if (S.water !== null && S.water <= 5) raise('HYDR-LW', S.water + ' cups', 'water per day');
+
+  var burnA = (hrs >= 51) || (S.interferes === 'Y');
+  var burnB = (S.stress !== null && S.stress >= 7);
+  if (burnA && burnB)               raise('BURN-LD', 'composite', 'hours + stress + sleep');
+
+  if (S.hft !== null && S.wlb !== null){
+    var inch = S.hft*12 + (S.hin||0);
+    if (inch > 0){
+      D.bmi = Math.round((703 * S.wlb / (inch*inch)) * 10) / 10;
+      var hi = S.sex==='F' ? 32.5 : 33, lo = S.sex==='F' ? 16.4 : 16.9;
+      if (D.bmi >= hi || D.bmi <= lo) raise('BMI-EX', D.bmi, 'height and weight');
+    }
+  }
+  if (S.sys !== null && S.sys >= 130) raise('BP-HYP', S.sys + ' systolic', 'blood pressure');
+  else if (S.dia !== null && S.dia >= 85) raise('BP-HYP', S.dia + ' diastolic', 'blood pressure');
+  if (S.rhr !== null && S.rhr >= 85)  raise('HR-RHR', S.rhr + ' bpm', 'resting heart rate');
+  if (S.bfp !== null){
+    var bfLimit = S.sex==='F' ? 40 : 30;
+    if (S.bfp >= bfLimit) raise('BF-HGH', S.bfp + '%', 'body fat');
+  }
+  if (S.roles.length > 1)           raise('MULTI-ROLE', S.roles.length + ' roles', 'your work');
+  if (selfSet && S.roles.length===1) raise('NO-ANCHOR', 'self-set hours', 'what sets your hours');
+
+  /* work outweighs training: a rough honest comparison */
+  var trainDays = parseInt(S.daysActive,10) || 0;
+  if (hrs >= 40 && trainDays <= 4 && (ph > 100 || cg > 120))
+    raise('GAP-WORK', 'work ' + hrs + ' h vs ' + trainDays + ' sessions', 'hours against training');
+
+  D.flags = F;
+  S.D = D;
+}
+
+/* ============================================================
+   THE READ
+   No demand numbers. No code string in the body. No severity.
+   ============================================================ */
+function esc(s){
+  return String(s===null||s===undefined?'':s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function flagMeta(code){
+  for (var i=0;i<REF.FLAG.length;i++) if (REF.FLAG[i].code===code) return REF.FLAG[i];
+  return null;
+}
+function hoursWord(h){
+  if (h < 30) return 'part of a week';
+  if (h < 45) return 'a full working week';
+  if (h <= 60) return 'more than a standard week';
+  return "two jobs' worth of hours";
+}
+function shiftWord(){
+  var D = S.D;
+  if (D.rotate) return 'rotating or overnight';
+  if (D.selfSet && S.roles.length===1) return 'set by you';
+  var f = false;
+  for (var i=0;i<S.roles.length;i++) if (S.roles[i].shift==='FIXED') f = true;
+  return f ? 'a fixed start' : 'mixed';
+}
+
+function renderRead(){
+  var D = S.D, h = [];
+
+  h.push('<div class="weigh"><div class="t">What we are weighing</div><dl class="lay">');
+  var popReads = S.pop;
+  for (var pi=0; pi<REF.POP.length; pi++) if (REF.POP[pi].code===S.pop) popReads = REF.POP[pi].reads;
+  h.push('<dt>You are</dt><dd>' + esc(popReads) + '</dd>');
+  h.push('<dt>Age bracket</dt><dd>' + esc(D.ageLabel) + '</dd>');
+  h.push('<dt>Your work</dt><dd>' + S.roles.length + (S.roles.length===1?' role, ':' roles, ') + esc(hoursWord(D.hours)) + '</dd>');
+  h.push('<dt>Your schedule</dt><dd>' + esc(shiftWord()) + '</dd>');
+  h.push('<dt>Your history</dt><dd>' + (S.competed==='Y' ? esc(labelOf(REF.LEVEL, S.level)) : 'no competitive background') + '</dd>');
+  h.push('</dl></div>');
+
+  h.push('<div class="read">');
+
+  h.push('<h3>What your work is asking for</h3>');
+  h.push('<p>' + esc(REF.BAL[D.bal]) + '</p>');
+
+  for (var i=0;i<S.roles.length;i++){
+    var r = S.roles[i];
+    if (!r.bridge) continue;
+    h.push('<div class="rolehead">' + esc(r.label || r.industry) +
+           '<span class="c">' + (r.hours ? ' &middot; about ' + r.hours + ' hours' : '') + '</span></div>');
+    h.push('<div class="bridge">' + esc(r.bridge) + '</div>');
+    h.push('<p class="consists">What it tends to involve: ' + esc(r.dayIs.charAt(0).toLowerCase() + r.dayIs.slice(1)) + '</p>');
+  }
+  h.push('<p class="est">That reading is an estimate from your industry, not a measurement of your specific job. ' +
+         'A coach replaces it with your real role once he knows you, and both get kept.</p>');
+
+  h.push('<h3>What you bring</h3>');
+  var histKey = S.competed==='Y' ? (S.level || 'NA') : 'NONE';
+  h.push('<p>' + esc(REF.HIST[histKey] || REF.HIST.NONE) + '</p>');
+  h.push('<p>' + esc(REF.ACT[D.act]) + '</p>');
+  h.push('<p>' + esc(REF.GOALSAYS[S.goal] || '') + '</p>');
+
+  h.push('<h3>Your age bracket</h3>');
+  h.push('<p>' + esc(D.ageSays) + '</p>');
+
+  if (D.flags.length){
+    h.push('<h3>What we are learning</h3>');
+    h.push('<p class="consists">These are things that stand out from what you gave us. ' +
+           'None of them is a verdict and none of them is necessarily a bad thing.</p>');
+    for (var k=0;k<D.flags.length;k++){
+      var m = flagMeta(D.flags[k].code);
+      if (!m || !m.learning) continue;
+      h.push('<div class="fcard"><div class="n">' + esc(m.name) + '</div><p>' + esc(m.learning) + '</p></div>');
+    }
+  }
+
+  h.push('<div class="syn"><p>' + esc(synopsis()) + '</p></div>');
+  h.push('</div>');
+
+  h.push('<div class="send" id="sendBox">' +
+         '<p>Nothing has been saved yet. Sending this opens your record and starts the seven days.</p>' +
+         '<button class="act" id="sendBtn" onclick="submitIntake()">Send this and start</button>' +
+         '<div class="sendmsg" id="sendMsg"></div></div>');
+
+  /* the record, on screen while we build. comes off before launch. */
+  h.push('<div class="rec"><div class="t">The record</div>');
+  h.push('<p class="note">This is exactly what gets written. It is on screen while the system is being built ' +
+         'so the derivation can be checked, and it comes off before this goes live.</p>');
+  h.push('<div class="tagline"><b>stored form</b>' + esc(D.stored) + '</div>');
+  h.push('<div class="tagline"><b>display form</b>' + esc(D.display) + '</div>');
+  h.push('<pre>' + esc(recordJSON()) + '</pre></div>');
+
+  document.getElementById('readOut').innerHTML = h.join('');
+}
+
+function synopsis(){
+  var D = S.D, tail =
+    ' Over the next seven days we will ask you five questions a day and start building the picture properly. ' +
+    'What you just read is what fifteen questions can say. It gets sharper the longer we have you.';
+
+  if (S.pop === 'ATH')
+    return 'Here is what we see. You already train like an athlete and you already measure it. What nobody has been adding to that is the work, and on your profile the work is substantial. The number you look at every morning has been scoring your training against a week that is half invisible.' + tail;
+  if (D.bal === 'COG-LED')
+    return 'Here is what we see. Your body finishes most days largely unused and your attention finishes them spent, and those two do not recover on the same schedule. Hours on a clock measure attendance, not exertion, which is why a day of hard thinking and a day of easy thinking look identical in every system you have tried.' + tail;
+  if (D.rotate || D.hours > 60)
+    return 'Here is what we see. The thing most likely to be limiting you is not your training and it is not your effort, it is your schedule. Your hours set your wake time, your wake time caps your sleep, and sleep is the one input here that touches everything else.' + tail;
+  if (D.bal === 'LOW')
+    return 'Here is what we see. Neither your work nor your training is currently the dominant input, which means there is more room in your week than most people who fill this out have. That is the easiest position to improve from and the one most often wasted.' + tail;
+  if (S.goal === 'REHAB')
+    return 'Here is what we see. You are working back from something, and your job has not paused while you do it. Most return plans account for training and ignore the hours a day that are not optional. Nothing here is a medical opinion.' + tail;
+  return 'Here is what we see. Your job is doing more to your body and your attention than your training is, and nothing you wear has been counting it. That is not a problem with your discipline. It is a measurement gap, and it is the specific one this was built to close.' + tail;
+}
+
+function recordJSON(){
+  var D = S.D;
+  var roles = [];
+  for (var i=0;i<S.roles.length;i++){
+    var r = S.roles[i];
+    roles.push({
+      role_label:r.label, industry_option:r.industry, abbr:r.abbr, group_code:r.group,
+      hours_per_week:r.hours, shift_pattern:r.shift,
+      phys:r.phys, cog:r.cog, risk:r.risk, jfs:r.jfs, score_source:'group'
+    });
+  }
+  var flags = [];
+  for (var k=0;k<D.flags.length;k++)
+    flags.push({flag_code:D.flags[k].code, observed:D.flags[k].observed, source_field:D.flags[k].field});
+
+  return JSON.stringify({
+    subject:{
+      first_name:S.first, last_name:S.last, email:S.email, phone:S.phone,
+      dob:S.dob, sex:S.sex,
+      pop:S.pop, age_bracket:D.ageBracket, act:D.act,
+      sport:S.sport||null, level:S.level||null, position:S.position||null, goal:S.goal,
+      tag_stored:D.stored, tag_display:D.display,
+      status:'INTAKE', tier:'FREE'
+    },
+    derived_internal:{
+      age:D.age, phys_load:D.physLoad, cog_load:D.cogLoad, risk_load:D.riskLoad,
+      hours_total:D.hours, balance:D.bal, bmi:(D.bmi===undefined?null:D.bmi)
+    },
+    subject_role:roles,
+    subject_flag:flags,
+    subject_profile:{
+      height_ft:S.hft, height_in:S.hin, weight_lb:S.wlb,
+      sleep_hours:S.sleep, water_cups:S.water, stress:S.stress,
+      work_interferes:S.interferes||null,
+      conditions:S.cond||null, medications:S.meds||null,
+      surgeries:S.surg||null, injuries:S.inj||null, pain:S.pain||null,
+      resting_hr:S.rhr, body_fat_pct:S.bfp,
+      bp_systolic:S.sys, bp_diastolic:S.dia, wearable:S.device||null
+    }
+  }, null, 2);
+}
+
+/* ============================================================
+   SUBMIT
+   One call to submit_intake. The server assigns the subject id
+   and writes subject, subject_role, subject_flag,
+   subject_profile and subject_availability in one transaction.
+   ============================================================ */
+function buildPayload(){
+  var D = S.D;
+
+  var roles = [];
+  for (var i=0;i<S.roles.length;i++){
+    var r = S.roles[i];
+    roles.push({
+      role_label:      r.label || r.industry,
+      context:         r.context || '',
+      industry_option: r.industry,
+      group_code:      r.group,
+      hours_per_week:  r.hours,
+      shift_pattern:   r.shift || '',
+      phys:r.phys, cog:r.cog, risk:r.risk, jfs:r.jfs
+    });
+  }
+
+  var flags = [];
+  for (var k=0;k<D.flags.length;k++)
+    flags.push({
+      flag_code:    D.flags[k].code,
+      source_field: D.flags[k].field,
+      observed:     String(D.flags[k].observed)
+    });
+
+  var raw = {
+    height_ft:S.hft, height_in:S.hin, weight_lb:S.wlb, bmi:(D.bmi===undefined?null:D.bmi),
+    sleep_hours:S.sleep, water_cups:S.water, stress:S.stress,
+    work_interferes:S.interferes, conditions:S.cond, medications:S.meds,
+    surgeries:S.surg, injuries:S.inj, pain:S.pain,
+    resting_hr:S.rhr, body_fat_pct:S.bfp,
+    bp_systolic:S.sys, bp_diastolic:S.dia, wearable:S.device,
+    phys_load:D.physLoad, cog_load:D.cogLoad, risk_load:D.riskLoad,
+    hours_total:D.hours, balance:D.bal, age:D.age
+  };
+  var profile = {};
+  for (var key in raw){
+    if (!raw.hasOwnProperty(key)) continue;
+    var v = raw[key];
+    if (v === null || v === undefined || v === '') continue;
+    profile[key] = String(v);
+  }
+
+  return {
+    subject:{
+      first_name:S.first, last_name:S.last, email:S.email, phone:S.phone,
+      dob:S.dob, sex:S.sex,
+      pop:S.pop, age_bracket:D.ageBracket, act:D.act,
+      sport:S.sport||'', level:S.level||'', position:S.position||'',
+      goal:S.goal, tag_stored:D.stored, tag_display:D.display,
+      days_active:S.daysActive
+    },
+    roles: roles,
+    flags: flags,
+    profile: profile
+  };
+}
+
+function submitIntake(){
+  var btn = document.getElementById('sendBtn');
+  var msg = document.getElementById('sendMsg');
+  btn.disabled = true;
+  btn.textContent = 'Sending';
+  msg.className = 'sendmsg';
+  msg.textContent = '';
+
+  fetch(SB.url + '/rest/v1/rpc/submit_intake', {
+    method: 'POST',
+    headers: {
+      'apikey': SB.key,
+      'Authorization': 'Bearer ' + SB.key,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ payload: buildPayload() })
+  })
+  .then(function(res){
+    return res.text().then(function(t){ return {ok:res.ok, status:res.status, body:t}; });
+  })
+  .then(function(r){
+    if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + r.body);
+    var sid = r.body.replace(/^"|"$/g, '');
+    S.subjectId = sid;
+    document.getElementById('sendBox').innerHTML =
+      '<p>Your record is open. The first question arrives tomorrow morning.</p>' +
+      '<div class="sid">' + esc(sid) + '</div>';
+  })
+  .catch(function(e){
+    btn.disabled = false;
+    btn.textContent = 'Try again';
+    msg.className = 'sendmsg bad';
+    msg.textContent = String(e.message || e);
+  });
+}
+</script>
+</body>
+</html>
