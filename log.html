@@ -1,0 +1,844 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>HyperSpeed · Daily Log</title>
+</head>
+<body>
+<style>
+:root{
+  --bg:#f6f6f4; --card:#ffffff; --ink:#15161a; --strong:#3a3832;
+  --dim:#78756f; --line:#e3e1dd; --line2:#eeece8;
+  --accent:#1f5fa8; --accent-ink:#ffffff; --accent-soft:#eaf1fa;
+  --good:#2f7a57; --watch:#8a6100; --flag:#b8321f;
+  --r:14px; --mono:'SF Mono',SFMono-Regular,Consolas,'Liberation Mono',Menlo,monospace;
+  --ui:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+}
+:root[data-theme="dark"]{
+  --bg:#0a0b0e; --card:#14161c; --ink:#f2f4f8; --strong:#d6d9e0;
+  --dim:#878c98; --line:#242832; --line2:#1c1f27;
+  --accent:#5a9bf0; --accent-ink:#06080c; --accent-soft:#16233a;
+  --good:#5fb389; --watch:#d6a44a; --flag:#e0685a;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0a0b0e; --card:#14161c; --ink:#f2f4f8; --strong:#d6d9e0;
+    --dim:#878c98; --line:#242832; --line2:#1c1f27;
+    --accent:#5a9bf0; --accent-ink:#06080c; --accent-soft:#16233a;
+    --good:#5fb389; --watch:#d6a44a; --flag:#e0685a;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);
+  font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px 48px}
+
+/* header */
+header{position:sticky;top:0;z-index:20;background:var(--bg);
+  padding:18px 0 12px;border-bottom:1px solid var(--line)}
+.hrow{display:flex;align-items:center;gap:11px}
+.badge{width:32px;height:32px;border-radius:9px;background:var(--accent);
+  color:var(--accent-ink);font-family:var(--mono);font-size:15px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;flex:none}
+.htit{font-size:16px;font-weight:700;letter-spacing:-.2px}
+.hsub{font-family:var(--mono);font-size:10px;color:var(--dim);
+  letter-spacing:.6px;margin-top:2px}
+.theme{margin-left:auto;width:30px;height:30px;border-radius:50%;
+  border:1px solid var(--line);background:var(--card);color:var(--dim);
+  font-size:13px;cursor:pointer;flex:none}
+
+/* progress rail */
+.rail{display:flex;gap:5px;margin-top:13px}
+.rail i{flex:1;height:3px;border-radius:2px;background:var(--line);
+  transition:background .25s}
+.rail i.on{background:var(--accent)}
+
+/* question card */
+.q{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  padding:18px 17px 19px;margin-top:14px}
+.qh{display:flex;align-items:flex-start;gap:11px;margin-bottom:14px}
+.qn{width:22px;height:22px;border-radius:7px;background:var(--accent-soft);
+  color:var(--accent);font-family:var(--mono);font-size:11px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.qt{font-size:16px;font-weight:700;letter-spacing:-.2px}
+.qd{font-size:12.5px;color:var(--dim);margin-top:2px;line-height:1.4}
+
+/* fields */
+.fl{font-family:var(--mono);font-size:9.5px;letter-spacing:1.1px;
+  color:var(--dim);margin-bottom:6px;display:block}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.col{flex:1;min-width:120px}
+input[type=number],input[type=text],input[type=date],textarea{
+  width:100%;background:var(--bg);border:1px solid var(--line);
+  border-radius:10px;padding:12px 13px;font-family:var(--ui);font-size:17px;
+  color:var(--ink);outline:none;transition:border-color .15s}
+input:focus,textarea:focus{border-color:var(--accent)}
+textarea{font-size:15px;min-height:76px;resize:vertical;line-height:1.5}
+input::placeholder,textarea::placeholder{color:var(--dim);opacity:.65}
+.unit{font-family:var(--mono);font-size:10px;color:var(--dim);margin-top:5px}
+
+/* stepper */
+.step{display:flex;align-items:center;gap:0;border:1px solid var(--line);
+  border-radius:10px;overflow:hidden;background:var(--bg)}
+.step button{width:46px;height:48px;border:0;background:transparent;
+  color:var(--accent);font-size:21px;font-weight:600;cursor:pointer;flex:none;
+  font-family:var(--ui);line-height:1}
+.step button:active{background:var(--accent-soft)}
+.step input{border:0;border-radius:0;text-align:center;background:transparent;
+  font-family:var(--mono);font-weight:600;padding:12px 0;
+  -moz-appearance:textfield}
+.step input::-webkit-outer-spin-button,.step input::-webkit-inner-spin-button{
+  -webkit-appearance:none;margin:0}
+
+/* pill choices */
+.pills{display:flex;gap:7px;flex-wrap:wrap}
+.pill{position:relative;flex:1;min-width:66px}
+.pill input{position:absolute;opacity:0;width:0;height:0}
+.pill span{display:flex;align-items:center;justify-content:center;
+  min-height:46px;padding:8px 6px;border:1px solid var(--line);border-radius:10px;
+  background:var(--bg);font-size:14px;font-weight:600;color:var(--strong);
+  cursor:pointer;text-align:center;line-height:1.25;transition:all .13s}
+.pill input:checked+span{background:var(--accent);border-color:var(--accent);
+  color:var(--accent-ink)}
+.pill input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+
+/* meter: the optimal expression of a spectrum */
+.meter{margin-top:4px}
+.mlab{display:flex;justify-content:space-between;align-items:baseline;
+  margin-bottom:7px}
+.mname{font-family:var(--mono);font-size:9.5px;letter-spacing:1.1px;color:var(--dim)}
+.mval{font-size:13px;font-weight:700;color:var(--ink)}
+.segs{display:flex;gap:4px}
+.seg{position:relative;flex:1}
+.seg input{position:absolute;opacity:0;width:0;height:0}
+.seg span{display:block;height:38px;border-radius:8px;border:1px solid var(--line);
+  background:var(--bg);cursor:pointer;transition:all .13s}
+/* the whole meter takes ONE colour, set by the level chosen. a filled meter
+   reads as a single state, never as a gradient of five different ones. */
+.segs.lv1 .seg.lit span{background:var(--flag);border-color:var(--flag)}
+.segs.lv2 .seg.lit span{background:var(--watch);border-color:var(--watch)}
+.segs.lv3 .seg.lit span{background:var(--watch);border-color:var(--watch)}
+.segs.lv4 .seg.lit span{background:var(--good);border-color:var(--good)}
+.segs.lv5 .seg.lit span{background:var(--good);border-color:var(--good)}
+.seg input:focus-visible~span{outline:2px solid var(--accent);outline-offset:2px}
+.mends{display:flex;justify-content:space-between;margin-top:6px;
+  font-family:var(--mono);font-size:9px;color:var(--dim);letter-spacing:.5px}
+
+/* say it instead */
+.talk{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  padding:16px 17px 17px;margin-top:14px}
+.trow{display:flex;align-items:center;gap:13px}
+.mic{width:52px;height:52px;border-radius:50%;border:0;background:var(--accent);
+  color:var(--accent-ink);font-size:21px;cursor:pointer;flex:none;line-height:1;
+  display:flex;align-items:center;justify-content:center;transition:background .15s}
+.mic.live{background:var(--flag)}
+.mic:disabled{opacity:.4;cursor:default}
+.ttit{font-size:15px;font-weight:700;letter-spacing:-.2px}
+.tsub{font-size:12.5px;color:var(--dim);margin-top:2px;line-height:1.4}
+.heard{margin-top:13px;padding:12px 13px;background:var(--bg);border:1px solid var(--line);
+  border-radius:10px;font-size:14.5px;line-height:1.55;min-height:46px;
+  white-space:pre-wrap;color:var(--ink)}
+.heard:empty{display:none}
+.heard .partial{color:var(--dim)}
+.tclear{margin-top:9px;background:transparent;border:0;color:var(--dim);
+  font-size:12px;cursor:pointer;padding:0;font-family:var(--ui);text-decoration:underline}
+
+/* conditional reveal */
+.hide{display:none}
+.sub{margin-top:14px;padding-top:14px;border-top:1px solid var(--line2)}
+.sh{font-family:var(--mono);font-size:9.5px;letter-spacing:1.1px;
+  color:var(--dim);margin-bottom:9px}
+
+/* job rows */
+.job{display:flex;align-items:center;gap:11px;padding:9px 0;
+  border-bottom:1px solid var(--line2)}
+.job:last-child{border-bottom:0}
+.jtag{width:46px;font-family:var(--mono);font-size:11px;font-weight:700;
+  color:var(--strong);flex:none}
+.jname{flex:1;font-size:12.5px;color:var(--dim);line-height:1.3}
+.job .step{width:140px;flex:none}
+.job .step button{width:38px;height:42px;font-size:19px}
+.job .step input{font-size:15px;padding:10px 0}
+.total{display:flex;justify-content:space-between;align-items:baseline;
+  margin-top:13px;padding-top:12px;border-top:1px solid var(--line)}
+.tlab{font-family:var(--mono);font-size:9.5px;letter-spacing:1.1px;color:var(--dim)}
+.tval{font-size:22px;font-weight:700;letter-spacing:-.5px}
+
+/* submit */
+.go{width:100%;margin-top:18px;padding:17px;border:0;border-radius:13px;
+  background:var(--accent);color:var(--accent-ink);font-family:var(--ui);
+  font-size:15.5px;font-weight:700;letter-spacing:.3px;cursor:pointer}
+.go:disabled{opacity:.45;cursor:default}
+.note{font-size:12px;color:var(--dim);text-align:center;margin-top:11px;
+  line-height:1.5}
+.msg{margin-top:14px;padding:14px 15px;border-radius:11px;font-size:14px;
+  line-height:1.5;display:none}
+.msg.ok{display:block;background:var(--accent-soft);border:1px solid var(--accent);
+  color:var(--ink)}
+.msg.err{display:block;background:var(--card);border:1px solid var(--flag);
+  color:var(--ink)}
+
+/* done state */
+.done{text-align:center;padding:46px 20px}
+.dmark{width:56px;height:56px;border-radius:50%;background:var(--good);
+  color:#fff;font-size:27px;display:flex;align-items:center;justify-content:center;
+  margin:0 auto 18px}
+.dtit{font-size:22px;font-weight:700;letter-spacing:-.4px}
+.dsub{font-size:14px;color:var(--dim);margin-top:8px;line-height:1.55}
+.dlist{text-align:left;max-width:330px;margin:22px auto 0;
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  padding:15px 16px;font-size:13.5px;line-height:1.9}
+.dlist b{font-family:var(--mono);font-size:11px;color:var(--dim);
+  font-weight:400;display:inline-block;width:92px}
+.again{margin-top:20px;background:transparent;border:1px solid var(--line);
+  color:var(--dim);padding:11px 20px;border-radius:10px;font-size:13.5px;
+  cursor:pointer;font-family:var(--ui)}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="hrow">
+    <div class="badge">H</div>
+    <div>
+      <div class="htit" id="htit">Daily Log</div>
+      <div class="hsub" id="hsub">FIVE QUESTIONS</div>
+    </div>
+    <button class="theme" id="themeBtn" title="Light or dark">&#9680;</button>
+  </div>
+  <div class="rail" id="rail"><i></i><i></i><i></i><i></i><i></i></div>
+</header>
+
+<div id="form">
+
+  <!-- date -->
+  <div class="q">
+    <label class="fl">WHICH DAY</label>
+    <input type="date" id="qdate">
+    <div class="unit">Defaults to today. Change it to log a day you missed.</div>
+  </div>
+
+  <!-- say it instead -->
+  <div class="talk hide" id="talk">
+    <div class="trow">
+      <button class="mic" id="mic" title="Talk">&#9679;</button>
+      <div>
+        <div class="ttit" id="ttit">Say it instead</div>
+        <div class="tsub" id="tsub">Talk the day through the way you always have.
+          Hours, what you trained, sleep, how you feel. It gets parsed the same
+          as the fields below.</div>
+      </div>
+    </div>
+    <div class="heard" id="heard"></div>
+    <button class="tclear hide" id="tclear">Clear what I said</button>
+  </div>
+
+  <!-- 1 sleep -->
+  <div class="q" data-q="0">
+    <div class="qh"><div class="qn">1</div><div>
+      <div class="qt">Hours slept</div>
+      <div class="qd">The night that just ended.</div></div></div>
+    <div class="step" style="max-width:200px">
+      <button type="button" data-nudge="sleep" data-by="-0.25">&minus;</button>
+      <input type="number" id="sleep" step="0.25" min="0" max="16" placeholder="&mdash;">
+      <button type="button" data-nudge="sleep" data-by="0.25">+</button>
+    </div>
+    <div class="unit">HOURS &middot; QUARTER-HOUR STEPS</div>
+  </div>
+
+  <!-- 2 recovery -->
+  <div class="q" data-q="1">
+    <div class="qh"><div class="qn">2</div><div>
+      <div class="qt">Recovery, and how you feel</div>
+      <div class="qd">Leave the device blank if you do not have one. Your own read is
+        the one that counts.</div></div></div>
+    <div class="row">
+      <div class="col">
+        <label class="fl">DEVICE SCORE</label>
+        <input type="number" id="recdev" min="0" max="100" placeholder="&mdash;">
+      </div>
+      <div class="col">
+        <label class="fl">HOW YOU FEEL</label>
+        <input type="number" id="recown" min="0" max="100" placeholder="&mdash;">
+      </div>
+    </div>
+    <div class="unit">0 TO 100</div>
+  </div>
+
+  <!-- 3 work -->
+  <div class="q" data-q="2">
+    <div class="qh"><div class="qn">3</div><div>
+      <div class="qt">Hours worked, by job</div>
+      <div class="qd">Clocked hours. Note the worked split below if it differs.</div></div></div>
+    <div id="jobs"></div>
+    <div class="total"><span class="tlab">TOTAL CLOCKED</span>
+      <span class="tval" id="wtot">0 h</span></div>
+    <div class="sub">
+      <div class="sh">WORKED, IF DIFFERENT FROM CLOCKED</div>
+      <input type="text" id="worked" placeholder="e.g. H2F 8 clocked, 6 worked">
+    </div>
+  </div>
+
+  <!-- 4 activity -->
+  <div class="q" data-q="3">
+    <div class="qh"><div class="qn">4</div><div>
+      <div class="qt">What you trained</div>
+      <div class="qd">A lift must say upper, lower or full. That is what makes a
+        training week readable.</div></div></div>
+    <div class="pills" style="max-width:240px">
+      <label class="pill"><input type="radio" name="trained" value="Y"><span>Trained</span></label>
+      <label class="pill"><input type="radio" name="trained" value="N"><span>Did not</span></label>
+    </div>
+
+    <div id="trainBox" class="hide">
+      <div class="sub">
+        <div class="sh">RUN</div>
+        <div class="row">
+          <div class="col"><label class="fl">MILES</label>
+            <input type="number" id="runmi" step="0.01" min="0" placeholder="&mdash;"></div>
+          <div class="col"><label class="fl">MINUTES</label>
+            <input type="number" id="runmin" step="0.1" min="0" placeholder="&mdash;"></div>
+        </div>
+        <div class="unit" id="pacehint">PACE FILLS IN</div>
+      </div>
+
+      <div class="sub">
+        <div class="sh">LIFT &middot; IT HAS TO SAY WHICH</div>
+        <div class="pills">
+          <label class="pill"><input type="radio" name="region" value="FULL"><span>Full body</span></label>
+          <label class="pill"><input type="radio" name="region" value="LOWER"><span>Lower</span></label>
+          <label class="pill"><input type="radio" name="region" value="SPLIT"><span>Split</span></label>
+          <label class="pill"><input type="radio" name="region" value=""><span>No lift</span></label>
+        </div>
+        <div id="splitBox" class="hide" style="margin-top:9px">
+          <div class="pills" style="max-width:220px">
+            <label class="pill"><input type="radio" name="split" value="PUSH"><span>Push</span></label>
+            <label class="pill"><input type="radio" name="split" value="PULL"><span>Pull</span></label>
+          </div>
+        </div>
+        <div class="row" style="margin-top:9px">
+          <div class="col"><label class="fl">MINUTES</label>
+            <input type="number" id="liftmin" step="1" min="0" placeholder="&mdash;"></div>
+        </div>
+      </div>
+
+      <div class="sub">
+        <div class="sh">ANYTHING ELSE</div>
+        <input type="text" id="other"
+          placeholder="hoops 17 min, sauna 9 min, ruck 4 mi">
+      </div>
+    </div>
+  </div>
+
+  <!-- 5 fuel and water -->
+  <div class="q" data-q="4">
+    <div class="qh"><div class="qn">5</div><div>
+      <div class="qt">Fuel and water</div>
+      <div class="qd">Neither is scored and neither feeds the battery. They sit in
+        the record so that when something drops there is context to read it against.</div></div></div>
+
+    <div class="row" style="margin-bottom:16px">
+      <div class="col" style="max-width:200px">
+        <label class="fl">MEALS</label>
+        <div class="step">
+          <button type="button" data-nudge="meals" data-by="-1">&minus;</button>
+          <input type="number" id="meals" step="1" min="0" max="9" placeholder="&mdash;">
+          <button type="button" data-nudge="meals" data-by="1">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="meter" id="mFuel"></div>
+    <div class="meter" id="mWater" style="margin-top:17px"></div>
+  </div>
+
+  <!-- note -->
+  <div class="q">
+    <label class="fl">ANYTHING ELSE WORTH KNOWING</label>
+    <textarea id="note" placeholder="Pain, soreness, a bad night, something at work. Optional."></textarea>
+  </div>
+
+  <button class="go" id="go">LOG THE DAY</button>
+  <div class="note" id="who">Partial is fine. A day with only hours on it is still worth having.</div>
+  <div class="msg" id="msg"></div>
+</div>
+
+<div id="done" class="hide"></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- the subject's standing week. the skeleton that makes the
+     daily answer a correction rather than an interview. ---------- */
+  /* Filled from the subject's own intake roles via day_context.
+     Until that answers, the form shows one neutral row so the page is
+     never blank and never claims someone else's employer. */
+  var JOBS = [{tag:"WORK", name:"Loading your week\u2026", days:[], typ:{}}];
+  var CTX  = null;
+
+  var FUEL = ["Barely ate","Under-fuelled","A bit short","Enough","Fully fuelled"];
+  var WATER= ["Barely drank","Short","A bit short","Enough","Well hydrated"];
+
+  var $ = function(id){ return document.getElementById(id); };
+  var S = { fuel:null, water:null };
+
+  /* ---------- theme ---------- */
+  try{
+    var saved = localStorage.getItem("hs-log-theme");
+    if (saved) document.documentElement.setAttribute("data-theme", saved);
+  }catch(e){}
+  $("themeBtn").onclick = function(){
+    var cur = document.documentElement.getAttribute("data-theme");
+    if (!cur) cur = matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light";
+    var next = cur === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try{ localStorage.setItem("hs-log-theme", next); }catch(e){}
+  };
+
+  /* ---------- date ---------- */
+  function iso(d){
+    return d.getFullYear() + "-" +
+      String(d.getMonth()+1).padStart(2,"0") + "-" +
+      String(d.getDate()).padStart(2,"0");
+  }
+  $("qdate").value = iso(new Date());
+  $("qdate").onchange = buildJobs;
+
+  /* ---------- jobs, pre-filled from the skeleton ---------- */
+  function buildJobs(){
+    var d = new Date($("qdate").value + "T12:00:00");
+    var dow = isNaN(d) ? new Date().getDay() : d.getDay();
+    var box = $("jobs");
+    box.textContent = "";
+    JOBS.forEach(function(j){
+      var pre = j.typ[dow];
+      var row = document.createElement("div");
+      row.className = "job";
+      var tag = document.createElement("div");
+      tag.className = "jtag"; tag.textContent = j.tag;
+      var nm = document.createElement("div");
+      nm.className = "jname"; nm.textContent = j.name;
+      var st = document.createElement("div");
+      st.className = "step";
+      var minus = document.createElement("button");
+      minus.type = "button"; minus.textContent = "−";
+      var inp = document.createElement("input");
+      inp.type = "number"; inp.step = "0.25"; inp.min = "0"; inp.max = "24";
+      inp.id = "w_" + j.tag;
+      inp.placeholder = "—";
+      if (pre != null) inp.value = pre;
+      var plus = document.createElement("button");
+      plus.type = "button"; plus.textContent = "+";
+      minus.onclick = function(){ bump(inp, -0.25); };
+      plus.onclick  = function(){ bump(inp,  0.25); };
+      inp.oninput = totals;
+      st.appendChild(minus); st.appendChild(inp); st.appendChild(plus);
+      row.appendChild(tag); row.appendChild(nm); row.appendChild(st);
+      box.appendChild(row);
+    });
+    totals();
+  }
+  function bump(inp, by){
+    var v = parseFloat(inp.value);
+    if (isNaN(v)) v = 0;
+    v = Math.round((v + by) * 100) / 100;
+    if (v < 0) v = 0;
+    inp.value = v;
+    totals(); rail();
+  }
+  function totals(){
+    var t = 0;
+    JOBS.forEach(function(j){
+      var e = $("w_" + j.tag);
+      var v = e ? parseFloat(e.value) : NaN;
+      if (!isNaN(v)) t += v;
+    });
+    $("wtot").textContent = (Math.round(t*100)/100) + " h";
+    rail();
+  }
+
+  /* ---------- steppers ---------- */
+  Array.prototype.forEach.call(document.querySelectorAll("[data-nudge]"), function(b){
+    b.onclick = function(){
+      bump($(b.getAttribute("data-nudge")), parseFloat(b.getAttribute("data-by")));
+    };
+  });
+
+  /* ---------- meters ---------- */
+  function meter(host, name, labels, key){
+    var el = $(host);
+    el.textContent = "";
+    var head = document.createElement("div"); head.className = "mlab";
+    var nm = document.createElement("div"); nm.className = "mname"; nm.textContent = name;
+    var vl = document.createElement("div"); vl.className = "mval"; vl.textContent = "—";
+    head.appendChild(nm); head.appendChild(vl);
+    var segs = document.createElement("div"); segs.className = "segs";
+    for (var i = 1; i <= 5; i++){
+      (function(i){
+        var lab = document.createElement("label");
+        lab.className = "seg";
+        var r = document.createElement("input");
+        r.type = "radio"; r.name = key; r.value = String(i);
+        var sp = document.createElement("span");
+        sp.title = labels[i-1];
+        r.onchange = function(){
+          S[key] = i;
+          vl.textContent = labels[i-1];
+          segs.className = "segs lv" + i;
+          Array.prototype.forEach.call(segs.children, function(c, n){
+            if (n < i) c.classList.add("lit"); else c.classList.remove("lit");
+          });
+          rail();
+        };
+        lab.appendChild(r); lab.appendChild(sp);
+        segs.appendChild(lab);
+      })(i);
+    }
+    var ends = document.createElement("div"); ends.className = "mends";
+    var a = document.createElement("span"); a.textContent = labels[0].toUpperCase();
+    var b = document.createElement("span"); b.textContent = labels[4].toUpperCase();
+    ends.appendChild(a); ends.appendChild(b);
+    el.appendChild(head); el.appendChild(segs); el.appendChild(ends);
+  }
+  meter("mFuel",  "FUEL",  FUEL,  "fuel");
+  meter("mWater", "WATER", WATER, "water");
+
+  /* ---------- trained toggle ---------- */
+  Array.prototype.forEach.call(document.getElementsByName("trained"), function(r){
+    r.onchange = function(){
+      $("trainBox").className = r.value === "Y" ? "" : "hide";
+      rail();
+    };
+  });
+
+  /* ---------- pace hint ---------- */
+  function pace(){
+    var mi = parseFloat($("runmi").value), mn = parseFloat($("runmin").value);
+    if (!mi || !mn || mi <= 0){ $("pacehint").textContent = "PACE FILLS IN"; return; }
+    var p = mn / mi, m = Math.floor(p), s = Math.round((p - m) * 60);
+    if (s === 60){ m++; s = 0; }
+    $("pacehint").textContent = "PACE " + m + ":" + String(s).padStart(2,"0") + " / MI";
+  }
+  $("runmi").oninput = function(){ pace(); rail(); };
+  $("runmin").oninput = function(){ pace(); rail(); };
+
+  /* ---------- progress rail ---------- */
+  function answered(){
+    /* Spoken prose answers all five at once: the watcher parses it the same
+       way it has always parsed his dictation. */
+    if (SPOKEN) return [true, true, true, true, true];
+    var a = [];
+    a[0] = !!$("sleep").value;
+    a[1] = !!($("recdev").value || $("recown").value);
+    a[2] = JOBS.some(function(j){ var e = $("w_"+j.tag); return e && e.value !== ""; });
+    var t = document.querySelector('input[name=trained]:checked');
+    a[3] = !!t;
+    a[4] = !!(S.fuel || S.water || $("meals").value);
+    return a;
+  }
+  function rail(){
+    var a = answered(), bars = $("rail").children, n = 0;
+    for (var i = 0; i < 5; i++){
+      if (a[i]){ bars[i].className = "on"; n++; } else { bars[i].className = ""; }
+    }
+    $("hsub").textContent = n === 0 ? "FIVE QUESTIONS"
+      : n === 5 ? "ALL FIVE ANSWERED" : n + " OF 5 ANSWERED";
+  }
+  ["sleep","recdev","recown","meals","liftmin","other","worked","note"]
+    .forEach(function(id){ var e = $(id); if (e) e.oninput = rail; });
+  Array.prototype.forEach.call(document.getElementsByName("region"), function(r){
+    r.onchange = function(){
+      $("splitBox").className = r.value === "SPLIT" ? "" : "hide";
+      rail();
+    };
+  });
+
+  /* ---------- say it instead ----------
+     The reply watcher has always parsed his dictated prose, so the fastest
+     path is still his voice. This captures it and files it beside whatever
+     fields he did fill. Absent (older client, no permission) the card stays
+     hidden and the fields carry the day on their own. */
+  var SPOKEN = "";
+  (function(){
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return;                       // not offered here. stay hidden.
+    $("talk").className = "talk";
+    var rec = new SR(), live = false, partial = "";
+    rec.continuous = true; rec.interimResults = true; rec.lang = "en-US";
+
+    function paint(){
+      var h = $("heard");
+      h.textContent = SPOKEN;
+      if (partial){
+        var s = document.createElement("span");
+        s.className = "partial";
+        s.textContent = (SPOKEN ? " " : "") + partial;
+        h.appendChild(s);
+      }
+      $("tclear").className = SPOKEN ? "tclear" : "tclear hide";
+      rail();
+    }
+    function state(on){
+      live = on;
+      $("mic").className = on ? "mic live" : "mic";
+      $("mic").innerHTML = on ? "&#9632;" : "&#9679;";
+      $("ttit").textContent = on ? "Listening" : "Say it instead";
+    }
+    rec.onresult = function(e){
+      partial = "";
+      for (var i = e.resultIndex; i < e.results.length; i++){
+        var t = (e.results[i][0].transcript || "").trim();
+        if (!t) continue;
+        if (e.results[i].isFinal) SPOKEN = SPOKEN ? SPOKEN + " " + t : t;
+        else partial += (partial ? " " : "") + t;
+      }
+      paint();
+    };
+    rec.onend = function(){ state(false); partial = ""; paint(); };
+    rec.onerror = function(e){
+      state(false);
+      $("tsub").textContent = (e && e.error === "not-allowed")
+        ? "Microphone not allowed. Use the fields below, or reply to your daily email and talk into your phone."
+        : "Could not hear that. Use the fields below, or reply to the email.";
+    };
+    $("mic").onclick = function(){
+      if (live){ try{ rec.stop(); }catch(e){} return; }
+      try { rec.start(); state(true); } catch(e){ state(false); }
+    };
+    $("tclear").onclick = function(){ SPOKEN = ""; partial = ""; paint(); };
+  })();
+
+  /* ---------- payload ---------- */
+  function num(id){
+    var v = parseFloat(($(id)||{}).value);
+    return isNaN(v) ? null : v;
+  }
+  function build(){
+    var work = {}, tot = 0, any = false;
+    JOBS.forEach(function(j){
+      var v = num("w_" + j.tag);
+      if (v != null){ work[j.tag] = v; tot += v; any = true; }
+    });
+    var t = document.querySelector('input[name=trained]:checked');
+    var reg = document.querySelector('input[name=region]:checked');
+    var spl = document.querySelector('input[name=split]:checked');
+    var trained = t ? t.value === "Y" : null;
+    var runmi = num("runmi"), runmin = num("runmin");
+    var low = [];
+    if (num("sleep") == null) low.push("sleep not given");
+    if (num("recown") == null) low.push("his own read not given");
+    if (!any) low.push("no work hours given");
+    if (trained === null) low.push("trained yes/no not answered");
+    if (trained && runmi != null && (reg && reg.value) === undefined) {}
+    if (trained && !reg) low.push("lift region not stated");
+    if (!S.fuel && !S.water) low.push("fuel and water not given");
+
+    return {
+      date: $("qdate").value,
+      source: "web",
+      submitted_at: new Date().toISOString(),
+      sleep_hrs: num("sleep"),
+      recovery_device: num("recdev"),
+      recovery_own: num("recown"),
+      recovery_governing: num("recown") != null ? num("recown") : num("recdev"),
+      work: work,
+      total_clock_hrs: any ? Math.round(tot * 100) / 100 : null,
+      worked_split: ($("worked").value || "").trim() || null,
+      trained: trained,
+      run: (runmi != null || runmin != null)
+        ? { mi: runmi, min: runmin,
+            pace: (runmi && runmin) ? (function(){
+              var p = runmin/runmi, m = Math.floor(p), s = Math.round((p-m)*60);
+              if (s === 60){ m++; s = 0; }
+              return m + ":" + String(s).padStart(2,"0");
+            })() : null }
+        : null,
+      lift: (reg && reg.value)
+        ? { region: reg.value, split: (reg.value === "SPLIT" && spl) ? spl.value : null,
+            min: num("liftmin") }
+        : null,
+      other: ($("other").value || "").trim() || null,
+      meals: num("meals"),
+      fuel: S.fuel,
+      fuel_label: S.fuel ? FUEL[S.fuel-1] : null,
+      water: S.water,
+      water_label: S.water ? WATER[S.water-1] : null,
+      note: ($("note").value || "").trim() || null,
+      spoken: SPOKEN || null,
+      low_confidence: low
+    };
+  }
+
+  /* ---------- submit ---------- */
+  /* ---------- the subject's link ----------
+     ?k=<log_token> is the credential. It resolves to a subject_id
+     server-side inside a security-definer function, so this page never
+     holds a subject_id and cannot write against anyone else's record. */
+  var SB  = { url: "https://lhjiczwpffxrfsscwtqx.supabase.co", key: "sb_publishable_O8nIVHcxss0kmE3U0rnN1A_FSBHOSha" };
+  var KEY = (new URLSearchParams(location.search)).get("k") || "";
+
+  function rpc(fn, body){
+    return fetch(SB.url + "/rest/v1/rpc/" + fn, {
+      method: "POST",
+      headers: { apikey: SB.key, Authorization: "Bearer " + SB.key,
+                 "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    }).then(function(r){
+      return r.json().then(function(j){
+        if (!r.ok) throw Object.assign(new Error("http"), {code: r.status, body: j});
+        return j;
+      });
+    });
+  }
+
+  function show(kind, text){
+    var m = $("msg");
+    m.className = "msg " + kind;
+    m.textContent = text;
+  }
+
+  $("go").onclick = function(){
+    var p = build();
+    if (!p.date){ show("err", "Pick a day first."); return; }
+    if (!p.spoken && p.trained === true && !p.lift && !p.run && !p.other){
+      show("err", "You said you trained. Add the run, the lift and which kind, or whatever else it was.");
+      return;
+    }
+    if (!p.spoken && p.sleep_hrs == null && p.recovery_own == null &&
+        p.total_clock_hrs == null && p.trained === null && !p.fuel && !p.water){
+      show("err", "Nothing to file yet. Answer one thing, or hit the mic and talk it through.");
+      return;
+    }
+    $("go").disabled = true;
+    $("go").textContent = "SAVING…";
+    if (!KEY){
+      $("go").disabled = false; $("go").textContent = "LOG THE DAY";
+      show("err", "This page needs the personal link from your daily email. "
+         + "Open it from there, or just hit reply on the email and type your answers.");
+      return;
+    }
+    rpc("submit_day", { token: KEY, payload: p }).then(function(res){
+      if (res && res.ok === false){
+        $("go").disabled = false; $("go").textContent = "LOG THE DAY";
+        show("err", "That link is not recognised. Use the one in your latest daily "
+           + "email, or reply to the email instead and it lands the same way.");
+        return;
+      }
+      finish(p);
+    }).catch(function(e){
+      $("go").disabled = false;
+      $("go").textContent = "LOG THE DAY";
+      show("err", "That did not save. " + ((e && e.code) || "Try again") +
+        ". Nothing is lost \u2014 reply to your daily email and type it there instead.");
+    });
+  };
+
+  function line(k, v){
+    if (v === null || v === undefined || v === "") return "";
+    var b = document.createElement("b"); b.textContent = k;
+    var d = document.createElement("div");
+    d.appendChild(b);
+    d.appendChild(document.createTextNode(v));
+    return d;
+  }
+
+  function finish(p){
+    $("form").className = "hide";
+    var d = $("done");
+    d.className = "done";
+    d.textContent = "";
+    var mk = document.createElement("div");
+    mk.className = "dmark"; mk.textContent = "✓";
+    var t = document.createElement("div");
+    t.className = "dtit"; t.textContent = "Logged";
+    var s = document.createElement("div");
+    s.className = "dsub";
+    s.textContent = "Filed against " + p.date +
+      ". The next card will read it and adjust. Nothing else to do.";
+    d.appendChild(mk); d.appendChild(t); d.appendChild(s);
+
+    var box = document.createElement("div");
+    box.className = "dlist";
+    var rows = [
+      ["SLEEP", p.sleep_hrs != null ? p.sleep_hrs + " h" : null],
+      ["RECOVERY", p.recovery_device != null || p.recovery_own != null
+        ? (p.recovery_device != null ? p.recovery_device : "—") + " / " +
+          (p.recovery_own != null ? p.recovery_own : "—") : null],
+      ["WORK", p.total_clock_hrs != null ? p.total_clock_hrs + " h clocked" : null],
+      ["RUN", p.run && p.run.mi ? p.run.mi + " mi" +
+        (p.run.pace ? " at " + p.run.pace : "") : null],
+      ["LIFT", p.lift ? (p.lift.region === "FULL" ? "full body" :
+        p.lift.region === "SPLIT" ? "split" + (p.lift.split ? ", " + p.lift.split.toLowerCase() : "")
+        : p.lift.region.toLowerCase()) +
+        (p.lift.min ? ", " + p.lift.min + " min" : "") : null],
+      ["ALSO", p.other],
+      ["SPOKEN", p.spoken ? (p.spoken.length > 70 ? p.spoken.slice(0,70) + "…" : p.spoken) : null],
+      ["FUEL", p.fuel_label],
+      ["WATER", p.water_label]
+    ];
+    var n = 0;
+    rows.forEach(function(r){
+      var el = line(r[0], r[1]);
+      if (el){ box.appendChild(el); n++; }
+    });
+    if (n) d.appendChild(box);
+
+    if (p.low_confidence.length){
+      var g = document.createElement("div");
+      g.className = "dsub";
+      g.style.marginTop = "16px";
+      g.textContent = "Left open: " + p.low_confidence.join(", ") +
+        ". Reply to the card any time to fill them in.";
+      d.appendChild(g);
+    }
+
+    var again = document.createElement("button");
+    again.className = "again";
+    again.textContent = "Log another day";
+    again.onclick = function(){ location.reload(); };
+    d.appendChild(again);
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- boot ---------- */
+  buildJobs();
+  rail();
+
+  if (!KEY){
+    $("hsub").textContent = "LINK MISSING";
+    $("who").textContent = "Open this page from the link in your daily email so it "
+      + "knows who you are. You can always reply to the email instead.";
+  } else {
+    rpc("day_context", { token: KEY }).then(function(c){
+      if (!c || c.ok === false){
+        $("who").textContent = "That link is not recognised. Use the one in your "
+          + "latest daily email, or reply to the email instead.";
+        return;
+      }
+      CTX = c;
+      if (c.first_name) $("htit").textContent = c.first_name + "\u2019s day";
+      if (c.roles && c.roles.length){
+        JOBS = c.roles.map(function(r){
+          var per = r.hours ? Math.round((r.hours / 5) * 4) / 4 : null;
+          return { tag: r.tag, name: r.label + (r.org ? " \u00b7 " + r.org : ""),
+                   days: [1,2,3,4,5], typ: per ? {1:per,2:per,3:per,4:per,5:per} : {} };
+        });
+        buildJobs();
+      }
+      if (c.today){
+        $("who").textContent = "You already logged today. Anything you send now "
+          + "updates it rather than replacing it.";
+      }
+      rail();
+    }).catch(function(){
+      $("who").textContent = "Could not reach the record just now. Fill it in anyway "
+        + "and try again, or reply to your daily email.";
+    });
+  }
+})();
+</script>
+</body>
+</html>

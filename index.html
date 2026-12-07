@@ -5,332 +5,506 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>HyperSpeed Intake</title>
 <style>
-:root{
-  --bg:#0c0d10; --panel:#14161b; --panel2:#1a1d24; --line:#262a33;
-  --ink:#e8eaee; --dim:#9aa2b1; --faint:#6b7280;
-  --accent:#d4a24a; --accent2:#4a8fd4; --ok:#5aa469; --warn:#c98a3c;
-  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
-}
+
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
+:root{
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",sans-serif;
+  --r:14px; --r2:11px;
+  --bg:#08090c; --bg2:#0d0f14; --panel:#11141b; --panel2:#161a23;
+  --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.14);
+  --ink:#f4f6fa; --ink2:#c9d0dc; --dim:#8b94a5; --faint:#5d6676;
+  --accent:#f5b53f; --accent-ink:#1a1304;
+  --accent-wash:rgba(245,181,63,.09); --accent-line:rgba(245,181,63,.5);
+  --glow:0 0 0 4px rgba(245,181,63,.10);
+  --lift:0 1px 0 rgba(255,255,255,.04) inset;
+  --markfilter:none;
+}
+:root[data-theme="light"]{
+  --bg:#fbfbfd; --bg2:#f3f4f8; --panel:#ffffff; --panel2:#f7f8fb;
+  --line:rgba(8,12,24,.09); --line2:rgba(8,12,24,.18);
+  --ink:#0a0d14; --ink2:#394150; --dim:#656e7e; --faint:#8a93a2;
+  --accent:#9a6400; --accent-ink:#fff;
+  --accent-wash:rgba(154,100,0,.06); --accent-line:rgba(154,100,0,.45);
+  --glow:0 0 0 4px rgba(154,100,0,.09);
+  --lift:0 1px 2px rgba(10,13,20,.05);
+  --markfilter:invert(1);
+}
 body{
   background:var(--bg); color:var(--ink); font-family:var(--sans);
-  font-size:16px; line-height:1.55; -webkit-font-smoothing:antialiased;
+  font-size:16px; line-height:1.6; font-weight:400;
+  -webkit-font-smoothing:antialiased; letter-spacing:-.006em;
 }
-.wrap{max-width:720px; margin:0 auto; padding:32px 16px 96px}
+.wrap{max-width:690px; margin:0 auto; padding:30px 20px 60px}
 
-header{border-bottom:1px solid var(--line); padding-bottom:18px; margin-bottom:28px}
-.brand{font-family:var(--mono); font-size:13px; letter-spacing:.22em; color:var(--accent); text-transform:uppercase}
-h1{font-size:25px; line-height:1.25; margin:10px 0 6px; font-weight:600; letter-spacing:-.01em}
-.sub{color:var(--dim); font-size:14.5px; margin:0}
+/* theme toggle */
+.theme{
+  position:fixed; top:16px; right:16px; z-index:60; width:38px; height:38px;
+  border-radius:50%; border:1px solid var(--line2); background:var(--panel);
+  color:var(--dim); cursor:pointer; display:flex; align-items:center;
+  justify-content:center; box-shadow:var(--lift); transition:color .2s,border-color .2s;
+}
+.theme:hover{color:var(--accent); border-color:var(--accent-line)}
+.theme svg{width:17px; height:17px}
 
-.steps{display:flex; gap:6px; margin:22px 0 26px; font-family:var(--mono); font-size:11px; letter-spacing:.1em}
-.steps div{flex:1; padding:7px 4px; text-align:center; border:1px solid var(--line); color:var(--faint); border-radius:3px; text-transform:uppercase}
-.steps div.on{border-color:var(--accent); color:var(--accent)}
-.steps div.done{border-color:#2f3a2f; color:var(--ok)}
+/* masthead: mark level with the headline */
+header{display:flex; gap:18px; align-items:flex-start; margin:0 0 30px}
+.mark{width:48px; height:auto; flex:none; margin-top:4px; filter:var(--markfilter); opacity:.95}
+.hgroup{flex:1; min-width:0}
+.kicker{
+  font-family:var(--mono); font-size:10px; letter-spacing:.3em; color:var(--faint);
+  text-transform:uppercase; margin:0 0 9px;
+}
+h1{
+  font-size:clamp(26px,4.9vw,36px); line-height:1.08; font-weight:600;
+  letter-spacing:-.034em; margin:0 0 11px;
+}
+h1 em{font-style:normal; color:var(--accent)}
+.sub{color:var(--dim); font-size:15px; margin:0; line-height:1.55; max-width:48ch; font-weight:400}
+
+/* connected dots */
+.steps{display:flex; margin:0 0 36px}
+.steps .sp{flex:1; position:relative; text-align:center; padding:24px 4px 0; border:0}
+.steps .sp::before{
+  content:""; position:absolute; top:6px; left:50%; right:-50%; height:1px;
+  background:var(--line2); z-index:0;
+}
+.steps .sp:last-child::before{display:none}
+.steps .sp i{
+  position:absolute; top:0; left:50%; transform:translateX(-50%);
+  width:13px; height:13px; border-radius:50%; box-sizing:border-box;
+  border:1px solid var(--line2); background:var(--bg); z-index:1;
+  transition:all .3s cubic-bezier(.3,.8,.3,1);
+}
+.steps .sp b{
+  font-family:var(--mono); font-size:9px; letter-spacing:.17em; font-weight:400;
+  color:var(--faint); text-transform:uppercase; display:block;
+}
+.steps .sp.done::before{background:var(--accent)}
+.steps .sp.done i{border-color:var(--accent); background:var(--accent)}
+.steps .sp.done b{color:var(--dim)}
+.steps .sp.on i{border-color:var(--accent); background:var(--bg); box-shadow:var(--glow)}
+.steps .sp.on b{color:var(--accent)}
 
 section{display:none}
 section.on{display:block}
 
-fieldset{border:0; margin:0 0 30px; padding:0}
+fieldset{border:0; margin:0 0 34px; padding:0}
 legend{
-  font-family:var(--mono); font-size:11px; letter-spacing:.18em; color:var(--faint);
-  text-transform:uppercase; padding:0 0 12px; display:block; width:100%;
-  border-bottom:1px solid var(--line); margin-bottom:18px;
+  font-family:var(--mono); font-size:9.5px; letter-spacing:.26em; color:var(--faint);
+  text-transform:uppercase; padding:0 0 10px; display:block; width:100%;
+  border-bottom:1px solid var(--line); margin-bottom:20px;
 }
-.q{margin-bottom:20px}
-.q > label, .qlabel{display:block; font-size:15px; margin-bottom:7px; font-weight:500}
-.hint{display:block; color:var(--faint); font-size:13px; margin:-2px 0 8px; font-weight:400}
-.opt{color:var(--faint); font-weight:400; font-size:13px}
+.q{margin-bottom:22px}
+.q > label,.qlabel{display:block; font-size:16px; font-weight:550; margin-bottom:4px; letter-spacing:-.016em}
+.hint{display:block; color:var(--faint); font-size:13px; margin:0 0 11px; line-height:1.5; font-weight:400}
+.opt{color:var(--faint); font-weight:400; font-size:12.5px}
 
-input[type=text],input[type=email],input[type=tel],input[type=date],input[type=number],select,textarea{
-  width:100%; background:var(--panel); color:var(--ink); border:1px solid var(--line);
-  border-radius:4px; padding:11px 12px; font-size:15px; font-family:inherit;
+input[type=text],input[type=email],input[type=tel],input[type=date],
+input[type=number],input[type=month],select,textarea{
+  width:100%; background:var(--panel); color:var(--ink);
+  border:1px solid var(--line); border-radius:var(--r2); padding:13px 14px;
+  font-size:15.5px; font-family:inherit; box-shadow:var(--lift);
+  transition:border-color .18s, box-shadow .18s;
 }
-textarea{min-height:72px; resize:vertical}
-input:focus,select:focus,textarea:focus{outline:none; border-color:var(--accent2)}
-select{appearance:none; background-image:linear-gradient(45deg,transparent 50%,var(--dim) 50%),linear-gradient(135deg,var(--dim) 50%,transparent 50%); background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%; background-size:5px 5px,5px 5px; background-repeat:no-repeat}
-
+input::placeholder{color:var(--faint); opacity:.75}
+input:focus,select:focus,textarea:focus{outline:none; border-color:var(--accent-line); box-shadow:var(--glow)}
+textarea{min-height:74px; resize:vertical; line-height:1.55}
+select{
+  appearance:none; padding-right:38px;
+  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+  background-position:calc(100% - 19px) 51%,calc(100% - 14px) 51%;
+  background-size:5px 5px,5px 5px; background-repeat:no-repeat; color:var(--ink);
+}
 .row{display:flex; gap:10px}
 .row > *{flex:1}
 .row.tight{gap:8px}
 
-.choices{display:flex; flex-direction:column; gap:7px}
-.choice{
-  display:flex; align-items:flex-start; gap:10px; padding:11px 13px; cursor:pointer;
-  background:var(--panel); border:1px solid var(--line); border-radius:4px; font-size:15px;
+/* cards */
+.cards{display:grid; gap:8px}
+.cards.two{grid-template-columns:1fr 1fr}
+.cards.four{grid-template-columns:1fr 1fr}
+.cards.three{grid-template-columns:1fr 1fr 1fr}
+@media (max-width:540px){.cards.four,.cards.three{grid-template-columns:1fr 1fr}}
+.card{
+  position:relative; display:flex; align-items:center; gap:12px; cursor:pointer;
+  background:var(--panel); border:1px solid var(--line); border-radius:var(--r2);
+  padding:14px 15px; box-shadow:var(--lift);
+  transition:border-color .16s, background .16s, transform .16s;
 }
-.choice:hover{border-color:#39404d}
-.choice input{margin:3px 0 0; accent-color:var(--accent)}
-.choice.sel{border-color:var(--accent); background:#1b1813}
-.choice span{flex:1}
+.card:hover{border-color:var(--line2)}
+.card:active{transform:scale(.993)}
+.card input{position:absolute; opacity:0; pointer-events:none}
+.card svg{width:21px; height:21px; flex:none; color:var(--faint); transition:color .16s}
+.card .t{font-size:14.8px; font-weight:500; line-height:1.3}
+.card .d{display:block; font-size:12.5px; color:var(--faint); font-weight:400; margin-top:2px}
+.card.sel{border-color:var(--accent-line); background:var(--accent-wash); box-shadow:var(--glow)}
+.card.sel svg{color:var(--accent)}
 
-.role{border:1px solid var(--line); border-radius:5px; padding:16px; margin-bottom:12px; background:var(--panel2)}
-.role h4{margin:0 0 14px; font-family:var(--mono); font-size:11px; letter-spacing:.16em; color:var(--accent); text-transform:uppercase; display:flex; justify-content:space-between; align-items:center}
-.rm{background:none; border:0; color:var(--faint); cursor:pointer; font-family:var(--mono); font-size:11px; letter-spacing:.1em}
-.rm:hover{color:#c25}
+/* pills */
+.pills{display:flex; gap:6px; flex-wrap:wrap}
+.pill{
+  flex:1; min-width:38px; text-align:center; cursor:pointer; position:relative;
+  background:var(--panel); border:1px solid var(--line); border-radius:9px;
+  padding:11px 0; font-family:var(--mono); font-size:13.5px; box-shadow:var(--lift);
+  transition:all .16s;
+}
+.pill:hover{border-color:var(--line2)}
+.pill input{position:absolute; opacity:0; pointer-events:none}
+.pill.sel{border-color:var(--accent-line); background:var(--accent-wash); color:var(--accent)}
+.scalenote{display:flex; justify-content:space-between; margin-top:7px}
+.scalenote span{font-family:var(--mono); font-size:9.5px; letter-spacing:.14em; color:var(--faint); text-transform:uppercase}
 
-button.act{
-  background:var(--accent); color:#17130c; border:0; border-radius:4px; padding:13px 26px;
-  font-size:15px; font-weight:600; cursor:pointer; font-family:inherit;
+/* stepper */
+.step-n{display:flex; align-items:stretch; gap:0; max-width:190px}
+.step-n button{
+  width:44px; background:var(--panel); border:1px solid var(--line); color:var(--dim);
+  font-size:19px; cursor:pointer; font-family:inherit; line-height:1; transition:all .15s;
 }
-button.act:hover{background:#e0ae55}
-button.ghost{
-  background:none; color:var(--dim); border:1px solid var(--line); border-radius:4px;
-  padding:13px 20px; font-size:15px; cursor:pointer; font-family:inherit;
+.step-n button:first-child{border-radius:var(--r2) 0 0 var(--r2); border-right:0}
+.step-n button:last-child{border-radius:0 var(--r2) var(--r2) 0; border-left:0}
+.step-n button:hover{color:var(--accent); border-color:var(--line2)}
+.step-n input{border-radius:0; text-align:center; font-family:var(--mono); box-shadow:none}
+
+/* reveal */
+.reveal{border-left:1px solid var(--accent-line); padding-left:17px; margin-top:18px; animation:fade .28s ease}
+@keyframes fade{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+
+/* checkbox grid */
+.checks{display:grid; grid-template-columns:1fr 1fr; gap:7px}
+@media (max-width:540px){.checks{grid-template-columns:1fr}}
+.chk{
+  position:relative; display:flex; align-items:center; gap:10px; cursor:pointer;
+  background:var(--panel); border:1px solid var(--line); border-radius:9px;
+  padding:11px 13px; font-size:14.3px; box-shadow:var(--lift); transition:all .15s;
 }
-button.ghost:hover{border-color:#39404d; color:var(--ink)}
+.chk:hover{border-color:var(--line2)}
+.chk input{position:absolute; opacity:0; pointer-events:none}
+.chk .bx{
+  width:16px; height:16px; flex:none; border-radius:5px; border:1px solid var(--line2);
+  display:flex; align-items:center; justify-content:center; transition:all .15s;
+}
+.chk .bx::after{content:""; width:7px; height:7px; border-radius:2px; background:transparent; transition:background .15s}
+.chk.sel{border-color:var(--accent-line); background:var(--accent-wash)}
+.chk.sel .bx{border-color:var(--accent)}
+.chk.sel .bx::after{background:var(--accent)}
+
+/* repeating rows */
+.rowset{display:flex; flex-direction:column; gap:8px}
+.rrow{display:flex; gap:8px; align-items:center}
+.rrow select,.rrow input{margin:0}
+.rrow .x{
+  flex:none; width:38px; height:44px; border-radius:9px; border:1px solid var(--line);
+  background:var(--panel); color:var(--faint); cursor:pointer; font-size:17px; line-height:1;
+}
+.rrow .x:hover{color:#d4756b; border-color:var(--line2)}
 button.add{
-  background:none; color:var(--accent2); border:1px dashed #2f3a48; border-radius:4px;
-  padding:11px; width:100%; cursor:pointer; font-family:var(--mono); font-size:12px;
-  letter-spacing:.1em; text-transform:uppercase;
+  background:none; color:var(--accent); border:1px dashed var(--accent-line);
+  border-radius:9px; padding:11px; width:100%; cursor:pointer; font-family:var(--mono);
+  font-size:11px; letter-spacing:.12em; text-transform:uppercase; transition:background .15s;
 }
-button.add:hover{border-color:var(--accent2)}
-.nav{display:flex; gap:10px; margin-top:34px; padding-top:22px; border-top:1px solid var(--line)}
-.nav .sp{flex:1}
+button.add:hover{background:var(--accent-wash)}
 
+/* role block */
+.role{border:1px solid var(--line); border-radius:var(--r); padding:18px; margin-bottom:11px; background:var(--panel2)}
+.role h4{
+  margin:0 0 16px; font-family:var(--mono); font-size:9.5px; letter-spacing:.2em;
+  color:var(--accent); text-transform:uppercase; display:flex;
+  justify-content:space-between; align-items:center;
+}
+.rm{background:none; border:0; color:var(--faint); cursor:pointer; font-family:var(--mono); font-size:10px; letter-spacing:.1em}
+.rm:hover{color:#d4756b}
+
+/* buttons */
+button.act{
+  background:var(--accent); color:var(--accent-ink); border:0; border-radius:var(--r2);
+  padding:15px 30px; font-size:15.5px; font-weight:600; cursor:pointer;
+  font-family:inherit; letter-spacing:-.012em; transition:filter .15s, transform .15s;
+}
+button.act:hover{filter:brightness(1.08)}
+button.act:active{transform:scale(.985)}
+button.ghost{
+  background:none; color:var(--dim); border:1px solid var(--line);
+  border-radius:var(--r2); padding:15px 22px; font-size:15.5px; cursor:pointer; font-family:inherit;
+}
+button.ghost:hover{border-color:var(--line2); color:var(--ink)}
+.nav{display:flex; gap:10px; margin-top:34px; padding-top:22px; border-top:1px solid var(--line)}
+.nav .sp2{flex:1}
 .err{color:#d4756b; font-size:13.5px; margin-top:14px; min-height:19px}
 
-/* ---- the read ---- */
-.weigh{background:var(--panel2); border:1px solid var(--line); border-radius:5px; padding:18px 20px; margin-bottom:28px}
-.weigh .t{font-family:var(--mono); font-size:11px; letter-spacing:.18em; color:var(--faint); text-transform:uppercase; margin-bottom:14px}
+/* ---------- the read ---------- */
+.acro{
+  background:linear-gradient(180deg,var(--panel2),var(--panel));
+  border:1px solid var(--line); border-radius:var(--r); padding:20px 22px; margin-bottom:12px;
+}
+.acro .t{font-family:var(--mono); font-size:9.5px; letter-spacing:.26em; color:var(--faint); text-transform:uppercase; margin-bottom:13px}
+.acro .code{font-family:var(--mono); font-size:15px; color:var(--accent); letter-spacing:.06em; line-height:1.9; word-break:break-word}
+.acro .code span{opacity:.3; padding:0 4px}
+.slots{display:grid; grid-template-columns:auto 1fr; gap:6px 16px; margin-top:16px; padding-top:15px; border-top:1px solid var(--line); font-size:13.6px}
+.slots dt{font-family:var(--mono); font-size:11px; color:var(--accent); letter-spacing:.07em; padding-top:3px; white-space:nowrap}
+.slots dd{margin:0; color:var(--ink2)}
+
+.weigh{background:var(--panel2); border:1px solid var(--line); border-radius:var(--r); padding:18px 20px; margin-bottom:26px}
+.weigh .t{font-family:var(--mono); font-size:9.5px; letter-spacing:.26em; color:var(--faint); text-transform:uppercase; margin-bottom:13px}
 .lay{display:grid; grid-template-columns:118px 1fr; gap:7px 14px; font-size:14.5px}
-.lay dt{font-family:var(--mono); font-size:11px; letter-spacing:.1em; color:var(--faint); text-transform:uppercase; padding-top:3px}
-.lay dd{margin:0; color:var(--ink)}
+.lay dt{font-family:var(--mono); font-size:10px; letter-spacing:.1em; color:var(--faint); text-transform:uppercase; padding-top:3px}
+.lay dd{margin:0}
+@media (max-width:560px){.lay{grid-template-columns:1fr; gap:1px} .lay dd{margin-bottom:10px} .slots{grid-template-columns:1fr; gap:2px} .slots dd{margin-bottom:9px}}
 
-.read h3{
-  font-family:var(--mono); font-size:11px; letter-spacing:.18em; color:var(--accent);
-  text-transform:uppercase; margin:32px 0 14px; padding-bottom:9px; border-bottom:1px solid var(--line);
-}
-.read p{margin:0 0 14px; font-size:15.5px}
-.bridge{
-  border-left:2px solid var(--accent); padding:2px 0 2px 16px; margin:4px 0 16px;
-  color:var(--ink); font-size:15.5px;
-}
-.rolehead{font-weight:600; font-size:15px; margin:20px 0 6px}
+.read h3{font-family:var(--mono); font-size:9.5px; letter-spacing:.26em; color:var(--accent); text-transform:uppercase; margin:30px 0 13px; padding-bottom:9px; border-bottom:1px solid var(--line)}
+.read p{margin:0 0 13px; font-size:15.5px; color:var(--ink2)}
+.bridge{border-left:2px solid var(--accent); padding:1px 0 1px 15px; margin:4px 0 15px; font-size:15.5px; color:var(--ink)}
+.rolehead{font-weight:600; font-size:15px; margin:19px 0 5px; color:var(--ink)}
 .rolehead .c{color:var(--faint); font-weight:400}
-.consists{color:var(--dim); font-size:14px; margin:0 0 6px}
-.est{color:var(--faint); font-size:13px; font-style:italic; margin:10px 0 0}
+.consists{color:var(--dim); font-size:13.8px; margin:0 0 6px}
+.est{color:var(--faint); font-size:12.8px; font-style:italic; margin:11px 0 0}
 
-.fcard{background:var(--panel); border:1px solid var(--line); border-left:2px solid var(--warn); border-radius:4px; padding:13px 15px; margin-bottom:9px}
-.fcard .n{font-family:var(--mono); font-size:10.5px; letter-spacing:.14em; color:var(--warn); text-transform:uppercase; margin-bottom:5px}
-.fcard p{margin:0; font-size:14.5px}
+.fcard{background:var(--panel); border:1px solid var(--line); border-left:2px solid var(--accent); border-radius:var(--r2); padding:13px 15px; margin-bottom:8px; box-shadow:var(--lift)}
+.fcard .n{font-family:var(--mono); font-size:10px; letter-spacing:.14em; color:var(--accent); text-transform:uppercase; margin-bottom:5px}
+.fcard p{margin:0; font-size:14.4px; color:var(--ink2)}
 
-.syn{background:#131a14; border:1px solid #243026; border-radius:5px; padding:18px 20px; margin-top:28px}
-.syn p{margin:0; font-size:15.5px}
+.syn{background:var(--panel2); border:1px solid var(--accent-line); border-radius:var(--r); padding:19px 21px; margin-top:26px}
+.syn p{margin:0; font-size:15.5px; color:var(--ink)}
+.learning{
+  display:flex; gap:11px; align-items:flex-start; margin-top:20px; padding:15px 17px;
+  border:1px dashed var(--line2); border-radius:var(--r2); color:var(--dim); font-size:13.6px; line-height:1.55;
+}
+.learning svg{width:18px; height:18px; flex:none; margin-top:2px; color:var(--accent)}
+.cta{margin-top:26px; text-align:center}
+.cta button{width:100%; max-width:340px; padding:17px}
+.cta .note{color:var(--faint); font-size:12.6px; margin:11px 0 0}
 
-.send{background:var(--panel2); border:1px solid var(--line); border-radius:5px; padding:20px; margin-top:28px; text-align:center}
-.send p{margin:0 0 14px; color:var(--dim); font-size:14.5px}
+.send{background:var(--panel2); border:1px solid var(--line); border-radius:var(--r); padding:20px; margin-top:26px; text-align:center}
+.send p{margin:0 0 13px; color:var(--dim); font-size:14.4px}
 .send button:disabled{opacity:.45; cursor:default}
-.sendmsg{margin-top:14px; font-size:14.5px; min-height:20px}
-.sendmsg.ok{color:var(--ok)}
+.sendmsg{margin-top:13px; font-size:14.4px; min-height:20px}
 .sendmsg.bad{color:#d4756b}
-.sid{font-family:var(--mono); color:var(--accent); font-size:17px; letter-spacing:.08em}
+.sid{font-family:var(--mono); color:var(--accent); font-size:18px; letter-spacing:.09em}
 
-.rec{margin-top:40px; border-top:1px solid var(--line); padding-top:24px}
-.rec .t{font-family:var(--mono); font-size:11px; letter-spacing:.18em; color:var(--faint); text-transform:uppercase; margin-bottom:6px}
-.rec .note{color:var(--faint); font-size:13px; margin:0 0 12px}
-pre{
-  background:#0a0b0e; border:1px solid var(--line); border-radius:4px; padding:14px;
-  overflow-x:auto; font-family:var(--mono); font-size:12px; line-height:1.6; color:#b9c2d0; margin:0;
+footer{
+  margin-top:54px; padding-top:22px; border-top:1px solid var(--line);
+  display:flex; gap:14px; align-items:center; color:var(--faint); font-size:12.3px; line-height:1.55;
 }
-.tagline{font-family:var(--mono); font-size:13px; color:var(--accent); background:#17140e; border:1px solid #2e2518; border-radius:4px; padding:11px 13px; margin-bottom:10px; word-break:break-all}
-.tagline b{color:var(--faint); font-weight:400; letter-spacing:.12em; font-size:10.5px; display:block; text-transform:uppercase; margin-bottom:4px}
+footer img{width:26px; height:auto; filter:var(--markfilter); opacity:.55; flex:none}
+footer b{font-family:var(--mono); font-size:9.5px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); display:block; margin-bottom:3px; font-weight:400}
 
-@media (max-width:600px){
-  .row{flex-direction:column}
-  .lay{grid-template-columns:1fr; gap:2px}
-  .lay dd{margin-bottom:9px}
-  .steps div{font-size:9.5px; letter-spacing:.04em}
-}
+.rec{margin-top:36px; border-top:1px solid var(--line); padding-top:22px}
+.rec .t{font-family:var(--mono); font-size:9.5px; letter-spacing:.26em; color:var(--faint); text-transform:uppercase; margin-bottom:6px}
+.rec .note{color:var(--faint); font-size:12.6px; margin:0 0 11px}
+pre{background:var(--bg2); border:1px solid var(--line); border-radius:var(--r2); padding:14px; overflow-x:auto; font-family:var(--mono); font-size:11.5px; line-height:1.6; color:var(--dim); margin:0}
+.tagline{font-family:var(--mono); font-size:12.5px; color:var(--accent); background:var(--accent-wash); border:1px solid var(--line); border-radius:var(--r2); padding:11px 13px; margin-bottom:9px; word-break:break-all}
+.tagline b{color:var(--faint); font-weight:400; letter-spacing:.14em; font-size:9.5px; display:block; text-transform:uppercase; margin-bottom:4px}
+
 </style>
 </head>
 <body>
 <div class="wrap">
 
+<button class="theme" id="themeBtn" onclick="flipTheme()" aria-label="Switch theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></svg></button>
+
 <header>
-  <div class="brand">HyperSpeed</div>
-  <h1>What is your work actually asking of you?</h1>
-  <p class="sub">Fifteen questions. No account. You get the read on screen when you finish.</p>
+  <img class="mark" alt="" src="data:image/png;base64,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">
+  <div class="hgroup">
+    <div class="kicker">Functional Operating Capacity</div>
+    <h1>What is your work actually <em>asking</em> of you?</h1>
+    <p class="sub">Fifteen questions, about ninety seconds. No account, nothing to install.
+    You get the read on screen the moment you finish.</p>
+  </div>
 </header>
 
 <div class="steps">
-  <div id="s1" class="on">1 &middot; You</div>
-  <div id="s2">2 &middot; Work</div>
-  <div id="s3">3 &middot; Baseline</div>
-  <div id="s4">The read</div>
+  <div class="sp on" id="s1"><i></i><b>You</b></div>
+  <div class="sp" id="s2"><i></i><b>Work</b></div>
+  <div class="sp" id="s3"><i></i><b>Baseline</b></div>
+  <div class="sp" id="s4"><i></i><b>The read</b></div>
 </div>
 
 <!-- ============ STEP 1 ============ -->
 <section id="step1" class="on">
   <fieldset>
-    <legend>Identity</legend>
-    <div class="row">
-      <div class="q"><label for="f1">First name</label><input type="text" id="f1" autocomplete="given-name"></div>
-      <div class="q"><label for="f2">Last name</label><input type="text" id="f2" autocomplete="family-name"></div>
-    </div>
-    <div class="q"><label for="f3">Email</label><input type="email" id="f3" autocomplete="email"></div>
-    <div class="q"><label for="f4">Phone <span class="opt">optional</span></label><input type="tel" id="f4" autocomplete="tel"></div>
-    <div class="row">
-      <div class="q"><label for="f5">Date of birth</label><input type="date" id="f5"></div>
-      <div class="q"><label for="f6">Sex</label>
-        <select id="f6"><option value="">Select</option><option value="M">Male</option><option value="F">Female</option></select>
-      </div>
+    <legend>Who we are talking to</legend>
+    <div class="q"><span class="qlabel">What should we call you?</span>
+      <div class="row">
+        <input type="text" id="f1" placeholder="First name" autocomplete="given-name">
+        <input type="text" id="f2" placeholder="Last name" autocomplete="family-name">
+      </div></div>
+    <div class="q"><label for="f3">Where should the read go?</label>
+      <span class="hint">One email with your result. We do not sell it and we do not spam it.</span>
+      <input type="email" id="f3" placeholder="you@example.com" autocomplete="email"></div>
+    <div class="q"><label for="f4">Phone <span class="opt">optional</span></label>
+      <input type="tel" id="f4" placeholder="Only if you want the short version by text" autocomplete="tel"></div>
+    <div class="q"><label for="f5">When were you born?</label>
+      <span class="hint">This sets your age bracket. That is the only thing it does.</span>
+      <input type="date" id="f5"></div>
+    <div class="q"><span class="qlabel">Gender</span>
+      <span class="hint">A few reference ranges are banded by sex. Where that applies and you would rather not say, we leave the band out rather than guess.</span>
+      <div class="cards four"><label class="card"><input type="radio" name="gender" value="M"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="13.5" r="5"/><path d="M15 9l5-5M15.5 4H20v4.5"/></svg><span class="t">Man</span></label><label class="card"><input type="radio" name="gender" value="F"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9.5" r="5"/><path d="M12 14.5V21M9 18.5h6"/></svg><span class="t">Woman</span></label><label class="card"><input type="radio" name="gender" value="NB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="14" r="5"/><path d="M12 9V3M9.6 4.6 12 3l2.4 1.6"/></svg><span class="t">Non-binary</span></label><label class="card"><input type="radio" name="gender" value="NS"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg><span class="t">Prefer not to say</span></label></div></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Where you sit</legend>
+    <div class="q"><span class="qlabel">Which of these sounds most like you?</span>
+      <div class="cards"><label class="card"><input type="radio" name="pop" value="ADULT"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-10Z"/><path d="M9 8.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2.5"/><path d="M3 13h18"/></svg><span class="t">I work for a living<span class="d">and the job asks something of me</span></span></label><label class="card"><input type="radio" name="pop" value="ATH"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="14.5" r="5.5"/><path d="M12 12.2l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2L9.1 14.4l2-.3Z"/><path d="M8.5 9 6 2.5h12L15.5 9"/></svg><span class="t">I compete in a sport<span class="d">training is already part of my week</span></span></label><label class="card"><input type="radio" name="pop" value="MILITARY"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 20 6v5.5c0 4.6-3.3 8.3-8 9.5-4.7-1.2-8-4.9-8-9.5V6Z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg><span class="t">I serve or respond<span class="d">readiness is part of the job</span></span></label><label class="card"><input type="radio" name="pop" value="STUDENT"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H19v15H5.5A1.5 1.5 0 0 0 4 19.5Z"/><path d="M4 19.5A1.5 1.5 0 0 1 5.5 18H19v3H5.5A1.5 1.5 0 0 1 4 19.5Z"/></svg><span class="t">I am a student<span class="d">study is the bulk of my week</span></span></label></div></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>What you bring</legend>
+    <div class="q"><span class="qlabel">Did you ever compete in organised sport?</span>
+      <span class="hint">However long ago. Your body remembers it either way.</span>
+      <div class="cards two"><label class="card"><input type="radio" name="compete" value="Y"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.3 2.4 2.4 4.6-5"/></svg><span class="t">Yes</span></label><label class="card"><input type="radio" name="compete" value="N"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 15l6-6M9 9l6 6"/></svg><span class="t">No</span></label></div></div>
+    <div id="sportBlock" class="reveal" style="display:none">
+      <div class="q"><label for="f9">Which sport did you take furthest?</label><select id="f9"></select></div>
+      <div class="q"><label for="f10">How far did you take it?</label><select id="f10"></select></div>
+      <div class="q"><label for="f10b">Position <span class="opt">optional</span></label>
+        <input type="text" id="f10b" placeholder="Slot receiver, midfield, catcher"></div>
     </div>
   </fieldset>
 
   <fieldset>
-    <legend>Who you are</legend>
-    <div class="q">
-      <span class="qlabel">Which best describes you?</span>
-      <div class="choices" id="popChoices"></div>
-    </div>
-  </fieldset>
-
-  <fieldset>
-    <legend>Athletic history</legend>
-    <div class="q">
-      <span class="qlabel">Did you compete in organized sports?</span>
-      <div class="choices" id="competeChoices">
-        <label class="choice"><input type="radio" name="compete" value="Y"><span>Yes</span></label>
-        <label class="choice"><input type="radio" name="compete" value="N"><span>No</span></label>
-      </div>
-    </div>
-    <div id="sportBlock" style="display:none">
-      <div class="q"><label for="f9">Primary sport</label><select id="f9"></select></div>
-      <div class="q"><label for="f10">Highest level reached</label><select id="f10"></select></div>
-      <div class="q"><label for="f10b">Position <span class="opt">optional</span></label><input type="text" id="f10b" placeholder="Slot receiver"></div>
-    </div>
-  </fieldset>
-
-  <fieldset>
-    <legend>Now</legend>
-    <div class="q">
-      <label for="f11">Days per week physically active</label>
-      <select id="f11">
-        <option value="">Select</option>
-        <option value="0">0</option><option value="1">1</option><option value="2">2</option>
-        <option value="3">3</option><option value="4">4</option><option value="5">5</option>
-        <option value="6">6</option><option value="7">7</option>
-      </select>
-    </div>
-    <div class="q">
-      <span class="qlabel">What are you trying to achieve?</span>
-      <div class="choices" id="goalChoices"></div>
-    </div>
+    <legend>Right now</legend>
+    <div class="q"><span class="qlabel">How many days a week are you physically active?</span>
+      <span class="hint">Anything that raises your heart rate on purpose. Be honest rather than aspirational.</span>
+      <div class="pills" id="dayPills"></div>
+      <div class="scalenote"><span>none</span><span>every day</span></div></div>
+    <div class="q"><span class="qlabel">What are you actually after?</span>
+      <div class="cards"><label class="card"><input type="radio" name="goal" value="LONG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10M7 21h10"/><path d="M8 3v3.5c0 2 4 3.9 4 5.5 0-1.6 4-3.5 4-5.5V3"/><path d="M8 21v-3.5c0-2 4-3.9 4-5.5 0 1.6 4 3.5 4 5.5V21"/></svg><span class="t">Aging and longevity<span class="d">keep doing this for a long time</span></span></label><label class="card"><input type="radio" name="goal" value="TOTAL"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg><span class="t">Total optimisation<span class="d">all of it, properly measured</span></span></label><label class="card"><input type="radio" name="goal" value="SPORT"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v4a4 4 0 0 1-8 0Z"/><path d="M8 5H5v2a3 3 0 0 0 3 3M16 5h3v2a3 3 0 0 1-3 3"/><path d="M12 12v4M9 20h6M10 16h4l1 4H9Z"/></svg><span class="t">Sport performance<span class="d">something specific to compete in</span></span></label><label class="card"><input type="radio" name="goal" value="JOB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-10Z"/><path d="M9 8.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2.5"/><path d="m13 11-2.5 4H13l-1 3.5 3-4.5h-2.3Z"/></svg><span class="t">Job performance<span class="d">the work itself is the test</span></span></label><label class="card"><input type="radio" name="goal" value="REHAB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v9M7.5 12h9"/></svg><span class="t">Coming back from injury<span class="d">bounded by what the body allows</span></span></label></div></div>
   </fieldset>
 
   <div class="err" id="e1"></div>
-  <div class="nav"><div class="sp"></div><button class="act" onclick="go(2)">Continue</button></div>
+  <div class="nav"><div class="sp2"></div><button class="act" onclick="go(2)">Continue</button></div>
 </section>
 
 <!-- ============ STEP 2 ============ -->
 <section id="step2">
   <fieldset>
     <legend>Your work</legend>
-    <p class="sub" style="margin-bottom:20px">
-      Most people have one role. Add as many as you actually hold.
-      This is the part nothing else measures.
-    </p>
+    <p class="sub" style="margin-bottom:20px">Most people hold one role. Add every one you actually
+    hold, paid or not. This is the half nothing else measures.</p>
     <div id="roles"></div>
     <button class="add" onclick="addRole()">+ add another role</button>
   </fieldset>
-
   <div class="err" id="e2"></div>
-  <div class="nav">
-    <button class="ghost" onclick="go(1)">Back</button><div class="sp"></div>
-    <button class="act" onclick="go(3)">Continue</button>
-  </div>
+  <div class="nav"><button class="ghost" onclick="go(1)">Back</button><div class="sp2"></div>
+    <button class="act" onclick="go(3)">Continue</button></div>
 </section>
 
 <!-- ============ STEP 3 ============ -->
 <section id="step3">
   <fieldset>
-    <legend>Baseline</legend>
-    <p class="sub" style="margin-bottom:20px">
-      Unverified is fine. Type what you know and leave the rest blank.
-    </p>
-    <div class="row tight">
-      <div class="q"><label for="hft">Height</label>
-        <div class="row tight">
-          <input type="number" id="hft" placeholder="ft" min="3" max="8">
-          <input type="number" id="hin" placeholder="in" min="0" max="11">
-        </div>
-      </div>
-      <div class="q"><label for="wlb">Weight <span class="opt">lb</span></label><input type="number" id="wlb" min="50" max="600"></div>
+    <legend>Your frame</legend>
+    <p class="sub" style="margin-bottom:20px">Unverified is fine. Type what you know and leave the rest blank.</p>
+    <div class="q"><span class="qlabel">Height</span>
+      <div class="row tight">
+        <select id="hft"></select>
+        <select id="hin"></select>
+      </div></div>
+    <div class="q"><label for="wlb">Weight <span class="opt">lb</span></label>
+      <input type="number" id="wlb" min="50" max="600" placeholder="160"></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>A normal week</legend>
+    <div class="q"><span class="qlabel">Sleep on a normal night</span>
+      <span class="hint">Hours actually asleep, not hours in bed.</span>
+      <div class="step-n">
+        <button type="button" onclick="bump('slp',-0.5)">&minus;</button>
+        <input type="number" id="slp" step="0.25" min="2" max="14" placeholder="7">
+        <button type="button" onclick="bump('slp',0.5)">+</button>
+      </div></div>
+    <div class="row">
+      <div class="q"><span class="qlabel">Meals a day</span>
+        <span class="hint">Actual meals, not snacks.</span>
+        <div class="pills" id="mealPills"></div></div>
+      <div class="q"><span class="qlabel">Water a day <span class="opt">cups</span></span>
+        <span class="hint">A cup is about 8 oz.</span>
+        <div class="pills" id="waterPills"></div></div>
     </div>
-    <div class="row tight">
-      <div class="q"><label for="slp">Sleep per night <span class="opt">hours</span></label><input type="number" id="slp" step="0.25" min="2" max="14"></div>
-      <div class="q"><label for="wtr">Water per day <span class="opt">cups</span></label><input type="number" id="wtr" min="0" max="30"></div>
-    </div>
-    <div class="q">
-      <label for="str">Stress right now <span class="opt">1 is calm, 10 is maxed</span></label>
-      <select id="str"><option value="">Select</option></select>
-    </div>
-    <div class="q">
-      <span class="qlabel">Does work interfere with your sleep, meals or personal time?</span>
-      <div class="choices">
-        <label class="choice"><input type="radio" name="intf" value="Y"><span>Yes</span></label>
-        <label class="choice"><input type="radio" name="intf" value="N"><span>No</span></label>
-      </div>
-    </div>
+    <div class="q"><span class="qlabel">Stress, right now</span>
+      <div class="pills" id="stressPills"></div>
+      <div class="scalenote"><span>calm</span><span>maxed</span></div></div>
+    <div class="q"><span class="qlabel">Does work interfere with your sleep, meals or personal time?</span>
+      <div class="cards two"><label class="card"><input type="radio" name="intf" value="Y"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.3 2.4 2.4 4.6-5"/></svg><span class="t">Yes</span></label><label class="card"><input type="radio" name="intf" value="N"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 15l6-6M9 9l6 6"/></svg><span class="t">No</span></label></div></div>
   </fieldset>
 
   <fieldset>
     <legend>Medical</legend>
-    <div class="q">
-      <label for="cond">Current conditions or diagnoses <span class="opt">type none if none</span></label>
-      <textarea id="cond" placeholder="None"></textarea>
+    <p class="sub" style="margin-bottom:20px">Nothing here is judged and none of it is shown back to you as a
+    score. It changes what would ever be asked of you, which is the only reason we ask.</p>
+
+    <div class="q"><span class="qlabel">Any current conditions or diagnoses?</span><div class="cards two"><label class="card"><input type="radio" name="hasCond" value="Y"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.3 2.4 2.4 4.6-5"/></svg><span class="t">Yes</span></label><label class="card"><input type="radio" name="hasCond" value="N"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 15l6-6M9 9l6 6"/></svg><span class="t">No</span></label></div></div>
+    <div id="condBlock" class="reveal" style="display:none">
+      <div class="q"><span class="qlabel">Tick anything that applies</span>
+        <div class="checks" id="condChecks"></div></div>
+      <div class="q"><label for="condOther">Anything not on the list</label>
+        <input type="text" id="condOther" placeholder="Type it here"></div>
+      <div class="q"><label for="condSince">Roughly when did it start?</label>
+        <input type="month" id="condSince"></div>
     </div>
-    <div class="q">
-      <label for="meds">Current medications or supplements</label>
-      <textarea id="meds" placeholder="None"></textarea>
+
+    <div class="q"><span class="qlabel">Taking any medication or supplements?</span><div class="cards two"><label class="card"><input type="radio" name="hasMed" value="Y"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.3 2.4 2.4 4.6-5"/></svg><span class="t">Yes</span></label><label class="card"><input type="radio" name="hasMed" value="N"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 15l6-6M9 9l6 6"/></svg><span class="t">No</span></label></div></div>
+    <div id="medBlock" class="reveal" style="display:none">
+      <div class="q"><span class="qlabel">List them</span>
+        <span class="hint">Name is enough. Dose only if you want to.</span>
+        <div class="rowset" id="medRows"></div>
+        <button class="add" type="button" onclick="addRow('med')" style="margin-top:8px">+ add another</button></div>
     </div>
-    <div class="q">
-      <label for="surg">Significant surgeries, lifetime</label>
-      <span class="hint">Be specific. This is the field that changes what we would ask of you.</span>
-      <textarea id="surg" placeholder="None"></textarea>
+
+    <div class="q"><span class="qlabel">Any significant surgeries?</span>
+      <span class="hint">Lifetime, not just recent.</span><div class="cards two"><label class="card"><input type="radio" name="hasSurg" value="Y"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.3 2.4 2.4 4.6-5"/></svg><span class="t">Yes</span></label><label class="card"><input type="radio" name="hasSurg" value="N"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 15l6-6M9 9l6 6"/></svg><span class="t">No</span></label></div></div>
+    <div id="surgBlock" class="reveal" style="display:none">
+      <div class="q"><span class="qlabel">Where, and roughly when</span>
+        <div class="rowset" id="surgRows"></div>
+        <button class="add" type="button" onclick="addRow('surg')" style="margin-top:8px">+ add another</button></div>
     </div>
-    <div class="q">
-      <label for="inj">Significant injuries or accidents</label>
-      <textarea id="inj" placeholder="None"></textarea>
-    </div>
-    <div class="q">
-      <label for="pain">Current ongoing pain</label>
-      <textarea id="pain" placeholder="None"></textarea>
+
+    <div class="q"><span class="qlabel">Any ongoing pain?</span>
+      <span class="hint">Anything that changes how you move or what you avoid.</span><div class="cards two"><label class="card"><input type="radio" name="hasPain" value="Y"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.3 2.4 2.4 4.6-5"/></svg><span class="t">Yes</span></label><label class="card"><input type="radio" name="hasPain" value="N"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 15l6-6M9 9l6 6"/></svg><span class="t">No</span></label></div></div>
+    <div id="painBlock" class="reveal" style="display:none">
+      <div class="q"><span class="qlabel">Where, and how limiting</span>
+        <div class="rowset" id="painRows"></div>
+        <button class="add" type="button" onclick="addRow('pain')" style="margin-top:8px">+ add another</button></div>
     </div>
   </fieldset>
 
   <fieldset>
-    <legend>Numbers you already have <span class="opt" style="letter-spacing:0;text-transform:none">all optional</span></legend>
+    <legend>Numbers worth having</legend>
+    <p class="sub" style="margin-bottom:20px">All optional. If you already know them they sharpen the read.
+    If you do not, skip the lot and nothing breaks.</p>
     <div class="row tight">
-      <div class="q"><label for="rhr">Resting heart rate</label><input type="number" id="rhr" min="30" max="140"></div>
-      <div class="q"><label for="bfp">Body fat <span class="opt">%</span></label><input type="number" id="bfp" step="0.1" min="2" max="70"></div>
+      <div class="q"><label for="rhr">Resting heart rate</label><input type="number" id="rhr" min="30" max="140" placeholder="bpm"></div>
+      <div class="q"><label for="bfp">Body fat <span class="opt">%</span></label><input type="number" id="bfp" step="0.1" min="2" max="70" placeholder="%"></div>
     </div>
-    <div class="row tight">
-      <div class="q"><label for="sys">Blood pressure, systolic</label><input type="number" id="sys" min="70" max="250"></div>
-      <div class="q"><label for="dia">Diastolic</label><input type="number" id="dia" min="40" max="160"></div>
+    <div class="q"><span class="qlabel">Blood pressure</span>
+      <div class="row tight">
+        <input type="number" id="sys" min="70" max="250" placeholder="Systolic, the top number">
+        <input type="number" id="dia" min="40" max="160" placeholder="Diastolic, the bottom">
+      </div></div>
+    <div class="q"><span class="qlabel">Do you wear anything that tracks you?</span><div class="cards two"><label class="card"><input type="radio" name="hasDev" value="Y"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.3 2.4 2.4 4.6-5"/></svg><span class="t">Yes</span></label><label class="card"><input type="radio" name="hasDev" value="N"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 15l6-6M9 9l6 6"/></svg><span class="t">No</span></label></div></div>
+    <div id="devBlock" class="reveal" style="display:none">
+      <div class="q"><span class="qlabel">Which one?</span>
+        <div class="cards three"><label class="card"><input type="radio" name="dev" value="WHOOP"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-9.2A4 4 0 0 1 12 8a4 4 0 0 1 7-1.2C19 11.6 12 20 12 20Z"/></svg><span class="t">WHOOP</span></label><label class="card"><input type="radio" name="dev" value="Oura"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg><span class="t">Oura</span></label><label class="card"><input type="radio" name="dev" value="Garmin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="3"/><path d="M9 7V4.5h6V7M9 17v2.5h6V17"/><path d="M12 10.5v2l1.4.9"/></svg><span class="t">Garmin</span></label><label class="card"><input type="radio" name="dev" value="Apple Watch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="3"/><path d="M9 7V4.5h6V7M9 17v2.5h6V17"/><path d="M12 10.5v2l1.4.9"/></svg><span class="t">Apple Watch</span></label><label class="card"><input type="radio" name="dev" value="Fitbit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="3"/><path d="M9 7V4.5h6V7M9 17v2.5h6V17"/><path d="M12 10.5v2l1.4.9"/></svg><span class="t">Fitbit</span></label><label class="card"><input type="radio" name="dev" value="Other"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6 8.4 8.4M15.6 15.6l2.8 2.8M18.4 5.6 15.6 8.4M8.4 15.6l-2.8 2.8"/></svg><span class="t">Other</span></label></div></div>
     </div>
-    <div class="q"><label for="dev">Wearable <span class="opt">optional</span></label><input type="text" id="dev" placeholder="WHOOP, Garmin, Apple Watch, none"></div>
   </fieldset>
 
   <div class="err" id="e3"></div>
-  <div class="nav">
-    <button class="ghost" onclick="go(2)">Back</button><div class="sp"></div>
-    <button class="act" onclick="go(4)">See the read</button>
-  </div>
+  <div class="nav"><button class="ghost" onclick="go(2)">Back</button><div class="sp2"></div>
+    <button class="act" onclick="go(4)">See the read</button></div>
 </section>
 
 <!-- ============ STEP 4 ============ -->
 <section id="step4">
   <div id="readOut"></div>
-  <div class="nav">
-    <button class="ghost" onclick="go(3)">Back</button><div class="sp"></div>
-  </div>
+  <div class="nav"><button class="ghost" onclick="go(3)">Back</button><div class="sp2"></div></div>
 </section>
 
 </div>
+<footer>
+  <img alt="" src="data:image/png;base64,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">
+  <div><b>HyperSpeed</b>
+  Occupational demand measured alongside training demand. Nothing on this page is a
+  medical opinion, a diagnosis or a prediction. It is a reading of what you told us.</div>
+</footer>
 
 <script>
 /* ============================================================
@@ -522,6 +696,121 @@ var S = { roles: [] };
 var roleSeq = 0;
 
 /* ============================================================
+   v3 CONTROLS
+   ============================================================ */
+var BODY_PARTS = ["Head or neck", "Shoulder", "Elbow", "Wrist or hand", "Upper back", "Lower back", "Hip", "Groin", "Hamstring", "Quad or thigh", "Knee", "Calf", "Achilles", "Ankle", "Foot", "Chest or ribs", "Abdomen", "Other"];
+var CONDITIONS = ["High blood pressure", "High cholesterol", "Heart condition", "Diabetes", "Thyroid condition", "Asthma or respiratory", "Autoimmune condition", "Gastrointestinal condition", "Mental health condition", "Cancer", "Kidney or liver condition", "Blood condition", "Allergies", "Vitamin or mineral deficiency", "Skin condition", "Neurological condition"];
+var ICONS = {"clock": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5.2l3.2 2\"/></svg>", "moon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z\"/></svg>", "bell": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M18 9a6 6 0 0 0-12 0c0 5-2 6.5-2 6.5h16S18 14 18 9Z\"/><path d=\"M13.7 19a2 2 0 0 1-3.4 0\"/></svg>", "self": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7.5v4.8l3 1.7\"/><path d=\"M4.5 9.5 7 11\"/></svg>", "spark": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6 8.4 8.4M15.6 15.6l2.8 2.8M18.4 5.6 15.6 8.4M8.4 15.6l-2.8 2.8\"/></svg>"};
+
+function flipTheme(){
+  var r = document.documentElement;
+  r.setAttribute('data-theme', r.getAttribute('data-theme')==='light' ? 'dark' : 'light');
+}
+function bump(id, by){
+  var e = document.getElementById(id);
+  var v = parseFloat(e.value); if (isNaN(v)) v = (id==='slp' ? 7 : 0);
+  v = Math.round((v + by) * 4) / 4;
+  var lo = parseFloat(e.min), hi = parseFloat(e.max);
+  if (!isNaN(lo) && v < lo) v = lo;
+  if (!isNaN(hi) && v > hi) v = hi;
+  e.value = v;
+}
+function pillSet(host, name, items, labels){
+  var h = '';
+  for (var i=0;i<items.length;i++)
+    h += '<label class="pill"><input type="radio" name="'+name+'" value="'+items[i]+'">'
+       + (labels ? labels[i] : items[i]) + '</label>';
+  document.getElementById(host).innerHTML = h;
+}
+function selSet(id, items, ph){
+  var h = '<option value="">'+ph+'</option>';
+  for (var i=0;i<items.length;i++)
+    h += '<option value="'+items[i][0]+'">'+items[i][1]+'</option>';
+  document.getElementById(id).innerHTML = h;
+}
+
+(function(){
+  pillSet('dayPills','days',[0,1,2,3,4,5,6,7]);
+  pillSet('mealPills','meals',[1,2,3,4,5],['1','2','3','4','5+']);
+  pillSet('waterPills','water',[2,4,6,8,10],['1-2','3-4','5-6','7-8','9+']);
+  pillSet('stressPills','stress',[1,2,3,4,5,6,7,8,9,10]);
+
+  var ft=[],inch=[];
+  for (var f=4;f<=7;f++) ft.push([f, f+"'"]);
+  for (var n=0;n<=11;n++) inch.push([n, n+'"']);
+  selSet('hft', ft, 'Feet'); selSet('hin', inch, 'Inches');
+
+  var c = '';
+  for (var i=0;i<CONDITIONS.length;i++)
+    c += '<label class="chk"><input type="checkbox" name="cond" value="'+CONDITIONS[i]+'">'
+       + '<span class="bx"></span>'+CONDITIONS[i]+'</label>';
+  document.getElementById('condChecks').innerHTML = c;
+})();
+
+/* reveal blocks behind yes/no gates */
+var GATES = {hasCond:'condBlock', hasMed:'medBlock', hasSurg:'surgBlock',
+             hasPain:'painBlock', hasDev:'devBlock'};
+document.addEventListener('change', function(e){
+  if (e.target.type === 'checkbox'){
+    var lab = e.target.closest('.chk');
+    if (lab) lab.className = e.target.checked ? 'chk sel' : 'chk';
+  }
+  if (e.target.type !== 'radio') return;
+  var g = GATES[e.target.name];
+  if (g){
+    var open = e.target.value === 'Y';
+    document.getElementById(g).style.display = open ? 'block' : 'none';
+    if (open && e.target.name==='hasMed'  && !document.querySelectorAll('#medRows .rrow').length)  addRow('med');
+    if (open && e.target.name==='hasSurg' && !document.querySelectorAll('#surgRows .rrow').length) addRow('surg');
+    if (open && e.target.name==='hasPain' && !document.querySelectorAll('#painRows .rrow').length) addRow('pain');
+  }
+});
+
+/* repeating rows */
+var rowSeq = 0;
+function partOptions(){
+  var o = '<option value="">Where?</option>';
+  for (var i=0;i<BODY_PARTS.length;i++) o += '<option value="'+BODY_PARTS[i]+'">'+BODY_PARTS[i]+'</option>';
+  return o;
+}
+function addRow(kind){
+  var id = ++rowSeq;
+  var host = document.getElementById(kind + 'Rows');
+  var d = document.createElement('div');
+  d.className = 'rrow'; d.id = kind + 'row' + id;
+  if (kind === 'med')
+    d.innerHTML = '<input type="text" data-k="med" placeholder="Name, and dose if you want to">'
+                + '<button type="button" class="x" onclick="rmRow(\''+kind+'row'+id+'\')">&times;</button>';
+  if (kind === 'surg')
+    d.innerHTML = '<select data-k="surgPart">'+partOptions()+'</select>'
+                + '<input type="number" data-k="surgYear" placeholder="Year" min="1940" max="2030" style="max-width:110px">'
+                + '<button type="button" class="x" onclick="rmRow(\''+kind+'row'+id+'\')">&times;</button>';
+  if (kind === 'pain')
+    d.innerHTML = '<select data-k="painPart">'+partOptions()+'</select>'
+                + '<select data-k="painLim"><option value="">How limiting?</option>'
+                + '<option value="niggle">A niggle</option>'
+                + '<option value="modifies">Makes me modify things</option>'
+                + '<option value="stops">Stops me doing things</option></select>'
+                + '<button type="button" class="x" onclick="rmRow(\''+kind+'row'+id+'\')">&times;</button>';
+  host.appendChild(d);
+}
+function rmRow(id){ var e = document.getElementById(id); if (e) e.parentNode.removeChild(e); }
+function rowVals(kind, key){
+  var out = [];
+  document.querySelectorAll('#'+kind+'Rows .rrow').forEach(function(r){
+    var el = r.querySelector('[data-k="'+key+'"]');
+    if (el && el.value.trim()) out.push(el.value.trim());
+  });
+  return out;
+}
+function checkedVals(name){
+  var out = [];
+  document.querySelectorAll('input[name="'+name+'"]:checked').forEach(function(c){ out.push(c.value); });
+  return out;
+}
+
+
+/* ============================================================
    BUILD THE FORM
    ============================================================ */
 function opt(sel, items, placeholder){
@@ -537,24 +826,20 @@ function radios(container, name, items){
   document.getElementById(container).innerHTML = h;
 }
 
-radios('popChoices','pop',REF.POP);
-radios('goalChoices','goal',REF.GOAL);
 opt('f9', REF.SPORT, 'Select a sport');
 opt('f10', REF.LEVEL, 'Select a level');
 
-(function(){
-  var s = document.getElementById('str'), h = '<option value="">Select</option>';
-  for (var i=1;i<=10;i++) h += '<option value="'+i+'">'+i+'</option>';
-  s.innerHTML = h;
-})();
 
 /* highlight selected choice */
 document.addEventListener('change', function(e){
   if (e.target.type === 'radio'){
     var group = document.getElementsByName(e.target.name);
     for (var i=0;i<group.length;i++){
-      var lab = group[i].closest('.choice');
-      if (lab) lab.className = group[i].checked ? 'choice sel' : 'choice';
+      var lab = group[i].closest('.card') || group[i].closest('.pill') || group[i].closest('.choice');
+      if (lab){
+        var base = lab.classList.contains('pill') ? 'pill' : (lab.classList.contains('card') ? 'card' : 'choice');
+        lab.className = base + (group[i].checked ? ' sel' : '');
+      }
     }
     if (e.target.name === 'compete')
       document.getElementById('sportBlock').style.display = e.target.value === 'Y' ? 'block' : 'none';
@@ -564,33 +849,42 @@ document.addEventListener('change', function(e){
 /* ---- roles ---- */
 function addRole(){
   var id = ++roleSeq;
-  var occ = '<option value="">Select your industry</option>';
+  var occ = '<option value="">Select the closest industry</option>';
   for (var i=0;i<REF.OCC.length;i++)
     occ += '<option value="'+REF.OCC[i].abbr+'">'+REF.OCC[i].option+'</option>';
 
+  var sched =
+    '<div class="cards two">'
+  + schedCard(id,'FIXED','clock','Fixed','same start most days')
+  + schedCard(id,'ROTATE','moon','Rotating or nights','it moves around')
+  + schedCard(id,'ONCALL','bell','On call','unpredictable')
+  + schedCard(id,'SELF','self','I set it myself','nobody else decides')
+  + '</div>';
+
   var d = document.createElement('div');
-  d.className = 'role';
-  d.id = 'role'+id;
+  d.className = 'role'; d.id = 'role'+id;
   d.innerHTML =
-    '<h4><span>Role '+id+'</span>'+(id>1?'<button class="rm" onclick="rmRole('+id+')">remove</button>':'')+'</h4>'+
-    '<div class="q"><label>What is the role called?</label>'+
-      '<input type="text" id="rl'+id+'" placeholder="Bedside nurse, electrician, teacher"></div>'+
-    '<div class="q"><label>Which industry is it in?</label>'+
-      '<select id="ro'+id+'">'+occ+'</select></div>'+
-    '<div class="q"><label>Where, or who for? <span class="opt">optional</span></label>'+
-      '<input type="text" id="rc'+id+'" placeholder="Employer or setting"></div>'+
-    '<div class="row tight">'+
-      '<div class="q"><label>Hours per week</label>'+
-        '<input type="number" id="rh'+id+'" min="0" max="120" step="0.5"></div>'+
-      '<div class="q"><label>What sets your hours?</label>'+
-        '<select id="rs'+id+'">'+
-          '<option value="">Select</option>'+
-          '<option value="FIXED">A fixed schedule</option>'+
-          '<option value="ROTATE">Rotating or night shifts</option>'+
-          '<option value="SELF">I set them myself</option>'+
-        '</select></div>'+
-    '</div>';
+    '<h4><span>Role ' + (id<10?'0':'') + id + '</span>'
+      + (id>1 ? '<button class="rm" type="button" onclick="rmRole('+id+')">remove</button>' : '') + '</h4>'
+  + '<div class="q"><label>What is your role?</label>'
+    + '<span class="hint">Your actual position, in your words.</span>'
+    + '<input type="text" id="rl'+id+'" placeholder="Bedside nurse, electrician, teacher"></div>'
+  + '<div class="q"><label>Which industry?</label>'
+    + '<select id="ro'+id+'">'+occ+'</select></div>'
+  + '<div class="q"><label>Organisation <span class="opt">optional</span></label>'
+    + '<input type="text" id="rc'+id+'" placeholder="Who you do it for"></div>'
+  + '<div class="q"><label>Hours a week</label>'
+    + '<div class="step-n">'
+      + '<button type="button" onclick="bump(\'rh'+id+'\',-2.5)">&minus;</button>'
+      + '<input type="number" id="rh'+id+'" min="0" max="120" step="0.5" placeholder="40">'
+      + '<button type="button" onclick="bump(\'rh'+id+'\',2.5)">+</button>'
+    + '</div></div>'
+  + '<div class="q"><span class="qlabel">How is your schedule set?</span>' + sched + '</div>';
   document.getElementById('roles').appendChild(d);
+}
+function schedCard(id, val, icon, title, desc){
+  return '<label class="card"><input type="radio" name="sched'+id+'" value="'+val+'">'
+       + ICONS[icon] + '<span class="t">'+title+'<span class="d">'+desc+'</span></span></label>';
 }
 function rmRole(id){
   var el = document.getElementById('role'+id);
@@ -611,20 +905,20 @@ function radio(name){
 
 function collect1(){
   S.first = val('f1'); S.last = val('f2'); S.email = val('f3'); S.phone = val('f4');
-  S.dob = val('f5'); S.sex = val('f6');
+  S.dob = val('f5'); S.sex = radio('gender');
   S.pop = radio('pop');
   S.competed = radio('compete');
   S.sport = S.competed==='Y' ? val('f9') : '';
   S.level = S.competed==='Y' ? val('f10') : '';
   S.position = S.competed==='Y' ? val('f10b') : '';
-  S.daysActive = val('f11');
+  S.daysActive = radio('days');
   S.goal = radio('goal');
 
   var m = [];
   if (!S.first) m.push('first name');
   if (!S.email || S.email.indexOf('@')<1) m.push('a valid email');
   if (!S.dob) m.push('date of birth');
-  if (!S.sex) m.push('sex');
+  if (!S.sex) m.push('gender');
   if (!S.pop) m.push('which best describes you');
   if (!S.competed) m.push('whether you competed');
   if (S.competed==='Y' && !S.sport) m.push('your primary sport');
@@ -648,29 +942,57 @@ function collect2(){
       industry: rec ? rec.option : '',
       abbr: abbr,
       group: rec ? rec.group : '',
+      context: val('rc'+id),
       hours: num('rh'+id),
-      shift: val('rs'+id)
+      shift: radio('sched'+id)
     });
   }
   var m = [];
   if (!S.roles.length) m.push('at least one role');
-  for (var k=0;k<S.roles.length;k++){
-    if (!S.roles[k].group) { m.push('an industry for every role'); break; }
-  }
-  for (var k2=0;k2<S.roles.length;k2++){
-    if (S.roles[k2].hours===null) { m.push('hours per week for every role'); break; }
-  }
+  for (var k=0;k<S.roles.length;k++) if (!S.roles[k].group){ m.push('an industry for every role'); break; }
+  for (var k2=0;k2<S.roles.length;k2++) if (S.roles[k2].hours===null){ m.push('hours a week for every role'); break; }
   return m;
 }
 
 function collect3(){
   S.hft=num('hft'); S.hin=num('hin'); S.wlb=num('wlb');
-  S.sleep=num('slp'); S.water=num('wtr'); S.stress=num('str');
-  S.interferes=radio('intf');
-  S.cond=val('cond'); S.meds=val('meds'); S.surg=val('surg');
-  S.inj=val('inj'); S.pain=val('pain');
+  S.sleep=num('slp');
+  S.meals = radio('meals') ? parseInt(radio('meals'),10) : null;
+  S.water = radio('water') ? parseInt(radio('water'),10) : null;
+  S.stress = radio('stress') ? parseInt(radio('stress'),10) : null;
+  S.interferes = radio('intf');
+
+  S.condList  = (radio('hasCond')==='Y') ? checkedVals('cond') : [];
+  S.condOther = (radio('hasCond')==='Y') ? val('condOther') : '';
+  S.condSince = (radio('hasCond')==='Y') ? val('condSince') : '';
+  S.medList   = (radio('hasMed')==='Y')  ? rowVals('med','med') : [];
+
+  S.surgList = [];
+  if (radio('hasSurg')==='Y'){
+    document.querySelectorAll('#surgRows .rrow').forEach(function(r){
+      var p = r.querySelector('[data-k="surgPart"]').value;
+      var y = r.querySelector('[data-k="surgYear"]').value;
+      if (p) S.surgList.push(p + (y ? ' ('+y+')' : ''));
+    });
+  }
+  S.painList = [];
+  if (radio('hasPain')==='Y'){
+    document.querySelectorAll('#painRows .rrow').forEach(function(r){
+      var p = r.querySelector('[data-k="painPart"]').value;
+      var l = r.querySelector('[data-k="painLim"]').value;
+      if (p) S.painList.push(p + (l ? ' ('+l+')' : ''));
+    });
+  }
+
+  /* summary strings so the existing flag rules keep working */
+  S.cond = S.condList.concat(S.condOther ? [S.condOther] : []).join('; ');
+  S.meds = S.medList.join('; ');
+  S.surg = S.surgList.join('; ');
+  S.inj  = '';
+  S.pain = S.painList.join('; ');
+
   S.rhr=num('rhr'); S.bfp=num('bfp'); S.sys=num('sys'); S.dia=num('dia');
-  S.device=val('dev');
+  S.device = (radio('hasDev')==='Y') ? (radio('dev') || 'yes, unspecified') : '';
   return [];
 }
 
@@ -691,7 +1013,7 @@ function show(n){
   for (var i=1;i<=4;i++){
     document.getElementById('step'+i).className = (i===n ? 'on' : '');
     var t = document.getElementById('s'+i);
-    t.className = i===n ? 'on' : (i<n ? 'done' : '');
+    t.className = 'sp' + (i===n ? ' on' : (i<n ? ' done' : ''));
   }
 }
 
@@ -754,7 +1076,7 @@ function derive(){
     ph += h*g.phys; cg += h*g.cog; rk += h*g.risk; hrs += h;
     if (h > g.high) overIdeal = true;
     if (r.shift==='SELF') selfSet = true;
-    if (r.shift==='ROTATE') rotate = true;
+    if (r.shift==='ROTATE' || r.shift==='ONCALL') rotate = true;
   }
   D.physLoad=ph; D.cogLoad=cg; D.riskLoad=rk; D.hours=hrs;
   D.overIdeal=overIdeal; D.selfSet=selfSet; D.rotate=rotate;
@@ -794,14 +1116,16 @@ function derive(){
     var inch = S.hft*12 + (S.hin||0);
     if (inch > 0){
       D.bmi = Math.round((703 * S.wlb / (inch*inch)) * 10) / 10;
-      var hi = S.sex==='F' ? 32.5 : 33, lo = S.sex==='F' ? 16.4 : 16.9;
-      if (D.bmi >= hi || D.bmi <= lo) raise('BMI-EX', D.bmi, 'height and weight');
+      if (S.sex==='F' || S.sex==='M'){
+        var hi = S.sex==='F' ? 32.5 : 33, lo = S.sex==='F' ? 16.4 : 16.9;
+        if (D.bmi >= hi || D.bmi <= lo) raise('BMI-EX', D.bmi, 'height and weight');
+      }
     }
   }
   if (S.sys !== null && S.sys >= 130) raise('BP-HYP', S.sys + ' systolic', 'blood pressure');
   else if (S.dia !== null && S.dia >= 85) raise('BP-HYP', S.dia + ' diastolic', 'blood pressure');
   if (S.rhr !== null && S.rhr >= 85)  raise('HR-RHR', S.rhr + ' bpm', 'resting heart rate');
-  if (S.bfp !== null){
+  if (S.bfp !== null && (S.sex==='F' || S.sex==='M')){
     var bfLimit = S.sex==='F' ? 40 : 30;
     if (S.bfp >= bfLimit) raise('BF-HGH', S.bfp + '%', 'body fat');
   }
@@ -837,16 +1161,51 @@ function hoursWord(h){
 }
 function shiftWord(){
   var D = S.D;
-  if (D.rotate) return 'rotating or overnight';
+  if (D.rotate) return 'rotating, nights or on call';
   if (D.selfSet && S.roles.length===1) return 'set by you';
   var f = false;
   for (var i=0;i<S.roles.length;i++) if (S.roles[i].shift==='FIXED') f = true;
   return f ? 'a fixed start' : 'mixed';
 }
 
+
+function slotTable(){
+  var D = S.D, rows = [];
+  var popR = S.pop;
+  for (var i=0;i<REF.POP.length;i++) if (REF.POP[i].code===S.pop) popR = REF.POP[i].reads;
+  rows.push([S.pop, popR]);
+  rows.push([D.ageBracket, 'ages ' + D.ageLabel]);
+  rows.push(['ACT-' + (D.act==='H'?'HIGH':D.act==='M'?'MOD':'LOW'),
+             D.act==='H' ? 'active five or more days a week'
+           : D.act==='M' ? 'active two to four days a week'
+           : 'active one day a week or fewer']);
+  if (S.sport){
+    var sp = labelOf(REF.SPORT, S.sport), lv = S.level ? labelOf(REF.LEVEL, S.level) : '';
+    rows.push([S.sport + (S.level ? '-' + S.level : ''),
+               sp + (lv ? ', ' + lv.toLowerCase() : '')
+                  + (S.position ? ', ' + S.position.toLowerCase() : '')]);
+  }
+  rows.push([displayOf(REF.GOAL, S.goal), labelOf(REF.GOAL, S.goal).toLowerCase()]);
+  return rows;
+}
+
+function acroBlock(){
+  var D = S.D, h = [];
+  h.push('<div class="acro"><div class="t">What the system sees</div>');
+  var parts = D.display.split(' \u00b7 ');
+  h.push('<div class="code">' + parts.join('<span>\u00b7</span>') + '</div>');
+  h.push('<dl class="slots">');
+  var rows = slotTable();
+  for (var i=0;i<rows.length;i++)
+    h.push('<dt>' + esc(rows[i][0]) + '</dt><dd>' + esc(rows[i][1]) + '</dd>');
+  h.push('</dl></div>');
+  return h.join('');
+}
+
 function renderRead(){
   var D = S.D, h = [];
 
+  h.push(acroBlock());
   h.push('<div class="weigh"><div class="t">What we are weighing</div><dl class="lay">');
   var popReads = S.pop;
   for (var pi=0; pi<REF.POP.length; pi++) if (REF.POP[pi].code===S.pop) popReads = REF.POP[pi].reads;
@@ -879,7 +1238,9 @@ function renderRead(){
   h.push('<p>' + esc(REF.ACT[D.act]) + '</p>');
   h.push('<p>' + esc(REF.GOALSAYS[S.goal] || '') + '</p>');
 
-  h.push('<h3>Your age bracket</h3>');
+  h.push('<h3>The bracket you are read against</h3>');
+  h.push('<p class="consists">Everything above is compared against ' + esc(D.ageBracket) +
+         ', ages ' + esc(D.ageLabel) + ', rather than against an average of everybody.</p>');
   h.push('<p>' + esc(D.ageSays) + '</p>');
 
   if (D.flags.length){
@@ -896,9 +1257,14 @@ function renderRead(){
   h.push('<div class="syn"><p>' + esc(synopsis()) + '</p></div>');
   h.push('</div>');
 
+  h.push('<div class="learning">' + ICONS.spark +
+    '<div>This is a system, and it is still learning about you. Fifteen questions is the ' +
+    'least it will ever know. Nothing here is a diagnosis, a prediction or a medical opinion. ' +
+    'It is a reading of what you just told us, and it sharpens every day you answer.</div></div>');
+
   h.push('<div class="send" id="sendBox">' +
-         '<p>Nothing has been saved yet. Sending this opens your record and starts the seven days.</p>' +
-         '<button class="act" id="sendBtn" onclick="submitIntake()">Send this and start</button>' +
+         '<p>Nothing has been saved yet. Sending this opens your record and starts seven days of five questions a morning.</p>' +
+         '<button class="act" id="sendBtn" onclick="submitIntake()">Start the seven days</button>' +
          '<div class="sendmsg" id="sendMsg"></div></div>');
 
   /* the record, on screen while we build. comes off before launch. */
@@ -1005,9 +1371,9 @@ function buildPayload(){
 
   var raw = {
     height_ft:S.hft, height_in:S.hin, weight_lb:S.wlb, bmi:(D.bmi===undefined?null:D.bmi),
-    sleep_hours:S.sleep, water_cups:S.water, stress:S.stress,
-    work_interferes:S.interferes, conditions:S.cond, medications:S.meds,
-    surgeries:S.surg, injuries:S.inj, pain:S.pain,
+    sleep_hours:S.sleep, water_cups:S.water, meals_per_day:S.meals, stress:S.stress,
+    work_interferes:S.interferes, conditions:S.cond, condition_since:S.condSince,
+    medications:S.meds, surgeries:S.surg, pain:S.pain,
     resting_hr:S.rhr, body_fat_pct:S.bfp,
     bp_systolic:S.sys, bp_diastolic:S.dia, wearable:S.device,
     phys_load:D.physLoad, cog_load:D.cogLoad, risk_load:D.riskLoad,
