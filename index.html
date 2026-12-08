@@ -296,6 +296,90 @@ pre{background:var(--bg2); border:1px solid var(--line); border-radius:var(--r2)
 .tagline{font-family:var(--mono); font-size:12.5px; color:var(--accent); background:var(--accent-wash); border:1px solid var(--line); border-radius:var(--r2); padding:11px 13px; margin-bottom:9px; word-break:break-all}
 .tagline b{color:var(--faint); font-weight:400; letter-spacing:.14em; font-size:9.5px; display:block; text-transform:uppercase; margin-bottom:4px}
 
+
+/* ---------- the week grid ---------- */
+.gridwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:4px}
+table.wk{border-collapse:separate;border-spacing:0;width:100%;min-width:430px}
+table.wk th{font-family:var(--mono);font-size:9px;letter-spacing:.9px;
+  color:var(--dim);font-weight:400;padding:0 0 8px;text-align:center}
+table.wk th.rh{text-align:left;width:34%;min-width:120px}
+table.wk td{padding:0 3px 6px 0}
+table.wk td.rh{font-size:13px;color:var(--ink);padding-right:10px;
+  line-height:1.25;vertical-align:middle}
+table.wk td.rh small{display:block;font-family:var(--mono);font-size:9px;
+  color:var(--dim);letter-spacing:.5px;margin-top:2px}
+.cell{width:100%;height:38px;border:1px solid var(--line);border-radius:8px;
+  background:var(--bg);cursor:pointer;padding:0;transition:all .12s;
+  display:block}
+.cell:active{transform:scale(.94)}
+.cell.on{background:var(--accent);border-color:var(--accent)}
+.cell.on.actv{background:var(--good);border-color:var(--good)}
+.gridnote{font-size:12px;color:var(--dim);line-height:1.5;margin-top:10px}
+.gridempty{font-size:13px;color:var(--dim);padding:14px 0;line-height:1.5}
+
+/* ---------- the read: your week ---------- */
+.wkread{margin:26px 0 0}
+.wkrow{display:flex;gap:4px;margin-top:7px}
+.wkday{flex:1;border:1px solid var(--line);border-radius:9px;
+  background:var(--panel);padding:8px 5px;text-align:center;min-width:0}
+.wkday .d{font-family:var(--mono);font-size:8.5px;letter-spacing:.8px;
+  color:var(--dim)}
+.wkday .bars{margin-top:6px;min-height:34px}
+.wkday i{display:block;height:5px;border-radius:3px;margin-top:3px;
+  background:var(--accent)}
+.wkday i.actv{background:var(--good)}
+.wkday .n{font-family:var(--mono);font-size:8px;color:var(--dim);
+  margin-top:5px}
+.wkday.off .n{color:var(--good)}
+.wklegend{display:flex;gap:16px;margin-top:11px;font-family:var(--mono);
+  font-size:9px;letter-spacing:.6px;color:var(--dim);flex-wrap:wrap}
+.wklegend span{display:flex;align-items:center;gap:6px}
+.wklegend b{width:9px;height:9px;border-radius:3px;display:block}
+
+/* ---------- the read: what happens next ---------- */
+.tl{margin-top:12px;border-left:2px solid var(--line);padding-left:17px}
+.tlitem{position:relative;padding-bottom:17px}
+.tlitem:last-child{padding-bottom:0}
+.tlitem:before{content:"";position:absolute;left:-23px;top:4px;width:9px;
+  height:9px;border-radius:50%;background:var(--line2);
+  border:2px solid var(--bg)}
+.tlitem.hot:before{background:var(--accent)}
+.tlwhen{font-family:var(--mono);font-size:9.5px;letter-spacing:1px;
+  color:var(--accent)}
+.tlwhat{font-size:14px;color:var(--ink);margin-top:3px;line-height:1.45}
+.tlwhy{font-size:12.5px;color:var(--dim);margin-top:2px;line-height:1.5}
+
+/* ---------- the read: the empty battery ---------- */
+.battprev{margin-top:14px;border:1px solid var(--line);border-radius:12px;
+  padding:15px 16px;background:var(--panel)}
+.battrow{display:flex;align-items:center;gap:13px}
+.battbody{flex:1}
+.battshell{display:flex;align-items:center;gap:3px}
+.battcase{flex:1;height:17px;border:1.5px solid var(--dim);border-radius:5px;
+  padding:2px;display:flex;gap:2px}
+.battcase u{flex:1;border-radius:2px;background:var(--line2);
+  text-decoration:none}
+.battnub{width:3px;height:8px;background:var(--dim);border-radius:0 2px 2px 0}
+.battlab{font-family:var(--mono);font-size:9px;letter-spacing:.9px;
+  color:var(--dim);margin-bottom:7px}
+.battsay{font-size:12.5px;color:var(--dim);margin-top:10px;line-height:1.5}
+
+/* ---------- the read: the offer ---------- */
+.offer{margin-top:26px;border:2px solid var(--accent);border-radius:14px;
+  padding:19px 18px 20px}
+.offerh{font-size:19px;font-weight:700;letter-spacing:-.3px;color:var(--ink)}
+.offersub{font-size:13.5px;color:var(--dim);margin-top:5px;line-height:1.5}
+.steps2{margin-top:15px}
+.s2row{display:flex;gap:12px;padding:11px 0;border-top:1px solid var(--line2)}
+.s2row:first-child{border-top:0;padding-top:0}
+.s2n{font-family:var(--mono);font-size:9.5px;color:var(--accent);
+  width:52px;flex:none;padding-top:2px;letter-spacing:.6px}
+.s2t{font-size:13.5px;color:var(--ink);line-height:1.45}
+.s2t em{font-style:normal;font-weight:700}
+.s2d{font-size:12.5px;color:var(--dim);margin-top:2px;line-height:1.45}
+.fineprint{font-size:12px;color:var(--dim);margin-top:15px;line-height:1.55;
+  padding-top:13px;border-top:1px solid var(--line2)}
+
 </style>
 </head>
 <body>
@@ -487,7 +571,28 @@ pre{background:var(--bg2); border:1px solid var(--line); border-radius:var(--r2)
     </div>
   </fieldset>
 
-  <div class="err" id="e3"></div>
+  
+<fieldset>
+<legend>Which days</legend>
+<p class="sub" style="margin-bottom:18px">Tap the days. This is the only
+thing we have to go on before you start reporting, and it is what tomorrow's
+card is built from.</p>
+
+<div class="q">
+  <span class="qlabel">What do you actually do?</span>
+  <span class="hint">Pick everything, even the occasional one.</span>
+  <div class="cards three" id="actPick"></div>
+</div>
+
+<div class="q">
+  <span class="qlabel">Place them on your week</span>
+  <span class="hint">A normal week, not a perfect one.</span>
+  <div class="gridwrap"><div id="wkGrid"></div></div>
+  <div class="gridnote" id="wkNote"></div>
+</div>
+</fieldset>
+
+<div class="err" id="e3"></div>
   <div class="nav"><button class="ghost" onclick="go(2)">Back</button><div class="sp2"></div>
     <button class="act" onclick="go(4)">See the read</button></div>
 </section>
@@ -955,6 +1060,14 @@ function collect2(){
 }
 
 function collect3(){
+  S.acts = checkedVals('actk');
+  S.grid = { work: {}, act: {} };
+  for (var gk in GRID.work) if (GRID.work[gk].length) S.grid.work[gk] = GRID.work[gk].slice();
+  for (var ga in GRID.act)  if (GRID.act[ga].length)  S.grid.act[ga]  = GRID.act[ga].slice();
+  S.gridRoles = S.roles.map(function(r,i){
+    return { key: gridKeyOf(i), label: r.label || r.industry || ('Role '+(i+1)) };
+  });
+
   S.hft=num('hft'); S.hin=num('hin'); S.wlb=num('wlb');
   S.sleep=num('slp');
   S.meals = radio('meals') ? parseInt(radio('meals'),10) : null;
@@ -996,10 +1109,113 @@ function collect3(){
   return [];
 }
 
+
+/* ============================================================
+   THE WEEK GRID
+   A subject has no history, no block and no battery on day one.
+   What they do have is a shape to their week. This captures it,
+   and it is what the first card reads instead of a program.
+   ============================================================ */
+var DOWS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+var ACTS = [
+  {k:'RUN',   t:'Run'},        {k:'LIFT',  t:'Lift'},
+  {k:'RUCK',  t:'Ruck or hike'},{k:'BIKE', t:'Bike'},
+  {k:'SWIM',  t:'Swim'},       {k:'BALL',  t:'Court or field sport'},
+  {k:'YOGA',  t:'Yoga or mobility'}, {k:'OTHER', t:'Something else'}
+];
+var GRID = { work: {}, act: {} };
+
+function actPick(){
+  var h = '';
+  for (var i=0;i<ACTS.length;i++){
+    h += '<label class="card"><input type="checkbox" name="actk" value="' +
+         ACTS[i].k + '" onchange="buildGrid()"><span class="t">' +
+         ACTS[i].t + '</span></label>';
+  }
+  document.getElementById('actPick').innerHTML = h;
+}
+
+function gridKeyOf(i){ return 'W' + i; }
+
+function buildGrid(){
+  var picked = checkedVals('actk');
+  var rows = [];
+  for (var i=0;i<S.roles.length;i++){
+    var r = S.roles[i];
+    rows.push({ id: gridKeyOf(i), kind: 'work',
+                label: r.label || r.industry || ('Role ' + (i+1)),
+                sub: r.context || (r.hours ? r.hours + ' h a week' : '') });
+  }
+  for (var j=0;j<picked.length;j++){
+    var t = picked[j];
+    for (var k=0;k<ACTS.length;k++) if (ACTS[k].k===t)
+      rows.push({ id: t, kind: 'act', label: ACTS[k].t, sub: '' });
+  }
+
+  var host = document.getElementById('wkGrid');
+  if (!rows.length){
+    host.innerHTML = '<div class="gridempty">Add a role on the previous page, ' +
+      'or pick an activity above, and your week appears here.</div>';
+    note(); return;
+  }
+
+  var h = '<table class="wk"><tr><th class="rh"></th>';
+  for (var d=0;d<7;d++) h += '<th>' + DOWS[d].toUpperCase().slice(0,1) +
+    '<span style="opacity:0">' + DOWS[d] + '</span></th>';
+  h += '</tr>';
+  for (var n=0;n<rows.length;n++){
+    var row = rows[n];
+    var store = row.kind === 'work' ? GRID.work : GRID.act;
+    if (!store[row.id]) store[row.id] = [];
+    h += '<tr><td class="rh">' + esc(row.label) +
+         (row.sub ? '<small>' + esc(row.sub).toUpperCase() + '</small>' : '') +
+         '</td>';
+    for (var d2=0;d2<7;d2++){
+      var on = store[row.id].indexOf(d2) >= 0;
+      h += '<td><button type="button" class="cell' + (on ? ' on' : '') +
+           (row.kind==='act' ? ' actv' : '') +
+           '" onclick="toggleCell(\'' + row.kind + '\',\'' + row.id +
+           '\',' + d2 + ',this)" aria-label="' + esc(row.label) + ' ' +
+           DOWS[d2] + '"></button></td>';
+    }
+    h += '</tr>';
+  }
+  h += '</table>';
+  host.innerHTML = h;
+  note();
+}
+
+function toggleCell(kind, id, day, el){
+  var store = kind === 'work' ? GRID.work : GRID.act;
+  if (!store[id]) store[id] = [];
+  var at = store[id].indexOf(day);
+  if (at >= 0){ store[id].splice(at,1); el.className =
+    'cell' + (kind==='act' ? ' actv' : ''); }
+  else { store[id].push(day); store[id].sort(); el.className =
+    'cell on' + (kind==='act' ? ' actv' : ''); }
+  note();
+}
+
+function note(){
+  var wd = {}, ad = {}, any = false;
+  for (var k in GRID.work) GRID.work[k].forEach(function(d){ wd[d]=1; any=true; });
+  for (var a in GRID.act)  GRID.act[a].forEach(function(d){ ad[d]=1; any=true; });
+  var off = 0;
+  for (var d=0;d<7;d++) if (!wd[d] && !ad[d]) off++;
+  var el = document.getElementById('wkNote');
+  if (!el) return;
+  if (!any){ el.textContent = 'Nothing placed yet.'; return; }
+  el.textContent = Object.keys(wd).length + ' working days, ' +
+    Object.keys(ad).length + ' with activity, ' +
+    (off ? off + (off===1 ? ' day' : ' days') + ' with neither.'
+         : 'no day with neither.');
+}
+
 function go(n){
   var msgs = [];
   if (n>1) { msgs = collect1(); if (msgs.length){ err('e1',msgs); show(1); return; } }
   if (n>2) { msgs = collect2(); if (msgs.length){ err('e2',msgs); show(2); return; } }
+  if (n===3) { buildGrid(); }
   if (n>3) { collect3(); derive(); renderRead(); }
   err('e1',[]); err('e2',[]); err('e3',[]);
   show(n);
@@ -1202,6 +1418,158 @@ function acroBlock(){
   return h.join('');
 }
 
+
+/* ============================================================
+   THE READ, PART TWO
+   Everything above this point describes who they are. Everything
+   below shows them something they did not have before they
+   started typing, which is the only honest reason to ask for
+   fifteen questions.
+   ============================================================ */
+function readWeek(){
+  var h = [], DOW = ['M','T','W','T','F','S','S'];
+  var work = (S.grid && S.grid.work) || {};
+  var act  = (S.grid && S.grid.act)  || {};
+  var anyWork = false, anyAct = false;
+  for (var a in work) if (work[a].length) anyWork = true;
+  for (var b in act)  if (act[b].length)  anyAct = true;
+  if (!anyWork && !anyAct) return '';
+
+  h.push('<div class="wkread">');
+  h.push('<h3>Your week</h3>');
+  h.push('<p class="consists">This is what you just told us, laid out. ' +
+         'It is the shape every reading from here is measured against, and ' +
+         'it is yours whether you carry on or not.</p>');
+  h.push('<div class="wkrow">');
+  for (var d=0; d<7; d++){
+    var bars = '', nWork = 0, nAct = 0;
+    for (var wk in work) if (work[wk].indexOf(d) >= 0){ bars += '<i></i>'; nWork++; }
+    for (var ak in act)  if (act[ak].indexOf(d)  >= 0){ bars += '<i class="actv"></i>'; nAct++; }
+    var off = (!nWork && !nAct);
+    h.push('<div class="wkday' + (off ? ' off' : '') + '">' +
+           '<div class="d">' + DOW[d] + '</div>' +
+           '<div class="bars">' + bars + '</div>' +
+           '<div class="n">' + (off ? 'CLEAR' : (nWork ? nWork + 'W' : '') +
+             (nWork && nAct ? ' ' : '') + (nAct ? nAct + 'A' : '')) +
+           '</div></div>');
+  }
+  h.push('</div>');
+  h.push('<div class="wklegend">' +
+         '<span><b style="background:var(--accent)"></b>WORK</span>' +
+         '<span><b style="background:var(--good)"></b>ACTIVITY</span>' +
+         '<span><b style="background:var(--line2)"></b>NEITHER</span></div>');
+
+  /* the one sentence that is actually worth the fifteen questions */
+  var loaded = 0, clear = 0, workOnly = 0, actOnly = 0;
+  for (var dd=0; dd<7; dd++){
+    var w = false, k = false;
+    for (var w2 in work) if (work[w2].indexOf(dd) >= 0) w = true;
+    for (var a2 in act)  if (act[a2].indexOf(dd)  >= 0) k = true;
+    if (w && k) loaded++; else if (w) workOnly++; else if (k) actOnly++; else clear++;
+  }
+  var says;
+  if (!clear) {
+    says = 'There is no day in your week with neither work nor activity on it. ' +
+           'That is worth knowing before anything else gets measured.';
+  } else if (loaded >= 4) {
+    says = loaded + ' of your seven days carry work and training together. ' +
+           'Most systems would only ever see the training half of that.';
+  } else if (workOnly >= 4) {
+    says = workOnly + ' days are work with nothing alongside. Those are the days ' +
+           'a training log calls rest and your body does not.';
+  } else {
+    says = 'You have ' + clear + (clear === 1 ? ' day' : ' days') +
+           ' clear of both, and ' + loaded + ' carrying work and training at once.';
+  }
+  h.push('<p style="margin-top:13px">' + esc(says) + '</p>');
+
+  if (S.sleep){
+    h.push('<p class="consists">Against a normal night of ' + esc(String(S.sleep)) +
+           ' hours. Once you start reporting, that stops being an estimate.</p>');
+  }
+  h.push('</div>');
+  return h.join('');
+}
+
+function readNext(){
+  var h = [];
+  h.push('<div class="wkread">');
+  h.push('<h3>What happens next</h3>');
+
+  /* the battery, drawn empty and honest */
+  h.push('<div class="battprev"><div class="battrow"><div class="battbody">');
+  h.push('<div class="battlab">YOUR BATTERY</div>');
+  h.push('<div class="battshell"><div class="battcase">' +
+         '<u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u>' +
+         '</div><div class="battnub"></div></div>');
+  h.push('</div></div>');
+  h.push('<div class="battsay">Empty, because it has nothing to read yet. ' +
+         'It needs four days of your sleep and how you feel before it means ' +
+         'anything, and we would rather show you nothing than show you a ' +
+         'number we made up.</div>');
+  h.push('</div>');
+
+  h.push('<div class="tl">');
+  var tl = [
+    ['TOMORROW', 'Five questions, by email.',
+     'Hours slept. Recovery and how you feel. Hours worked, by job. What you ' +
+     'trained. Fuel and water. Reply and talk, or tap through the form. ' +
+     'Under a minute either way.', true],
+    ['DAY 3', 'Your first three days are the floor.',
+     'Three reported days is the least the system can say anything from. ' +
+     'Miss them and there is nothing to read.', false],
+    ['DAY 4', 'The battery starts reading.',
+     'Four days of sleep and recovery is the minimum it needs. From here the ' +
+     'number on your card is yours, not an average of other people.', false],
+    ['DAY 7', 'The first pattern.',
+     'A week of work beside a week of training, in their own units. This is ' +
+     'the thing you cannot get anywhere else.', false],
+    ['DAY 14', 'The trial ends and we talk.',
+     'By then there is enough to say something real about how your job and ' +
+     'your training are interacting, and whether a written programme is ' +
+     'worth it.', false]
+  ];
+  for (var i=0;i<tl.length;i++){
+    h.push('<div class="tlitem' + (tl[i][3] ? ' hot' : '') + '">' +
+           '<div class="tlwhen">' + tl[i][0] + '</div>' +
+           '<div class="tlwhat">' + tl[i][1] + '</div>' +
+           '<div class="tlwhy">' + tl[i][2] + '</div></div>');
+  }
+  h.push('</div></div>');
+  return h.join('');
+}
+
+function readTrial(){
+  var h = [];
+  h.push('<div class="offer">');
+  h.push('<div class="offerh">Fourteen days.</div>');
+  h.push('<div class="offersub">Free, and there is nothing to cancel. ' +
+         'What it costs you is a minute a day.</div>');
+  h.push('<div class="steps2">');
+  h.push('<div class="s2row"><div class="s2n">EVERY DAY</div><div>' +
+         '<div class="s2t">Five questions. <em>Answer them.</em></div>' +
+         '<div class="s2d">That is the whole deal. The system has nothing ' +
+         'except what you tell it.</div></div></div>');
+  h.push('<div class="s2row"><div class="s2n">DAY 5</div><div>' +
+         '<div class="s2t">Five days with nothing logged and ' +
+         '<em>the profile closes.</em></div>' +
+         '<div class="s2d">You get a reminder before that. We are saying it ' +
+         'now so it is not a surprise later: a record with holes in it cannot ' +
+         'tell you anything, and we would rather close it than pretend.' +
+         '</div></div></div>');
+  h.push('<div class="s2row"><div class="s2n">DAY 14</div><div>' +
+         '<div class="s2t">The trial ends.</div>' +
+         '<div class="s2d">Two weeks of your work beside your training. ' +
+         'Then we decide together whether this is worth carrying on with.' +
+         '</div></div></div>');
+  h.push('</div>');
+  h.push('<div class="fineprint">The more you tell it, the better it reads. ' +
+         'It adapts to you, not to an average. And everything above about your ' +
+         'week is already yours, today, whether tomorrow happens or not.</div>');
+  h.push('</div>');
+  return h.join('');
+}
+
 function renderRead(){
   var D = S.D, h = [];
 
@@ -1255,7 +1623,10 @@ function renderRead(){
   }
 
   h.push('<div class="syn"><p>' + esc(synopsis()) + '</p></div>');
+  h.push(readWeek());
+  h.push(readNext());
   h.push('</div>');
+  h.push(readTrial());
 
   h.push('<div class="learning">' + ICONS.spark +
     '<div>This is a system, and it is still learning about you. Fifteen questions is the ' +
@@ -1263,24 +1634,30 @@ function renderRead(){
     'It is a reading of what you just told us, and it sharpens every day you answer.</div></div>');
 
   h.push('<div class="send" id="sendBox">' +
-         '<p>Nothing has been saved yet. Sending this opens your record and starts seven days of five questions a morning.</p>' +
-         '<button class="act" id="sendBtn" onclick="submitIntake()">Start the seven days</button>' +
+         '<p>Nothing has been saved yet. Sending this opens your record and starts fourteen days of five questions a morning.</p>' +
+         '<button class="act" id="sendBtn" onclick="submitIntake()">Start the fourteen days</button>' +
          '<div class="sendmsg" id="sendMsg"></div></div>');
 
-  /* the record, on screen while we build. comes off before launch. */
-  h.push('<div class="rec"><div class="t">The record</div>');
-  h.push('<p class="note">This is exactly what gets written. It is on screen while the system is being built ' +
-         'so the derivation can be checked, and it comes off before this goes live.</p>');
-  h.push('<div class="tagline"><b>stored form</b>' + esc(D.stored) + '</div>');
-  h.push('<div class="tagline"><b>display form</b>' + esc(D.display) + '</div>');
-  h.push('<pre>' + esc(recordJSON()) + '</pre></div>');
+  /* THE RECORD BLOCK IS OFF. It printed the stored tag, the display tag
+     and the whole payload back to whoever filled the form in. That was
+     right while this was a private build and wrong the moment the page
+     went live on 7 Dec, because a stranger would be shown their own
+     record and our internal schema with it. The block said so itself.
+     To bring it back for a debugging pass, add ?debug=1 to the URL. */
+  if ((new URLSearchParams(location.search)).get('debug') === '1'){
+    h.push('<div class="rec"><div class="t">The record</div>');
+    h.push('<p class="note">Debug view. This is exactly what gets written.</p>');
+    h.push('<div class="tagline"><b>stored form</b>' + esc(D.stored) + '</div>');
+    h.push('<div class="tagline"><b>display form</b>' + esc(D.display) + '</div>');
+    h.push('<pre>' + esc(recordJSON()) + '</pre></div>');
+  }
 
   document.getElementById('readOut').innerHTML = h.join('');
 }
 
 function synopsis(){
   var D = S.D, tail =
-    ' Over the next seven days we will ask you five questions a day and start building the picture properly. ' +
+    ' Over the next fourteen days we will ask you five questions a day and start building the picture properly. ' +
     'What you just read is what fifteen questions can say. It gets sharper the longer we have you.';
 
   if (S.pop === 'ATH')
@@ -1345,6 +1722,9 @@ function recordJSON(){
    subject_profile and subject_availability in one transaction.
    ============================================================ */
 function buildPayload(){
+  /* the week grid travels with everything else: it is the subject's
+     day-one programme and the first card has nothing else to read */
+
   var D = S.D;
 
   var roles = [];
@@ -1388,6 +1768,8 @@ function buildPayload(){
   }
 
   return {
+    week: { acts: S.acts || [], grid: S.grid || {work:{},act:{}},
+            roles: S.gridRoles || [] },
     subject:{
       first_name:S.first, last_name:S.last, email:S.email, phone:S.phone,
       dob:S.dob, sex:S.sex,
@@ -1437,6 +1819,10 @@ function submitIntake(){
     msg.textContent = String(e.message || e);
   });
 }
+
+/* the activity pickers are built last: ACTS is a var and its
+   assignment has to have run before anything reads it. */
+actPick();
 </script>
 </body>
 </html>
