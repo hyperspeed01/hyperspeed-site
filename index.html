@@ -15,9 +15,16 @@ html,body{margin:0;padding:0}
   --bg:#08090c; --bg2:#0d0f14; --panel:#11141b; --panel2:#161a23;
   --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.14);
   --ink:#f4f6fa; --ink2:#c9d0dc; --dim:#8b94a5; --faint:#5d6676;
-  --accent:#f5b53f; --accent-ink:#1a1304;
-  --accent-wash:rgba(245,181,63,.09); --accent-line:rgba(245,181,63,.5);
-  --glow:0 0 0 4px rgba(245,181,63,.10);
+  /* STRUCTURE. What you press. Shared with the daily card, which has
+     used #1F5FA8 since it was built. Gold is NOT the primary any more:
+     in the command center gold has always meant WATCH or NOT YOURS,
+     and using it for buttons here gave one colour two meanings. */
+  --accent:#4a90e2; --accent-ink:#06101c;
+  --accent-wash:rgba(74,144,226,.10); --accent-line:rgba(74,144,226,.5);
+  --glow:0 0 0 4px rgba(74,144,226,.12);
+  /* the command center's own semantics, so every surface reads alike */
+  --good:#6f9d6b; --watch:#c2a24b; --flag:#c4302a;
+  --good-wash:rgba(111,157,107,.12); --watch-wash:rgba(194,162,75,.12);
   --lift:0 1px 0 rgba(255,255,255,.04) inset;
   --markfilter:none;
 }
@@ -25,11 +32,13 @@ html,body{margin:0;padding:0}
   --bg:#fbfbfd; --bg2:#f3f4f8; --panel:#ffffff; --panel2:#f7f8fb;
   --line:rgba(8,12,24,.09); --line2:rgba(8,12,24,.18);
   --ink:#0a0d14; --ink2:#394150; --dim:#656e7e; --faint:#8a93a2;
-  --accent:#9a6400; --accent-ink:#fff;
+  --accent:#1f5fa8; --accent-ink:#fff;
   --accent-wash:rgba(154,100,0,.06); --accent-line:rgba(154,100,0,.45);
   --glow:0 0 0 4px rgba(154,100,0,.09);
   --lift:0 1px 2px rgba(10,13,20,.05);
   --markfilter:invert(1);
+  --good:#2f7a57; --watch:#8a6100; --flag:#b8321f;
+  --good-wash:rgba(47,122,87,.10); --watch-wash:rgba(138,97,0,.10);
 }
 body{
   background:var(--bg); color:var(--ink); font-family:var(--sans);
@@ -300,20 +309,28 @@ pre{background:var(--bg2); border:1px solid var(--line); border-radius:var(--r2)
 /* ---------- the week grid ---------- */
 .gridwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:4px}
 table.wk{border-collapse:separate;border-spacing:0;width:100%;min-width:430px}
-table.wk th{font-family:var(--mono);font-size:9px;letter-spacing:.9px;
-  color:var(--dim);font-weight:400;padding:0 0 8px;text-align:center}
+table.wk th{font-family:var(--mono);font-size:10px;letter-spacing:.5px;
+  color:var(--ink2);font-weight:400;padding:0 0 9px;text-align:center}
 table.wk th.rh{text-align:left;width:34%;min-width:120px}
 table.wk td{padding:0 3px 6px 0}
 table.wk td.rh{font-size:13px;color:var(--ink);padding-right:10px;
   line-height:1.25;vertical-align:middle}
 table.wk td.rh small{display:block;font-family:var(--mono);font-size:9px;
   color:var(--dim);letter-spacing:.5px;margin-top:2px}
-.cell{width:100%;height:38px;border:1px solid var(--line);border-radius:8px;
-  background:var(--bg);cursor:pointer;padding:0;transition:all .12s;
-  display:block}
-.cell:active{transform:scale(.94)}
+.cell{width:100%;height:42px;border:1.5px solid var(--line2);border-radius:9px;
+  background:var(--panel);cursor:pointer;padding:0;transition:all .12s;
+  display:block;position:relative}
+.cell:after{content:"";position:absolute;inset:0;margin:auto;width:5px;height:5px;
+  border-radius:50%;background:var(--faint)}
+.cell:hover{border-color:var(--dim)}
+.cell:active{transform:scale(.92)}
 .cell.on{background:var(--accent);border-color:var(--accent)}
+.cell.on:after{width:9px;height:9px;background:var(--accent-ink);opacity:.55}
+/* ACTIVITY cells were var(--good), which this form never defined, so
+   every one of them rendered unselected however many times it was
+   tapped. That is the whole "you can't click anything" bug. */
 .cell.on.actv{background:var(--good);border-color:var(--good)}
+.cell.on.actv:after{background:#06140c;opacity:.5}
 .gridnote{font-size:12px;color:var(--dim);line-height:1.5;margin-top:10px}
 .gridempty{font-size:13px;color:var(--dim);padding:14px 0;line-height:1.5}
 
@@ -379,6 +396,66 @@ table.wk td.rh small{display:block;font-family:var(--mono);font-size:9px;
 .s2d{font-size:12.5px;color:var(--dim);margin-top:2px;line-height:1.45}
 .fineprint{font-size:12px;color:var(--dim);margin-top:15px;line-height:1.55;
   padding-top:13px;border-top:1px solid var(--line2)}
+
+
+/* ---------- activity chips: eighteen options need to read as a list,
+   not as eighteen full-width cards ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;width:0;height:0}
+.chip span{display:block;padding:9px 14px;border:1px solid var(--line2);
+  border-radius:999px;background:var(--panel);font-size:13.5px;
+  color:var(--ink2);cursor:pointer;transition:all .13s;white-space:nowrap}
+.chip input:checked+span{background:var(--accent);border-color:var(--accent);
+  color:var(--accent-ink);font-weight:600}
+.chip input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---------- the read, as a document ---------- */
+.rhead{display:flex;align-items:flex-start;gap:14px;padding-bottom:17px;
+  border-bottom:2px solid var(--ink);margin-bottom:24px}
+.rhead .mk{width:40px;height:40px;border-radius:11px;background:var(--accent);
+  color:var(--accent-ink);font-family:var(--mono);font-size:19px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;flex:none}
+.rhead .who{flex:1;min-width:0}
+.rhead .nm{font-size:21px;font-weight:700;letter-spacing:-.4px;color:var(--ink);
+  line-height:1.15}
+.rhead .sb{font-family:var(--mono);font-size:9.5px;letter-spacing:1.5px;
+  color:var(--dim);margin-top:5px;text-transform:uppercase}
+.rhead .dt{font-family:var(--mono);font-size:10px;color:var(--dim);
+  text-align:right;white-space:nowrap;padding-top:3px}
+.rlede{font-size:14.5px;color:var(--ink2);line-height:1.6;margin:-10px 0 26px}
+
+/* ---------- the week, stacked like the command center ---------- */
+.cal{margin:0 0 8px}
+.calgrid{display:flex;gap:4px;align-items:flex-end}
+.calcol{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.calcol .lbl{font-family:var(--mono);font-size:9.5px;letter-spacing:.5px;
+  color:var(--dim);text-align:center;padding-bottom:3px}
+.calcol.hard .lbl{color:var(--watch)}
+.calcol.clear .lbl{color:var(--good)}
+.band{border-radius:5px;font-size:0;line-height:0}
+.band.slp{background:linear-gradient(var(--line2),rgba(255,255,255,.04));
+  border:1px solid var(--line2);position:relative}
+.band.slp:after{content:"";position:absolute;left:5px;right:5px;top:50%;
+  height:1px;background:var(--faint);opacity:.45}
+.band.wk{background:var(--accent)}
+.band.ac{background:var(--good)}
+.band.none{background:transparent;border:1px dashed var(--line2);height:22px}
+.calstack{display:flex;flex-direction:column;gap:3px;justify-content:flex-end;
+  min-height:96px}
+.calkey{display:flex;gap:15px;margin-top:13px;flex-wrap:wrap;
+  font-family:var(--mono);font-size:9px;letter-spacing:.7px;color:var(--dim)}
+.calkey span{display:flex;align-items:center;gap:6px}
+.calkey b{width:10px;height:10px;border-radius:3px;display:block}
+.calfacts{display:flex;gap:9px;margin-top:17px;flex-wrap:wrap}
+.cfact{flex:1 1 calc(50% - 5px);min-width:0;border:1px solid var(--line);
+  border-radius:11px;padding:12px 13px;background:var(--panel)}
+.cfact .n{font-size:23px;font-weight:700;letter-spacing:-.6px;color:var(--ink);
+  line-height:1.05}
+.cfact .k{font-family:var(--mono);font-size:8.5px;letter-spacing:1px;
+  color:var(--dim);margin-top:5px;line-height:1.3}
+.cfact.hot .n{color:var(--watch)}
+.calsays{font-size:14.5px;color:var(--ink);line-height:1.6;margin-top:17px}
 
 </style>
 </head>
@@ -504,7 +581,7 @@ table.wk td.rh small{display:block;font-family:var(--mono);font-size:9px;
         <span class="hint">A cup is about 8 oz.</span>
         <div class="pills" id="waterPills"></div></div>
     </div>
-    <div class="q"><span class="qlabel">Stress, right now</span>
+    <div class="q hide" style="display:none"><span class="qlabel">Stress, right now</span>
       <div class="pills" id="stressPills"></div>
       <div class="scalenote"><span>calm</span><span>maxed</span></div></div>
     <div class="q"><span class="qlabel">Does work interfere with your sleep, meals or personal time?</span>
@@ -581,7 +658,7 @@ card is built from.</p>
 <div class="q">
   <span class="qlabel">What do you actually do?</span>
   <span class="hint">Pick everything, even the occasional one.</span>
-  <div class="cards three" id="actPick"></div>
+  <div class="chips" id="actPick"></div>
 </div>
 
 <div class="q">
@@ -761,7 +838,7 @@ var REF = {
       learning:"You are training once a week or less. Combined with what your job asks, that is worth knowing before anything gets prescribed."},
     {code:"HYDR-LW", name:"Water at the low end",
       learning:"Your water intake sits at the low end of the range we watch. It is the easiest thing on this page to move."},
-    {code:"BURN-LD", name:"Hours, stress and sleep together",
+    {code:"BURN-LD", name:"Hours and sleep together",
       learning:"Your hours, your stress and your sleep are pointing the same direction at once. That combination gets watched more closely than any one of them alone."},
     {code:"BMI-EX", name:"Height and weight at an end of the scale",
       learning:"Your height and weight put you at an end of the scale where a real measurement is worth more than a calculation."},
@@ -838,7 +915,8 @@ function selSet(id, items, ph){
   pillSet('dayPills','days',[0,1,2,3,4,5,6,7]);
   pillSet('mealPills','meals',[1,2,3,4,5],['1','2','3','4','5+']);
   pillSet('waterPills','water',[2,4,6,8,10],['1-2','3-4','5-6','7-8','9+']);
-  pillSet('stressPills','stress',[1,2,3,4,5,6,7,8,9,10]);
+  /* stress retired 7 Dec: a self-rated 1-10 he did not believe in,
+   and the same class of invented scale as the PHYS multiplier. */
 
   var ft=[],inch=[];
   for (var f=4;f<=7;f++) ft.push([f, f+"'"]);
@@ -887,8 +965,11 @@ function addRow(kind){
     d.innerHTML = '<input type="text" data-k="med" placeholder="Name, and dose if you want to">'
                 + '<button type="button" class="x" onclick="rmRow(\''+kind+'row'+id+'\')">&times;</button>';
   if (kind === 'surg')
+    /* a body part and a year never said WHAT was done, which is the
+       only part a coach can actually use. */
     d.innerHTML = '<select data-k="surgPart">'+partOptions()+'</select>'
-                + '<input type="number" data-k="surgYear" placeholder="Year" min="1940" max="2030" style="max-width:110px">'
+                + '<input type="text" data-k="surgWhat" placeholder="What was done" style="min-width:128px">'
+                + '<input type="number" data-k="surgYear" placeholder="Year" min="1940" max="2030" style="max-width:92px">'
                 + '<button type="button" class="x" onclick="rmRow(\''+kind+'row'+id+'\')">&times;</button>';
   if (kind === 'pain')
     d.innerHTML = '<select data-k="painPart">'+partOptions()+'</select>'
@@ -1072,7 +1153,7 @@ function collect3(){
   S.sleep=num('slp');
   S.meals = radio('meals') ? parseInt(radio('meals'),10) : null;
   S.water = radio('water') ? parseInt(radio('water'),10) : null;
-  S.stress = radio('stress') ? parseInt(radio('stress'),10) : null;
+  S.stress = null;   /* retired 7 Dec, see the note by pillSet */
   S.interferes = radio('intf');
 
   S.condList  = (radio('hasCond')==='Y') ? checkedVals('cond') : [];
@@ -1084,8 +1165,13 @@ function collect3(){
   if (radio('hasSurg')==='Y'){
     document.querySelectorAll('#surgRows .rrow').forEach(function(r){
       var p = r.querySelector('[data-k="surgPart"]').value;
+      var w = r.querySelector('[data-k="surgWhat"]');
       var y = r.querySelector('[data-k="surgYear"]').value;
-      if (p) S.surgList.push(p + (y ? ' ('+y+')' : ''));
+      w = w ? w.value.trim() : '';
+      /* the body part alone was never usable. what was done is the part
+         a coach can actually act on. */
+      if (p || w) S.surgList.push((p || 'Unspecified') +
+        (w ? ' \u2014 ' + w : '') + (y ? ' (' + y + ')' : ''));
     });
   }
   S.painList = [];
@@ -1117,19 +1203,26 @@ function collect3(){
    and it is what the first card reads instead of a program.
    ============================================================ */
 var DOWS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+/* Court sports were one bucket. They are not one thing: a basketball
+   run and a round of golf share nothing but a surface. Named out. */
 var ACTS = [
-  {k:'RUN',   t:'Run'},        {k:'LIFT',  t:'Lift'},
-  {k:'RUCK',  t:'Ruck or hike'},{k:'BIKE', t:'Bike'},
-  {k:'SWIM',  t:'Swim'},       {k:'BALL',  t:'Court or field sport'},
-  {k:'YOGA',  t:'Yoga or mobility'}, {k:'OTHER', t:'Something else'}
+  {k:'RUN',   t:'Run'},          {k:'LIFT',   t:'Lift'},
+  {k:'WALK',  t:'Walk'},         {k:'RUCK',   t:'Ruck'},
+  {k:'HIKE',  t:'Hike'},         {k:'BIKE',   t:'Bike'},
+  {k:'SWIM',  t:'Swim'},         {k:'ROW',    t:'Row'},
+  {k:'HOOPS', t:'Basketball'},   {k:'FBALL',  t:'Football'},
+  {k:'SOCCER',t:'Soccer'},       {k:'TENNIS', t:'Tennis or racquet'},
+  {k:'GOLF',  t:'Golf'},         {k:'COMBAT', t:'Combat sport'},
+  {k:'CLIMB', t:'Climb'},        {k:'YOGA',   t:'Yoga or mobility'},
+  {k:'CLASS', t:'Group class'},  {k:'OTHER',  t:'Something else'}
 ];
 var GRID = { work: {}, act: {} };
 
 function actPick(){
   var h = '';
   for (var i=0;i<ACTS.length;i++){
-    h += '<label class="card"><input type="checkbox" name="actk" value="' +
-         ACTS[i].k + '" onchange="buildGrid()"><span class="t">' +
+    h += '<label class="chip"><input type="checkbox" name="actk" value="' +
+         ACTS[i].k + '" onchange="buildGrid()"><span>' +
          ACTS[i].t + '</span></label>';
   }
   document.getElementById('actPick').innerHTML = h;
@@ -1160,8 +1253,7 @@ function buildGrid(){
   }
 
   var h = '<table class="wk"><tr><th class="rh"></th>';
-  for (var d=0;d<7;d++) h += '<th>' + DOWS[d].toUpperCase().slice(0,1) +
-    '<span style="opacity:0">' + DOWS[d] + '</span></th>';
+  for (var d=0;d<7;d++) h += '<th>' + DOWS[d].slice(0,2).toUpperCase() + '</th>';
   h += '</tr>';
   for (var n=0;n<rows.length;n++){
     var row = rows[n];
@@ -1325,8 +1417,12 @@ function derive(){
   if (S.water !== null && S.water <= 5) raise('HYDR-LW', S.water + ' cups', 'water per day');
 
   var burnA = (hrs >= 51) || (S.interferes === 'Y');
-  var burnB = (S.stress !== null && S.stress >= 7);
-  if (burnA && burnB)               raise('BURN-LD', 'composite', 'hours + stress + sleep');
+  /* BURN-LD used to need hours OR interference, AND a self-rated stress
+       of 7+. Stress is gone, so it now stands on the two objective legs
+       that are left: a heavy week or stated interference, together with
+       sleep under the mark. Narrower, and defensible. */
+  var burnB = (S.sleep !== null && S.sleep < 6.5);
+  if (burnA && burnB)               raise('BURN-LD', 'hours + sleep', 'hours and sleep together');
 
   if (S.hft !== null && S.wlb !== null){
     var inch = S.hft*12 + (S.hin||0);
@@ -1407,7 +1503,7 @@ function slotTable(){
 
 function acroBlock(){
   var D = S.D, h = [];
-  h.push('<div class="acro"><div class="t">What the system sees</div>');
+  h.push('<div class="acro"><div class="t">Who you are, in the system</div>');
   var parts = D.display.split(' \u00b7 ');
   h.push('<div class="code">' + parts.join('<span>\u00b7</span>') + '</div>');
   h.push('<dl class="slots">');
@@ -1570,19 +1666,137 @@ function readTrial(){
   return h.join('');
 }
 
+
+/* ============================================================
+   THE WEEK, AT THE TOP OF THE READ
+   Stacked the way the command center stacks a day: sleep at the
+   base, work above it, activity above that. The point is not the
+   bars, it is the two numbers underneath -- how many days carry
+   both, and the longest run without a clear one. A training log
+   cannot see either, because it never asked about the job.
+   ============================================================ */
+function readCal(){
+  var work = (S.grid && S.grid.work) || {};
+  var act  = (S.grid && S.grid.act)  || {};
+  var roleOf = {}, i;
+  for (i=0;i<(S.gridRoles||[]).length;i++) roleOf[S.gridRoles[i].key] = S.gridRoles[i].label;
+  var any = false;
+  for (var q in work) if (work[q].length) any = true;
+  for (var r in act)  if (act[r].length)  any = true;
+  if (!any) return '';
+
+  var DOW = ['MON','TUE','WED','THU','FRI','SAT','SUN'];
+  var slpH = S.sleep ? Math.max(14, Math.min(40, Math.round(S.sleep * 4))) : 0;
+
+  var loaded = 0, clear = 0, workOnly = 0, actOnly = 0, run = 0, longest = 0;
+  var cols = [];
+  for (var d=0; d<7; d++){
+    var w = [], a = [];
+    for (var wk in work) if (work[wk].indexOf(d) >= 0) w.push(roleOf[wk] || 'Work');
+    for (var ak in act)  if (act[ak].indexOf(d)  >= 0) a.push(ak);
+    var isClear = (!w.length && !a.length);
+    if (w.length && a.length) loaded++;
+    else if (w.length) workOnly++;
+    else if (a.length) actOnly++;
+    if (isClear){ clear++; run = 0; } else { run++; if (run > longest) longest = run; }
+    cols.push({ d:d, w:w, a:a, clear:isClear });
+  }
+
+  var h = [];
+  h.push('<div class="cal">');
+  h.push('<div class="calgrid">');
+  for (i=0;i<cols.length;i++){
+    var c = cols[i];
+    var cls = c.clear ? ' clear' : ((c.w.length && c.a.length) ? ' hard' : '');
+    h.push('<div class="calcol' + cls + '"><div class="calstack">');
+    if (c.clear){
+      h.push('<div class="band none"></div>');
+    } else {
+      for (var x=0;x<c.a.length;x++) h.push('<div class="band ac" style="height:13px"></div>');
+      for (var y=0;y<c.w.length;y++) h.push('<div class="band wk" style="height:17px"></div>');
+    }
+    if (slpH) h.push('<div class="band slp" style="height:' + slpH + 'px"></div>');
+    h.push('</div><div class="lbl">' + DOW[c.d].slice(0,2) + '</div></div>');
+  }
+  h.push('</div>');
+  h.push('<div class="calkey">' +
+    '<span><b class="band wk" style="background:var(--accent)"></b>WORK</span>' +
+    '<span><b style="background:var(--good)"></b>ACTIVITY</span>' +
+    (slpH ? '<span><b style="background:var(--line2)"></b>SLEEP ' +
+            esc(String(S.sleep)) + ' H</span>' : '') +
+    '<span><b style="background:transparent;border:1px dashed var(--line2)"></b>CLEAR</span>' +
+    '</div>');
+
+  h.push('<div class="calfacts">');
+  h.push('<div class="cfact' + (loaded >= 4 ? ' hot' : '') + '"><div class="n">' + loaded +
+         '</div><div class="k">DAYS CARRYING<br>BOTH</div></div>');
+  h.push('<div class="cfact"><div class="n">' + workOnly +
+         '</div><div class="k">WORK WITH<br>NOTHING ELSE</div></div>');
+  h.push('<div class="cfact' + (longest >= 6 ? ' hot' : '') + '"><div class="n">' + longest +
+         '</div><div class="k">LONGEST RUN<br>WITHOUT A CLEAR DAY</div></div>');
+  h.push('<div class="cfact"><div class="n">' + clear +
+         '</div><div class="k">CLEAR<br>' + (clear === 1 ? 'DAY' : 'DAYS') +
+         '</div></div>');
+  h.push('</div>');
+
+  /* the one sentence the fifteen questions were for */
+  var says;
+  if (!clear){
+    says = 'There is no day in your week clear of both work and training. ' +
+           'That is the first thing worth knowing about you and no training ' +
+           'app would ever have asked.';
+  } else if (longest >= 6){
+    says = 'Six or more days in a row carry something before you get a clear one. ' +
+           'The clear day being on the calendar does not mean the week is recovered.';
+  } else if (loaded >= 4){
+    says = loaded + ' of your seven days carry work and training at the same time. ' +
+           'A training log would see the training half and call the rest of it rest.';
+  } else if (workOnly >= 4){
+    says = workOnly + ' days are work with nothing alongside. Those are the days a ' +
+           'training log calls rest and your body does not.';
+  } else {
+    says = 'You have ' + clear + (clear === 1 ? ' clear day' : ' clear days') +
+           ' and ' + loaded + ' carrying work and training at once. That balance ' +
+           'is the thing we will be watching move.';
+  }
+  h.push('<div class="calsays">' + esc(says) + '</div>');
+  h.push('</div>');
+  return h.join('');
+}
+
+/* the read opens like a document, not like a code dump */
+function readHead(){
+  var now = new Date();
+  var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var nm = ((S.first || '') + ' ' + (S.last || '')).trim() || 'Your read';
+  var h = [];
+  h.push('<div class="rhead">');
+  h.push('<div class="mk">H</div>');
+  h.push('<div class="who"><div class="nm">' + esc(nm) + '</div>' +
+         '<div class="sb">Functional Operating Capacity &middot; first read</div></div>');
+  h.push('<div class="dt">' + now.getDate() + ' ' + MON[now.getMonth()] +
+         ' ' + now.getFullYear() + '</div>');
+  h.push('</div>');
+  h.push('<div class="rlede">This is what fifteen questions can say about you. ' +
+         'It is a reading of what you just told us, not a measurement and not a ' +
+         'diagnosis, and it sharpens every day you answer.</div>');
+  return h.join('');
+}
+
 function renderRead(){
   var D = S.D, h = [];
 
+  /* HEADER AND CALENDAR LEAD. The week is the only thing on this page
+     the subject did not already know, so it goes above the acronym
+     rather than four scrolls below it. */
+  h.push(readHead());
+  h.push(readCal());
   h.push(acroBlock());
-  h.push('<div class="weigh"><div class="t">What we are weighing</div><dl class="lay">');
-  var popReads = S.pop;
-  for (var pi=0; pi<REF.POP.length; pi++) if (REF.POP[pi].code===S.pop) popReads = REF.POP[pi].reads;
-  h.push('<dt>You are</dt><dd>' + esc(popReads) + '</dd>');
-  h.push('<dt>Age bracket</dt><dd>' + esc(D.ageLabel) + '</dd>');
-  h.push('<dt>Your work</dt><dd>' + S.roles.length + (S.roles.length===1?' role, ':' roles, ') + esc(hoursWord(D.hours)) + '</dd>');
-  h.push('<dt>Your schedule</dt><dd>' + esc(shiftWord()) + '</dd>');
-  h.push('<dt>Your history</dt><dd>' + (S.competed==='Y' ? esc(labelOf(REF.LEVEL, S.level)) : 'no competitive background') + '</dd>');
-  h.push('</dl></div>');
+  /* THE WEIGH BLOCK IS CUT. It was five label-value rows restating what
+     the subject had typed ninety seconds earlier: you are an adult, your
+     bracket, your roles, your schedule, your history. Surplus on a page
+     whose job is to tell them something they did not already know. */
+  
 
   h.push('<div class="read">');
 
@@ -1623,7 +1837,8 @@ function renderRead(){
   }
 
   h.push('<div class="syn"><p>' + esc(synopsis()) + '</p></div>');
-  h.push(readWeek());
+  /* readWeek() retired: the calendar moved to the top of the page and
+     does the same job better, stacked rather than in a row of bars. */
   h.push(readNext());
   h.push('</div>');
   h.push(readTrial());
