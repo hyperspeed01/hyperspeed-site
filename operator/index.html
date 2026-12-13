@@ -351,13 +351,63 @@ function battC(v){
   return "rgb(42,228,150)";
 }
 
-async function rpc(fn,body,ms){
+/* ── session ────────────────────────────────────────────── */
+let SESSION=null;
+const SKEY="hs-session";
+function loadSession(){
+  try{
+    const raw=localStorage.getItem(SKEY); if(!raw) return null;
+    const s=JSON.parse(raw);
+    if(!s||!s.access_token) return null;
+    if(s.expires_at && s.expires_at*1000 < Date.now()+30000) return s; // stale, refresh on use
+    return s;
+  }catch(e){ return null }
+}
+function saveSession(s){
+  SESSION=s;
+  try{ s?localStorage.setItem(SKEY,JSON.stringify(s)):localStorage.removeItem(SKEY) }catch(e){}
+}
+function readHash(){
+  const h=location.hash||"";
+  if(!h.includes("access_token")) return null;
+  const p=new URLSearchParams(h.replace(/^#/,""));
+  const s={access_token:p.get("access_token"),refresh_token:p.get("refresh_token"),
+           expires_at:Number(p.get("expires_at"))||0};
+  history.replaceState(null,"",location.pathname+location.search);
+  return s.access_token?s:null;
+}
+async function auth(path,body,extra){
+  try{
+    const r=await fetch(SB+"/auth/v1/"+path,{method:"POST",
+      headers:Object.assign({apikey:KEY,"Content-Type":"application/json"},extra||{}),
+      body:JSON.stringify(body)});
+    const j=await r.json().catch(()=>({}));
+    return {ok:r.ok,status:r.status,body:j};
+  }catch(e){ return {ok:false,status:0,body:{}} }
+}
+async function refresh(){
+  if(!SESSION||!SESSION.refresh_token) return false;
+  const r=await auth("token?grant_type=refresh_token",{refresh_token:SESSION.refresh_token});
+  if(r.ok&&r.body&&r.body.access_token){ saveSession(r.body); return true }
+  saveSession(null); return false;
+}
+async function signOut(){
+  if(SESSION) await auth("logout",{},{Authorization:"Bearer "+SESSION.access_token});
+  saveSession(null);
+  location.href=location.pathname;          // drop any ?k= on the way out
+}
+
+async function rpc(fn,body,ms,retried){
   const ac=new AbortController(), to=setTimeout(()=>ac.abort(),ms||14000);
+  const bearer = SESSION&&SESSION.access_token ? SESSION.access_token : KEY;
   try{
     const r=await fetch(SB+"/rest/v1/rpc/"+fn,{method:"POST",signal:ac.signal,
-      headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},
+      headers:{apikey:KEY,Authorization:"Bearer "+bearer,"Content-Type":"application/json"},
       body:JSON.stringify(body)});
     clearTimeout(to);
+    if((r.status===401||r.status===403) && SESSION && !retried){
+      if(await refresh()) return rpc(fn,body,ms,true);
+    }
     if(!r.ok) return null;
     return await r.json();
   }catch(e){ clearTimeout(to); return null; }
@@ -681,8 +731,10 @@ function chips(){
     `<span>${esc(s.first_name||"")} <b>${esc(s.id||"")}</b></span>`+
     (META.prog_day?`<span>Day <b>${META.prog_day}</b></span>`:"")+
     (META.place?`<span><b>${esc(META.place)}</b></span>`:"")+
-    `<button id="th">Theme</button>`;
+    `<button id="th">Theme</button>`+
+    (SESSION?`<button id="so">Sign out</button>`:"");
   $("th").onclick=toggleTheme;
+  const so=$("so"); if(so) so.onclick=signOut;
 }
 function toggleTheme(){
   const light=document.documentElement.getAttribute("data-t")==="light";
@@ -776,7 +828,7 @@ function render(){
   </div>
 
   <div class="acts">
-    <a class="go" href="/log.html?k=${encodeURIComponent(TOK||"")}">Log today</a>
+    <a class="go" href="/log.html${TOK?"?k="+encodeURIComponent(TOK):""}">Log today</a>
     <button id="jt">Today's report</button>
     <button id="jy">The whole year</button>
   </div>
@@ -812,10 +864,66 @@ function gate(h,p){
   $("th").onclick=toggleTheme; paintLogo();
 }
 
+/* ── sign in ────────────────────────────────────────────── */
+function signInScreen(msg){
+  $("chips").innerHTML='<span class="mono">Signed out</span><button id="th">Theme</button>';
+  $("th").onclick=toggleTheme; paintLogo();
+  $("main").innerHTML=`
+    <div class="card gate" style="max-width:520px;margin-left:auto;margin-right:auto">
+      <h3>Sign in</h3>
+      <p>Enter the address your report comes to. We send a link; there is no password to remember.</p>
+      <div style="margin-top:22px;display:flex;gap:9px;flex-wrap:wrap;justify-content:center">
+        <input id="em" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com"
+          style="flex:1 1 240px;min-width:0;background:var(--glass2);border:1px solid var(--edge);
+                 border-radius:999px;padding:14px 20px;color:var(--ink);font:500 15px/1 inherit;
+                 -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)">
+        <button id="go" style="flex:0 0 auto;background:var(--ink);color:var(--bg);border:0;
+          border-radius:999px;padding:14px 24px;cursor:pointer;
+          font:800 10.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;
+          letter-spacing:.14em;text-transform:uppercase">Send the link</button>
+      </div>
+      <p id="msg" style="margin-top:16px;min-height:20px;font-size:13px">${msg?esc(msg):""}</p>
+    </div>`;
+  const em=$("em"), go=$("go"), out=$("msg");
+  const send=async()=>{
+    const v=(em.value||"").trim();
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){ out.textContent="That does not look like an email address."; return }
+    go.disabled=true; out.textContent="Sending…";
+    const r=await auth("otp",{email:v,create_user:true,
+      options:{email_redirect_to:location.origin+"/operator"}});
+    go.disabled=false;
+    if(r.ok){ out.innerHTML=`Check <b>${esc(v)}</b>. The link signs you in and expires shortly.`; }
+    else if(r.status===429){ out.textContent="Too many requests just now. Wait a minute and try again."; }
+    else { out.textContent="That did not send. Try again in a moment."; }
+  };
+  go.onclick=send;
+  em.onkeydown=e=>{ if(e.key==="Enter") send() };
+  em.focus();
+}
+
 /* ── boot: paint early, fill as each call lands ─────────── */
 (async function(){
   paintLogo();
-  if(!TOK){gate("No key in the link","This page opens from the link in your daily email.");return}
+
+  // returning from a magic link?
+  const fromLink=readHash();
+  if(fromLink){ saveSession(fromLink); }
+  else { SESSION=loadSession(); }
+
+  if(SESSION){
+    // bind this account to its subject record the first time
+    const c=await rpc("claim_subject",{});
+    if(c && c.ok===false && c.reason==="no unclaimed record for that address"){
+      gate("No record for that address",
+           "You are signed in, but there is no subject record matching this email yet. "+
+           "If you have just joined, the record is created when your intake is processed.");
+      $("chips").innerHTML='<button id="so">Sign out</button><button id="th">Theme</button>';
+      $("so").onclick=signOut; $("th").onclick=toggleTheme; paintLogo();
+      return;
+    }
+  }
+
+  if(!SESSION && !TOK){ signInScreen(); return; }
 
   $("main").innerHTML=`<div class="step"><div class="ey">Where you are</div>
       <h2 style="color:var(--ink3)">Reading the record</h2></div>
