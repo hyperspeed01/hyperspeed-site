@@ -889,8 +889,11 @@ function signInScreen(msg){
     const v=(em.value||"").trim();
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){ out.textContent="That does not look like an email address."; return }
     go.disabled=true; out.textContent="Sending…";
-    const r=await auth("otp",{email:v,create_user:true,
-      options:{email_redirect_to:location.origin+"/operator"}});
+    // redirect_to is a QUERY PARAM on the REST endpoint. Putting it in the body
+    // (the JS client's shape) is silently ignored and the link falls back to the
+    // project's Site URL, which dumps the user on the site root.
+    const back=encodeURIComponent(location.origin+"/operator");
+    const r=await auth("otp?redirect_to="+back,{email:v,create_user:true});
     go.disabled=false;
     if(r.ok){ out.innerHTML=`Check <b>${esc(v)}</b>. The link signs you in and expires shortly.`; }
     else if(r.status===429){ out.textContent="Too many requests just now. Wait a minute and try again."; }
