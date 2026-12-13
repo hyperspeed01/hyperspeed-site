@@ -760,7 +760,7 @@ function render(){
   <div id="calslot">${CAL.days?calendar():'<div class="card sk" style="height:420px"></div>'}</div>
 
   <section class="step"><div class="ey">Running</div>
-    <h2>${RUNS.total?esc(n1(RUNS.total.miles)+" miles, "+RUNS.total.runs+" runs"):"Running"}</h2></section>
+    <h2 id="runhead">${RUNS.total?esc(n1(RUNS.total.miles)+" miles, "+RUNS.total.runs+" runs"):"Running"}</h2></section>
   <div id="runslot">${RUNS.by_month?runs():'<div class="card sk" style="height:260px"></div>'}</div>
 
   <section class="step"><div class="ey">Next</div><h2>Tomorrow</h2></section>
@@ -851,8 +851,11 @@ function gate(h,p){
   if(sv&&sv.d){SER=sv; $("wvslot").innerHTML=weave(); wireWeave();}
   else $("wvslot").innerHTML=`<div class="card fail"><p>The year timeline did not load.</p>
     <button onclick="location.reload()">Try again</button></div>`;
-  if(rv&&rv.by_month){RUNS=rv; $("runslot").innerHTML=runs();}
-  else $("runslot").innerHTML="";
+  if(rv&&rv.by_month){
+    RUNS=rv; $("runslot").innerHTML=runs();
+    const rh=$("runhead");
+    if(rh&&RUNS.total) rh.textContent=n1(RUNS.total.miles)+" miles, "+RUNS.total.runs+" runs";
+  } else $("runslot").innerHTML="";
   if(cv&&cv.days){CAL=cv; $("calslot").innerHTML=calendar();}
   else $("calslot").innerHTML=`<div class="card fail"><p>The calendar did not load.</p>
     <button onclick="location.reload()">Try again</button></div>`;
