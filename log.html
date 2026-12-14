@@ -192,6 +192,10 @@ input::placeholder,textarea::placeholder{color:var(--dim);opacity:.65}
   padding:15px 16px;font-size:13.5px;line-height:1.9}
 .dlist b{font-family:var(--mono);font-size:11px;color:var(--dim);
   font-weight:400;display:inline-block;width:92px}
+.navlk{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--dim);text-decoration:none;border:1px solid var(--line);
+  border-radius:8px;padding:7px 10px;margin-right:8px;white-space:nowrap}
+.navlk:hover{color:var(--tx);border-color:var(--dim)}
 .again{margin-top:20px;background:transparent;border:1px solid var(--line);
   color:var(--dim);padding:11px 20px;border-radius:10px;font-size:13.5px;
   cursor:pointer;font-family:var(--ui)}
@@ -205,6 +209,7 @@ input::placeholder,textarea::placeholder{color:var(--dim);opacity:.65}
       <div class="htit" id="htit">Daily Log</div>
       <div class="hsub" id="hsub">FIVE QUESTIONS</div>
     </div>
+    <a class="navlk" href="/operator" title="Your whole record">Record</a>
     <button class="theme" id="themeBtn" title="Light or dark">&#9680;</button>
   </div>
   <div class="rail" id="rail"><i></i><i></i><i></i><i></i><i></i></div>
@@ -354,10 +359,29 @@ input::placeholder,textarea::placeholder{color:var(--dim);opacity:.65}
     <div class="meter" id="mWater" style="margin-top:17px"></div>
   </div>
 
+  <!-- pain -->
+  <div class="q">
+    <label class="fl">PAIN OR SORENESS</label>
+    <div class="qd" style="margin:4px 0 12px">Only if it is a three or above. Below that it is
+      ordinary training soreness and the record does not need it.</div>
+    <div class="row">
+      <div class="col">
+        <label class="fl">HOW BAD</label>
+        <input type="number" id="pain" min="0" max="10" step="1" placeholder="&mdash;">
+        <div class="unit">3 TO 10</div>
+      </div>
+      <div class="col">
+        <label class="fl">WHERE</label>
+        <input type="text" id="painsite" placeholder="Lower back, left knee">
+        <div class="unit">IN YOUR OWN WORDS</div>
+      </div>
+    </div>
+  </div>
+
   <!-- note -->
   <div class="q">
     <label class="fl">ANYTHING ELSE WORTH KNOWING</label>
-    <textarea id="note" placeholder="Pain, soreness, a bad night, something at work. Optional."></textarea>
+    <textarea id="note" placeholder="A bad night, something at work, anything the numbers miss. Optional."></textarea>
   </div>
 
   <button class="go" id="go">LOG THE DAY</button>
@@ -548,7 +572,7 @@ input::placeholder,textarea::placeholder{color:var(--dim);opacity:.65}
     $("hsub").textContent = n === 0 ? "FIVE QUESTIONS"
       : n === 5 ? "ALL FIVE ANSWERED" : n + " OF 5 ANSWERED";
   }
-  ["sleep","recdev","recfeel","meals","liftmin","other","worked","note"]
+  ["sleep","recdev","recfeel","meals","liftmin","other","worked","note","pain","painsite"]
     .forEach(function(id){ var e = $(id); if (e) e.oninput = rail; });
   Array.prototype.forEach.call(document.getElementsByName("region"), function(r){
     r.onchange = function(){
@@ -669,6 +693,8 @@ input::placeholder,textarea::placeholder{color:var(--dim);opacity:.65}
       fuel_label: S.fuel ? FUEL[S.fuel-1] : null,
       water: S.water,
       water_label: S.water ? WATER[S.water-1] : null,
+      pain_score: num("pain"),
+      pain_site: ($("painsite").value || "").trim() || null,
       note: ($("note").value || "").trim() || null,
       spoken: SPOKEN || null,
       low_confidence: low
@@ -769,6 +795,8 @@ input::placeholder,textarea::placeholder{color:var(--dim);opacity:.65}
       ["SLEEP", p.sleep_hrs != null ? p.sleep_hrs + " h" : null],
       ["DEVICE", p.recovery_device != null ? p.recovery_device + " / 100" : null],
       ["HOW YOU FELT", p.feel != null ? p.feel + " / 10" : null],
+      ["PAIN", p.pain_score != null
+        ? p.pain_score + " / 10" + (p.pain_site ? " \u00b7 " + p.pain_site : "") : null],
       ["WORK", p.total_clock_hrs != null ? p.total_clock_hrs + " h clocked" : null],
       ["RUN", p.run && p.run.mi ? p.run.mi + " mi" +
         (p.run.pace ? " at " + p.run.pace : "") : null],
@@ -823,7 +851,8 @@ input::placeholder,textarea::placeholder{color:var(--dim);opacity:.65}
   }
 
   function clearForm(){
-    ["sleep","recdev","recfeel","meals","runmi","runmin","liftmin","other","worked","note"]
+    ["sleep","recdev","recfeel","meals","runmi","runmin","liftmin","other","worked","note",
+     "pain","painsite"]
       .forEach(function(id){ var e = $(id); if (e) e.value = ""; });
     JOBS.forEach(function(j){ var e = $("w_" + j.tag); if (e) e.value = ""; });
     Array.prototype.forEach.call(document.querySelectorAll('input[name=trained]'),
@@ -846,6 +875,8 @@ input::placeholder,textarea::placeholder{color:var(--dim);opacity:.65}
     if (t.recovery_own != null) $("recfeel").value = round2(t.recovery_own / 10);
     if (t.worked_split)         $("worked").value  = t.worked_split;
     if (t.note)                 $("note").value    = t.note;
+    if (t.pain_score != null)   $("pain").value     = t.pain_score;
+    if (t.pain_site)            $("painsite").value = t.pain_site;
     if (t.meals != null)        $("meals").value   = t.meals;
     if (t.fuel_level  != null)  S.fuel  = t.fuel_level;
     if (t.water_level != null)  S.water = t.water_level;
