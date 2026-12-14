@@ -1524,14 +1524,14 @@ input:focus,select:focus{outline:none;border-color:var(--tr);box-shadow:0 0 0 3p
     lede+='Everything below reads one of those against the others.';
     $('r-lede').innerHTML=lede;
 
-    var POPC={WORK:'IND',ATH:'ATH',MILITARY:'TAC',STUDENT:'STU'};
-    var POPX={IND:'Industrial athlete. Your job is the training nobody counts.',ATH:'Athlete. Training is already the centre of your week.',TAC:'Tactical. Readiness is a condition of the job.',STU:'Student. Study is the bulk of the week.'};
+    var POPC={WORK:'ADULT',ATH:'ATH',MILITARY:'TAC',STUDENT:'STU'};
+    var POPX={ADULT:'Working adult. Your job is the training nobody counts.',ATH:'Athlete. Training is already the centre of your week.',TAC:'Tactical. Readiness is a condition of the job.',STU:'Student. Study is the bulk of the week.'};
     var GOALC={'Aging and longevity':'GOAL-LONG','Total optimization':'GOAL-TOTAL','Sports performance':'GOAL-SPORT','Job performance':'GOAL-JOB','Body composition':'GOAL-COMP','Coming back from an injury':'GOAL-REHAB'};
     var actC = A.days==null?'ACT-NA':(A.days>=5?'ACT-HIGH':A.days>=3?'ACT-MOD':A.days>=1?'ACT-LOW':'ACT-NONE');
     var LVLS={'Professional':'PRO','NCAA Division 1':'D1','NCAA Division 2':'D2','NCAA Division 3':'D3','NAIA':'NAIA','Junior college':'JUCO','High school':'HS','Recreational':'REC','Military':'MIL','Competed, but none of these fit':'NA'};
     var histC = A.hist!=='Yes' ? 'HIST-NONE'
       : (LVLS[A.level]==='PRO' ? 'PRO' : (['D1','D2','D3','NAIA','JUCO'].indexOf(LVLS[A.level])>-1 ? 'COL('+LVLS[A.level]+(A.pos?'·'+A.pos.split(' ')[0]:'')+')' : (LVLS[A.level]||'REC')));
-    var segs=[[POPC[A.pop]||'IND','Population',POPX[POPC[A.pop]||'IND']],
+    var segs=[[POPC[A.pop]||'ADULT','Population',POPX[POPC[A.pop]||'ADULT']],
               [(brk?brk[0]:'A?'),'Age bracket','Sets every reference range on this page. '+(A.age||'')],
               [(gk||'—'),'Domain','The industry you are evaluated against, set by your primary role.'],
               [actC,'Activity','How much you already train, before anything is added.'],
