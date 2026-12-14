@@ -905,8 +905,15 @@ function render(){
     : esc(fmt(TODAY,{weekday:"long",day:"numeric",month:"long"})) +
       ". Nothing logged yet today, so the numbers below are " +
       esc(fmt(readOn,{weekday:"long",day:"numeric",month:"long"})) + "'s.";
-  const heading = word ? word.charAt(0)+word.slice(1).toLowerCase()
-                       : (isToday ? "No reading yet" : "Nothing logged today");
+  /* The heading has to stay true to the row underneath it. A state tag is rare
+     by design, so most days have none; that does not mean there is no reading.
+     Only an absent battery means no reading. An ordinary day says what kind of
+     day it was, which rest_class already knows, and never invents a label. */
+  const sentence = x => x ? x.charAt(0)+x.slice(1).toLowerCase() : "";
+  const heading = word                   ? sentence(word)
+                : t.battery == null      ? (isToday ? "No reading yet" : "Nothing logged today")
+                : t.rest_class           ? sentence(t.rest_class)
+                :                          "On the record";
 
   /* The standing facts used to run on as a paragraph. They are not prose,
      they are counters, so they read as counters now and the sentence above
@@ -935,7 +942,7 @@ function render(){
       </div>`:""}
       ${word?`<div class="tag" style="color:${tagVar(t.state)};border-color:${tagVar(t.state)};
         background:color-mix(in srgb, ${tagVar(t.state)} 13%, transparent)">${esc(word)}</div>`:""}
-      <div class="sub">${esc(t.rest_class||"")}${r.battery_3d_ago!=null?`<br>${n1(r.battery_3d_ago)} three days ago`:""}</div>
+      <div class="sub">${r.battery_3d_ago!=null?`${n1(r.battery_3d_ago)} three days ago`:""}</div>
     </div>
     <div class="card pad">
       <div id="todayplan"></div>
