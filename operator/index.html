@@ -857,10 +857,21 @@ function chips(){
     (META.prog_day?`<span>Day <b>${META.prog_day}</b></span>`:"")+
     (META.place?`<span><b>${esc(META.place)}</b></span>`:"")+
     (OPS?`<a class="lk" href="/roster">Roster</a>`:"")+
+    /* Only on your own record. An operator never logs a day as somebody else. */
+    ((SESSION && (!SUBJ || SUBJ===OPME))?`<button id="lgt">Log today</button>`:"")+
     `<button id="th">Theme</button>`+
     (SESSION?`<button id="so">Sign out</button>`:"");
   $("th").onclick=toggleTheme;
   const so=$("so"); if(so) so.onclick=signOut;
+  /* The log link carries a credential, so it is fetched on the click and never
+     printed on the page or kept in the markup. */
+  const lg=$("lgt");
+  if(lg) lg.onclick=async function(){
+    lg.disabled=true; const was=lg.textContent; lg.textContent="Opening\u2026";
+    const r=await rpc("my_log_url",{});
+    if(r && r.ok && r.url){ location.href=r.url; return; }
+    lg.disabled=false; lg.textContent=was;
+  };
   const w=$("whose");
   if(w) w.onchange=function(){
     SUBJ=w.value;
