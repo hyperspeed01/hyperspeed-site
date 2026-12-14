@@ -256,14 +256,15 @@ input::placeholder,textarea::placeholder{color:var(--dim);opacity:.65}
     <div class="row">
       <div class="col">
         <label class="fl">DEVICE SCORE</label>
-        <input type="number" id="recdev" min="0" max="100" placeholder="&mdash;">
+        <input type="number" id="recdev" min="0" max="100" step="1" placeholder="&mdash;">
+        <div class="unit">0 TO 100, AS YOUR DEVICE SHOWS IT</div>
       </div>
       <div class="col">
         <label class="fl">HOW YOU FEEL</label>
-        <input type="number" id="recown" min="0" max="100" placeholder="&mdash;">
+        <input type="number" id="recfeel" min="1" max="10" step="0.1" placeholder="&mdash;">
+        <div class="unit">1 TO 10 &middot; DECIMALS COUNT. 8.9 IS A REAL ANSWER</div>
       </div>
     </div>
-    <div class="unit">0 TO 100</div>
   </div>
 
   <!-- 3 work -->
@@ -373,7 +374,7 @@ input::placeholder,textarea::placeholder{color:var(--dim);opacity:.65}
 
   /* ---------- the subject's standing week. the skeleton that makes the
      daily answer a correction rather than an interview. ---------- */
-  /* Filled from the subject's own intake roles via day_context.
+  /* Filled from the subject's own intake roles via log_context.
      Until that answers, the form shows one neutral row so the page is
      never blank and never claims someone else's employer. */
   var JOBS = [{tag:"WORK", name:"Loading your week\u2026", days:[], typ:{}}];
@@ -405,7 +406,7 @@ input::placeholder,textarea::placeholder{color:var(--dim);opacity:.65}
       String(d.getDate()).padStart(2,"0");
   }
   $("qdate").value = iso(new Date());
-  $("qdate").onchange = buildJobs;
+  $("qdate").onchange = function(){ buildJobs(); loadDay(); };
 
   /* ---------- jobs, pre-filled from the skeleton ---------- */
   function buildJobs(){
@@ -532,7 +533,7 @@ input::placeholder,textarea::placeholder{color:var(--dim);opacity:.65}
     if (SPOKEN) return [true, true, true, true, true];
     var a = [];
     a[0] = !!$("sleep").value;
-    a[1] = !!($("recdev").value || $("recown").value);
+    a[1] = !!($("recdev").value || $("recfeel").value);
     a[2] = JOBS.some(function(j){ var e = $("w_"+j.tag); return e && e.value !== ""; });
     var t = document.querySelector('input[name=trained]:checked');
     a[3] = !!t;
@@ -547,7 +548,7 @@ input::placeholder,textarea::placeholder{color:var(--dim);opacity:.65}
     $("hsub").textContent = n === 0 ? "FIVE QUESTIONS"
       : n === 5 ? "ALL FIVE ANSWERED" : n + " OF 5 ANSWERED";
   }
-  ["sleep","recdev","recown","meals","liftmin","other","worked","note"]
+  ["sleep","recdev","recfeel","meals","liftmin","other","worked","note"]
     .forEach(function(id){ var e = $(id); if (e) e.oninput = rail; });
   Array.prototype.forEach.call(document.getElementsByName("region"), function(r){
     r.onchange = function(){
@@ -629,7 +630,7 @@ input::placeholder,textarea::placeholder{color:var(--dim);opacity:.65}
     var runmi = num("runmi"), runmin = num("runmin");
     var low = [];
     if (num("sleep") == null) low.push("sleep not given");
-    if (num("recown") == null) low.push("his own read not given");
+    if (num("recfeel") == null) low.push("their own read not given");
     if (!any) low.push("no work hours given");
     if (trained === null) low.push("trained yes/no not answered");
     if (trained && runmi != null && (reg && reg.value) === undefined) {}
@@ -642,8 +643,10 @@ input::placeholder,textarea::placeholder{color:var(--dim);opacity:.65}
       submitted_at: new Date().toISOString(),
       sleep_hrs: num("sleep"),
       recovery_device: num("recdev"),
-      recovery_own: num("recown"),
-      recovery_governing: num("recown") != null ? num("recown") : num("recdev"),
+      /* Their own read is answered one to ten, with decimals, the way every
+         email asks for it. The server puts it on the same 0-100 scale as the
+         device so the two can be compared. Never send recovery_own from here. */
+      feel: num("recfeel"),
       work: work,
       total_clock_hrs: any ? Math.round(tot * 100) / 100 : null,
       worked_split: ($("worked").value || "").trim() || null,
@@ -764,9 +767,8 @@ input::placeholder,textarea::placeholder{color:var(--dim);opacity:.65}
     box.className = "dlist";
     var rows = [
       ["SLEEP", p.sleep_hrs != null ? p.sleep_hrs + " h" : null],
-      ["RECOVERY", p.recovery_device != null || p.recovery_own != null
-        ? (p.recovery_device != null ? p.recovery_device : "—") + " / " +
-          (p.recovery_own != null ? p.recovery_own : "—") : null],
+      ["DEVICE", p.recovery_device != null ? p.recovery_device + " / 100" : null],
+      ["HOW YOU FELT", p.feel != null ? p.feel + " / 10" : null],
       ["WORK", p.total_clock_hrs != null ? p.total_clock_hrs + " h clocked" : null],
       ["RUN", p.run && p.run.mi ? p.run.mi + " mi" +
         (p.run.pace ? " at " + p.run.pace : "") : null],
@@ -803,6 +805,144 @@ input::placeholder,textarea::placeholder{color:var(--dim);opacity:.65}
     window.scrollTo(0, 0);
   }
 
+  /* ---------- the day as it stands ----------
+     The page used to know you had already logged and then show you an empty
+     form, so correcting one number meant answering everything again from
+     memory. It now reads the chosen day back and fills itself in, which is
+     what makes this a correction rather than an interview. Change the date at
+     the top and it reloads for that day. */
+  var LOADING = false;
+
+  function setRadio(name, value){
+    var els = document.getElementsByName(name);
+    Array.prototype.forEach.call(els, function(e){
+      e.checked = (e.value === value);
+      if (e.checked && e.onchange) e.onchange();
+      if (e.checked) { try { e.dispatchEvent(new Event("change", {bubbles:true})); } catch(x){} }
+    });
+  }
+
+  function clearForm(){
+    ["sleep","recdev","recfeel","meals","runmi","runmin","liftmin","other","worked","note"]
+      .forEach(function(id){ var e = $(id); if (e) e.value = ""; });
+    JOBS.forEach(function(j){ var e = $("w_" + j.tag); if (e) e.value = ""; });
+    Array.prototype.forEach.call(document.querySelectorAll('input[name=trained]'),
+      function(e){ e.checked = false; });
+    Array.prototype.forEach.call(document.querySelectorAll('input[name=region]'),
+      function(e){ e.checked = false; });
+    Array.prototype.forEach.call(document.querySelectorAll('input[name=split]'),
+      function(e){ e.checked = false; });
+    S.fuel = null; S.water = null;
+  }
+
+  function fill(c){
+    var t = c.today;
+    clearForm();
+    if (!t) return;
+
+    if (t.sleep_hours  != null) $("sleep").value   = round2(t.sleep_hours);
+    if (t.recovery_dev != null) $("recdev").value  = t.recovery_dev;
+    /* stored 0-100, answered 1-10 */
+    if (t.recovery_own != null) $("recfeel").value = round2(t.recovery_own / 10);
+    if (t.worked_split)         $("worked").value  = t.worked_split;
+    if (t.note)                 $("note").value    = t.note;
+    if (t.meals != null)        $("meals").value   = t.meals;
+    if (t.fuel_level  != null)  S.fuel  = t.fuel_level;
+    if (t.water_level != null)  S.water = t.water_level;
+
+    if (t.work){
+      Object.keys(t.work).forEach(function(tag){
+        var e = $("w_" + tag);
+        if (e) e.value = t.work[tag];
+      });
+    }
+
+    if (t.trained === true || t.trained === false){
+      setRadio("trained", t.trained ? "Y" : "N");
+    }
+
+    (c.activities || []).forEach(function(a){
+      if (a.kind === "run"){
+        if (a.miles   != null) $("runmi").value  = round2(a.miles);
+        if (a.minutes != null) $("runmin").value = round2(a.minutes);
+      } else if (a.kind === "lift"){
+        var reg = (a.detail && a.detail.region) || a.label;
+        if (reg) setRadio("region", reg);
+        if (a.detail && a.detail.split) setRadio("split", a.detail.split);
+        if (a.minutes != null) $("liftmin").value = round2(a.minutes);
+      } else if (a.kind === "other"){
+        $("other").value = a.label || "";
+      }
+    });
+  }
+
+  /* The meters build themselves fresh, so to show a stored value we rebuild
+     them and then fire the segment the record holds. */
+  function paintMeters(){
+    var f = S.fuel, w = S.water;
+    meter("mFuel",  "FUEL",  FUEL,  "fuel");
+    meter("mWater", "WATER", WATER, "water");
+    [["fuel", f], ["water", w]].forEach(function(p){
+      if (!p[1]) return;
+      var r = document.querySelector('input[name=' + p[0] + '][value="' + p[1] + '"]');
+      if (r){ r.checked = true; if (r.onchange) r.onchange(); }
+    });
+  }
+
+  function round2(n){
+    var v = Math.round(Number(n) * 100) / 100;
+    return isNaN(v) ? "" : v;
+  }
+
+  function sameDay(a, b){ return a === b; }
+
+  function loadDay(first){
+    if (!KEY || LOADING) return;
+    LOADING = true;
+    var d = $("qdate").value;
+    $("who").textContent = "Reading the record\u2026";
+
+    rpc("log_context", { p_token: KEY, p_d: d }).then(function(c){
+      LOADING = false;
+      if (!c || c.ok === false){
+        $("who").textContent = "That link is not recognised. Use the one in your "
+          + "latest daily email, or reply to the email instead.";
+        return;
+      }
+      CTX = c;
+      if (c.first_name) $("htit").textContent = c.first_name + "\u2019s day";
+
+      if (first && c.roles && c.roles.length){
+        JOBS = c.roles.map(function(r){
+          var per = r.hours ? Math.round((r.hours / 5) * 4) / 4 : null;
+          return { tag: r.tag, name: r.label + (r.org ? " \u00b7 " + r.org : ""),
+                   days: [1,2,3,4,5], typ: per ? {1:per,2:per,3:per,4:per,5:per} : {} };
+        });
+        buildJobs();
+      }
+
+      fill(c);
+      paintMeters();
+
+      var isToday = sameDay(d, iso(new Date()));
+      if (c.logged){
+        $("go").textContent = "UPDATE THE DAY";
+        $("who").textContent = (isToday ? "This is today as it stands. " : "This is " + d + " as it stands. ")
+          + "Change what is wrong and send it. Anything you leave alone stays as it is.";
+      } else {
+        $("go").textContent = "LOG THE DAY";
+        $("who").textContent = isToday
+          ? "Nothing filed for today yet. Partial is fine: a day with only hours on it is still worth having."
+          : "Nothing filed for " + d + " yet. Fill in whatever you remember.";
+      }
+      rail();
+    }).catch(function(){
+      LOADING = false;
+      $("who").textContent = "Could not reach the record just now. Fill it in anyway "
+        + "and try again, or reply to your daily email.";
+    });
+  }
+
   /* ---------- boot ---------- */
   buildJobs();
   rail();
@@ -812,31 +952,7 @@ input::placeholder,textarea::placeholder{color:var(--dim);opacity:.65}
     $("who").textContent = "Open this page from the link in your daily email so it "
       + "knows who you are. You can always reply to the email instead.";
   } else {
-    rpc("day_context", { token: KEY }).then(function(c){
-      if (!c || c.ok === false){
-        $("who").textContent = "That link is not recognised. Use the one in your "
-          + "latest daily email, or reply to the email instead.";
-        return;
-      }
-      CTX = c;
-      if (c.first_name) $("htit").textContent = c.first_name + "\u2019s day";
-      if (c.roles && c.roles.length){
-        JOBS = c.roles.map(function(r){
-          var per = r.hours ? Math.round((r.hours / 5) * 4) / 4 : null;
-          return { tag: r.tag, name: r.label + (r.org ? " \u00b7 " + r.org : ""),
-                   days: [1,2,3,4,5], typ: per ? {1:per,2:per,3:per,4:per,5:per} : {} };
-        });
-        buildJobs();
-      }
-      if (c.today){
-        $("who").textContent = "You already logged today. Anything you send now "
-          + "updates it rather than replacing it.";
-      }
-      rail();
-    }).catch(function(){
-      $("who").textContent = "Could not reach the record just now. Fill it in anyway "
-        + "and try again, or reply to your daily email.";
-    });
+    loadDay(true);
   }
 })();
 </script>
