@@ -226,6 +226,7 @@ input[type=email]:focus{outline:none;border-color:var(--volt);box-shadow:0 0 0 3
       <b>Roster</b>
     </span>
     <span class="spacer"></span>
+    <button class="txt-btn" id="logt" hidden type="button">Log today</button>
     <a class="txt-btn lk" id="mine" href="/operator" hidden>My record</a>
     <span class="who" id="who" hidden></span>
     <button class="txt-btn" id="out" hidden type="button">Sign out</button>
@@ -333,6 +334,17 @@ input[type=email]:focus{outline:none;border-color:var(--volt);box-shadow:0 0 0 3
     }
   });
 
+  /* Your own log page, on demand. The link carries a credential so it is
+     fetched at the moment of the click and never rendered into the page. */
+  $('logt').addEventListener('click', async function(){
+    var b = this;
+    b.disabled = true; var was = b.textContent; b.textContent = 'Opening\u2026';
+    var r = await sb.rpc('my_log_url');
+    if (!r.error && r.data && r.data.ok && r.data.url) { location.href = r.data.url; return; }
+    b.disabled = false; b.textContent = was;
+    toast((r.data && r.data.error) || 'Could not get your log link.', true);
+  });
+
   $('out').addEventListener('click', async function(){
     await sb.auth.signOut();
     window.location.reload();
@@ -355,6 +367,7 @@ input[type=email]:focus{outline:none;border-color:var(--volt);box-shadow:0 0 0 3
     $('who').hidden = false;
     $('out').hidden = false;
     $('mine').hidden = false;
+    $('logt').hidden = false;
     var d = data.as_of ? new Date(data.as_of) : new Date();
     $('asof').textContent = 'As of ' + d.toLocaleString();
     show('view');
