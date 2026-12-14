@@ -109,6 +109,29 @@ h1,h2,h3{font-weight:700;letter-spacing:-.028em;line-height:1.14}
 .chips>*:first-child{border-left:0}
 .chips b{color:var(--ink2);font-weight:700}
 .chips button{cursor:pointer;color:var(--ink3)}
+.chips select{appearance:none;-webkit-appearance:none;background:transparent;border:0;
+  font:inherit;color:var(--ink2);font-weight:700;cursor:pointer;padding:0 15px 0 0;max-width:260px;
+  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),
+    linear-gradient(135deg,currentColor 50%,transparent 50%);
+  background-position:calc(100% - 7px) center,calc(100% - 3px) center;
+  background-size:4px 4px,4px 4px;background-repeat:no-repeat}
+.chips select:hover{color:var(--ink)}
+.chips select:focus{outline:none;color:var(--ink)}
+.chips select option{background:var(--bg,#0A0A0C);color:var(--ink,#F2F2F0)}
+.dn{padding:8px 0;border-top:1px solid var(--line,rgba(255,255,255,.08))}
+.dn:first-of-type{border-top:0}
+.dn .t{font-size:13.5px;line-height:1.45;word-break:break-word}
+.dn .w{font-family:var(--mono,ui-monospace,monospace);font-size:9px;letter-spacing:.1em;
+  color:var(--ink3);margin-top:3px}
+.dnadd{display:flex;gap:7px;margin-top:11px}
+.dnadd input{flex:1 1 auto;min-width:0;padding:9px 11px;border-radius:8px;font:inherit;font-size:13.5px;
+  border:1px solid var(--line,rgba(255,255,255,.14));background:transparent;color:inherit}
+.dnadd input:focus{outline:none;border-color:var(--ink3)}
+.dnadd button{flex:0 0 auto;padding:9px 13px;border-radius:8px;cursor:pointer;font:inherit;font-size:12px;
+  border:1px solid var(--line,rgba(255,255,255,.14));background:transparent;color:var(--ink2)}
+.dnadd button:hover{color:var(--ink)}
+.dnadd button:disabled{opacity:.45;cursor:default}
+.dnmsg{font-size:12px;color:var(--sig,#ef5a5a);margin-top:7px;min-height:1px}
 .chips button:hover{color:var(--ink)}
 
 /* ── narrative step ─────────────────────────────────────── */
@@ -324,6 +347,10 @@ const SB="https://lhjiczwpffxrfsscwtqx.supabase.co",
       KEY="sb_publishable_O8nIVHcxss0kmE3U0rnN1A_FSBHOSha",
       TOK=new URLSearchParams(location.search).get("k");
 let P={},SER={},RUNS={},CAL={},META={},MO=null;
+/* The real calendar date. The record's most recent row is a different thing
+   and the two must never be confused: before you log, they are a day apart. */
+const TODAY=(()=>{const d=new Date();
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");})();
 
 /* ── helpers ────────────────────────────────────────────── */
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -397,6 +424,18 @@ async function signOut(){
   location.href=location.pathname;          // drop any ?k= on the way out
 }
 
+/* ── who are we looking at ──────────────────────────────────
+   Two ways in. A subject opens their own link and carries ?k=, which is a
+   capability token and resolves to exactly them. An operator signs in, and
+   the subject they are looking at is a choice. An operator must never carry
+   somebody else's token in a URL, so in that mode the page sends a subject id
+   and the database fetches the token itself. */
+let SUBJ=null, OPS=null, OPME=null;
+const SUBKEY="hs-op-subject";
+function call(name,extra,ms){
+  if(SUBJ) return rpc("op_"+name,Object.assign({p_subject:SUBJ},extra||{}),ms);
+  return rpc("command_"+name,Object.assign({p_token:TOK},extra||{}),ms);
+}
 async function rpc(fn,body,ms,retried){
   const ac=new AbortController(), to=setTimeout(()=>ac.abort(),ms||14000);
   const bearer = SESSION&&SESSION.access_token ? SESSION.access_token : KEY;
@@ -667,7 +706,7 @@ async function openDay(key){
     <button id="xs">Close</button></div><div class="sbody"><div class="sk" style="height:200px"></div></div>`;
   sh.classList.add("on"); $("scrim").classList.add("on");
   $("xs").onclick=closeDay;
-  const r=await rpc("command_day",{p_token:TOK,p_d:key});
+  const r=await call("day",{p_d:key});
   if(!r||r.ok===false){
     sh.querySelector(".sbody").innerHTML=`<div class="fail"><p>Could not read that day.</p></div>`;return;}
   const pr=r.prescribed||{}, lo=r.loc||{};
@@ -719,22 +758,74 @@ async function openDay(key){
        f.acwr!=null?`Training volume at <b>${n1(f.acwr)}×</b> your usual.`:
         (f.feed_ok===false?"Training volume not known for this day.":"")].filter(Boolean).join(" ")
     }</p></div>`:""}
+    <div class="sec" id="dnote"></div>
   </div>`;
   $("xs").onclick=closeDay;
+  dayNotes(key);
+}
+
+/* ── notes left on a day ────────────────────────────────────
+   Looking at a day and seeing something is the moment the note is worth
+   writing. Before this you had to leave, open the roster, and write it
+   against the person with no date on it. Operator only. */
+async function dayNotes(key){
+  const host=$("dnote"); if(!host) return;
+  if(!SESSION || !SUBJ){ host.innerHTML=""; return; }
+  const r=await rpc("op_day_notes",{p_subject:SUBJ,p_d:key});
+  if(!r || r.ok===false){ host.innerHTML=""; return; }
+  const list=(r.notes||[]).map(n=>
+    `<div class="dn"><div class="t">${esc(n.body)}</div><div class="w">${esc(n.at)}</div></div>`).join("");
+  host.innerHTML=`<div class="k">Your notes</div>
+    ${list||`<p style="color:var(--ink3);margin:0 0 10px">Nothing noted on this day.</p>`}
+    <div class="dnadd">
+      <input id="dnin" type="text" placeholder="What did you notice?">
+      <button id="dnbtn">Add</button>
+    </div>
+    <div class="dnmsg" id="dnmsg"></div>`;
+  const inp=$("dnin"), btn=$("dnbtn"), msg=$("dnmsg");
+  async function add(){
+    const v=(inp.value||"").trim();
+    if(!v){ inp.focus(); return; }
+    btn.disabled=true;
+    const w=await rpc("op_day_note",{p_subject:SUBJ,p_d:key,p_body:v});
+    btn.disabled=false;
+    if(!w || w.ok!==true){ msg.textContent=(w&&w.error)||"That did not save."; return; }
+    inp.value=""; msg.textContent="";
+    dayNotes(key);
+  }
+  btn.onclick=add;
+  inp.onkeydown=e=>{ if(e.key==="Enter") add(); };
 }
 const closeDay=()=>{$("sheet").classList.remove("on");$("scrim").classList.remove("on")};
 
 /* ── render ─────────────────────────────────────────────── */
 function chips(){
   const s=P.subject||{};
+  /* An operator gets a picker here instead of a name, because with more than
+     one subject on the books the first question is always "whose record". */
+  const picker = (OPS && OPS.length>1)
+    ? `<select id="whose" title="Whose record">`+
+        OPS.map(o=>`<option value="${esc(o.subject_id)}"${o.subject_id===SUBJ?" selected":""}>`+
+          `${esc(o.first_name||o.name||o.subject_id)}${o.is_me?" (you)":""}`+
+          `${o.status!=="ACTIVE"?" \u00b7 "+esc(o.status.toLowerCase()):""}</option>`).join("")+
+      `</select>`
+    : `<span>${esc(s.first_name||"")} <b>${esc(s.id||"")}</b></span>`;
+
   $("chips").innerHTML=
-    `<span>${esc(s.first_name||"")} <b>${esc(s.id||"")}</b></span>`+
+    picker+
     (META.prog_day?`<span>Day <b>${META.prog_day}</b></span>`:"")+
     (META.place?`<span><b>${esc(META.place)}</b></span>`:"")+
     `<button id="th">Theme</button>`+
     (SESSION?`<button id="so">Sign out</button>`:"");
   $("th").onclick=toggleTheme;
   const so=$("so"); if(so) so.onclick=signOut;
+  const w=$("whose");
+  if(w) w.onchange=function(){
+    SUBJ=w.value;
+    try{ localStorage.setItem(SUBKEY,SUBJ); }catch(e){}
+    MO=null; CAL={}; SER={}; RUNS={};     /* nothing from the last person survives */
+    boot();
+  };
 }
 function toggleTheme(){
   const light=document.documentElement.getAttribute("data-t")==="light";
@@ -761,10 +852,24 @@ function render(){
     : "Capacity at matched load";
   const word=tagTxt(t.state);
 
+  /* The date line used to be written from the record's most recent row, so on
+     any morning before you had logged it said yesterday's date and called it
+     "still live". It now states today, and says plainly where the numbers
+     below came from when they are not from today. */
+  const readOn   = t.d || P.today;
+  const isToday  = readOn === TODAY;
+  const dateLine = isToday
+    ? esc(fmt(TODAY,{weekday:"long",day:"numeric",month:"long"})) + (t.provisional?", still live":"") + "."
+    : esc(fmt(TODAY,{weekday:"long",day:"numeric",month:"long"})) +
+      ". Nothing logged yet today, so the numbers below are " +
+      esc(fmt(readOn,{weekday:"long",day:"numeric",month:"long"})) + "'s.";
+  const heading = word ? word.charAt(0)+word.slice(1).toLowerCase()
+                       : (isToday ? "No reading yet" : "Nothing logged today");
+
   $("main").innerHTML=`
   <section class="step"><div class="ey">Where you are</div>
-    <h2>${esc(word?word.charAt(0)+word.slice(1).toLowerCase():"No reading yet")}</h2>
-    <p>${esc(fmt(t.d||P.today,{weekday:"long",day:"numeric",month:"long"}))}${t.provisional?", still live":""}.
+    <h2>${esc(heading)}</h2>
+    <p>${dateLine}
       Day <b>${M.prog_day||"--"}</b> of ${M.prog_total||365}, <b>${M.days_on_record||"--"}</b> of them on the record.
       Day <b>${M.block_day||"--"}</b> of ${esc(M.block_label||"the block")} with <b>${M.block_left}</b> left.
       <b>${M.days_here||"--"}</b> days in ${esc(M.place||"")}${M.home_since?" since "+esc(fmt(M.home_since,{day:"numeric",month:"long"})):""}${
@@ -845,7 +950,7 @@ function wire(){
     const [y,m]=MO.split("-").map(Number);
     const to=new Date(y,m,0), ts=`${MO}-${String(to.getDate()).padStart(2,"0")}`;
     $("calslot").innerHTML='<div class="card sk" style="height:420px"></div>';
-    const c=await rpc("command_calendar",{p_token:TOK,p_from:MO+"-01",p_to:ts});
+    const c=await call("calendar",{p_from:MO+"-01",p_to:ts});
     if(c&&c.days) CAL=c;
     $("calslot").innerHTML=calendar(); wire();
   });
@@ -904,8 +1009,8 @@ function signInScreen(msg){
   em.focus();
 }
 
-/* ── boot: paint early, fill as each call lands ─────────── */
-(async function(){
+/* ── start: work out who is asking, once ────────────────── */
+(async function start(){
   paintLogo();
 
   // returning from a magic link?
@@ -924,9 +1029,34 @@ function signInScreen(msg){
       $("so").onclick=signOut; $("th").onclick=toggleTheme; paintLogo();
       return;
     }
+    if(c && c.subject_id) OPME=c.subject_id;
+
+    /* Only an operator gets a list back. Everyone else gets not_operator,
+       which is the ordinary answer here and not an error. */
+    const list=await rpc("op_subjects",{});
+    if(list && list.ok && list.subjects && list.subjects.length){
+      OPS=list.subjects; OPME=list.me||OPME;
+    }
+
+    /* With a session the record is addressed by subject id, never by token. */
+    if(!TOK){
+      let want=null;
+      try{ want=localStorage.getItem(SUBKEY); }catch(e){}
+      SUBJ=(OPS && want && OPS.some(o=>o.subject_id===want)) ? want : OPME;
+    }
   }
 
   if(!SESSION && !TOK){ signInScreen(); return; }
+  if(SESSION && !TOK && !SUBJ){
+    gate("No record for that address",
+         "You are signed in, but this account is not attached to a subject record yet.");
+    return;
+  }
+  boot();
+})();
+
+/* ── boot: paint early, fill as each call lands ─────────── */
+async function boot(){
 
   $("main").innerHTML=`<div class="step"><div class="ey">Where you are</div>
       <h2 style="color:var(--ink3)">Reading the record</h2></div>
@@ -935,10 +1065,10 @@ function signInScreen(msg){
     <div class="step"><div class="ey">The year so far</div></div>
     <div class="card sk" style="height:300px"></div>`;
 
-  const core=rpc("command_center",{p_token:TOK},16000);
-  const meta=rpc("command_meta",{p_token:TOK});
-  const ser =rpc("command_series",{p_token:TOK});
-  const rn  =rpc("command_runs",{p_token:TOK});
+  const core=call("center",{p_asof:TODAY},16000);
+  const meta=call("meta",{p_asof:TODAY});
+  const ser =call("series",{});
+  const rn  =call("runs",{});
 
   const [cc,mt]=await Promise.all([core,meta]);
   if(!cc){gate("The record did not answer",
@@ -953,7 +1083,7 @@ function signInScreen(msg){
   // the month the record is currently in, fetched alongside the rest
   const [y,m]=(P.today||"").slice(0,7).split("-").map(Number);
   const last=new Date(y,m,0).getDate();
-  const cal=rpc("command_calendar",{p_token:TOK,p_from:P.today.slice(0,7)+"-01",
+  const cal=call("calendar",{p_from:P.today.slice(0,7)+"-01",
     p_to:`${P.today.slice(0,7)}-${String(last).padStart(2,"0")}`});
 
   render();                                   // first real paint
@@ -971,7 +1101,7 @@ function signInScreen(msg){
   else $("calslot").innerHTML=`<div class="card fail"><p>The calendar did not load.</p>
     <button onclick="location.reload()">Try again</button></div>`;
   wire();
-})();
+}
 </script>
 </body>
 </html>
