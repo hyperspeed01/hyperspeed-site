@@ -138,6 +138,56 @@ h1{margin:0;font-size:clamp(34px,5vw,56px);line-height:1;font-weight:700;letter-
 .cell .v u{text-decoration:none;font-family:var(--m);font-size:10px;color:var(--tx3);font-weight:500;margin-left:3px}
 .muted{color:var(--tx3)}
 
+/* ---------- console: the part that acts ---------- */
+.mgr{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);display:flex;
+     align-items:center;gap:10px;flex-wrap:wrap}
+.btn{font-family:var(--m);font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+     padding:9px 14px;border-radius:9px;cursor:pointer;border:1px solid var(--line2);
+     background:transparent;color:var(--tx2);transition:all .16s}
+.btn:hover{border-color:var(--tx2);color:var(--tx)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.go-on{background:var(--volt);border-color:var(--volt);color:#0A0A0C}
+:root[data-theme="light"] .btn.go-on{color:#fff}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .btn.go-on{color:#fff}}
+.btn.go-on:hover{filter:brightness(1.08);color:#0A0A0C}
+:root[data-theme="light"] .btn.go-on:hover{color:#fff}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .btn.go-on:hover{color:#fff}}
+.btn.warn{color:var(--watch);border-color:color-mix(in srgb,var(--watch) 45%,transparent)}
+.btn.warn:hover{border-color:var(--watch);color:var(--watch)}
+.mgr .hint{font-size:12px;color:var(--tx3);flex:1 1 180px;min-width:0}
+
+.panes{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}
+.pane{background:color-mix(in srgb,var(--s3) 45%,transparent);border:1px solid var(--line);
+      border-radius:12px;padding:14px}
+.pane h3{margin:0 0 10px;font-family:var(--m);font-size:9px;font-weight:700;letter-spacing:.16em;
+     text-transform:uppercase;color:var(--tx3)}
+.addrow{display:flex;gap:7px}
+.addrow input{flex:1 1 auto;min-width:0;padding:10px 12px;border:1px solid var(--line2);
+     background:var(--s1);color:var(--tx);font:inherit;font-size:14px;border-radius:9px}
+.addrow input:focus{outline:none;border-color:var(--volt);
+     box-shadow:0 0 0 3px color-mix(in srgb,var(--volt) 16%,transparent)}
+.addrow .btn{flex:0 0 auto;padding:10px 13px}
+.items{list-style:none;margin:12px 0 0;padding:0}
+.items li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}
+.items li:first-child{border-top:0;padding-top:2px}
+.items .bd{flex:1 1 auto;min-width:0;font-size:13.5px;line-height:1.45;word-break:break-word}
+.items .when{display:block;font-family:var(--m);font-size:9px;letter-spacing:.1em;color:var(--tx3);margin-top:3px}
+.items li.done .bd{color:var(--tx3);text-decoration:line-through}
+.items li.done .when{display:inline-block;text-decoration:none}
+.tick{flex:0 0 auto;width:19px;height:19px;border-radius:6px;border:1.5px solid var(--line2);
+      background:transparent;cursor:pointer;display:grid;place-items:center;margin-top:1px;padding:0;color:transparent}
+.tick:hover{border-color:var(--tx2)}
+.tick.on{background:var(--good);border-color:var(--good);color:#fff}
+.tick svg{width:11px;height:11px}
+.x{flex:0 0 auto;background:none;border:0;cursor:pointer;color:var(--tx3);font-size:15px;
+   line-height:1;padding:2px 4px}
+.x:hover{color:var(--flag)}
+.none{font-size:13px;color:var(--tx3);padding-top:8px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:60;
+   background:var(--s3);border:1px solid var(--line2);border-radius:11px;padding:12px 18px;
+   font-size:13.5px;box-shadow:0 10px 36px rgba(0,0,0,.4);max-width:92vw}
+.toast.err{border-color:var(--flag);color:var(--flag)}
+
 /* ---------- gate ---------- */
 .gate{max-width:440px;margin:0 auto;padding:72px 0 40px;text-align:left}
 .gate h1{font-size:clamp(30px,4.4vw,44px)}
@@ -347,8 +397,117 @@ input[type=email]:focus{outline:none;border-color:var(--volt);box-shadow:0 0 0 3
         cell('Welcomed', s.welcomed ? 'yes' : 'no', '',
              s.welcomed ? 'var(--good)' : 'var(--watch)') +
       '</div>' +
+      manage(s) +
     '</article>';
   }
+
+  /* the part that acts. One row of state controls, then notes and tasks. */
+  function manage(s){
+    var id = esc(s.subject_id);
+    var isMe = s.tier === 'ADMIN';
+    var awaiting = s.status !== 'ACTIVE';
+
+    var stateBtn = isMe ? ''
+      : awaiting
+        ? '<button class="btn go-on" data-act="activate" data-s="' + id + '">Activate</button>'
+        : '<button class="btn warn" data-act="hold" data-s="' + id + '">Hold</button>';
+
+    var hint = isMe ? 'This is you. The operator record cannot be held.'
+      : awaiting ? 'Activating starts their daily report the next morning.'
+      : 'Holding stops their mail until you activate them again.';
+
+    return '<div class="mgr">' + stateBtn +
+        '<span class="hint">' + esc(hint) + '</span>' +
+      '</div>' +
+      '<div class="panes">' +
+        pane('Notes', id, 'note', (s.notes || []).map(noteRow).join(''),
+             'Nothing noted yet.') +
+        pane('Tasks', id, 'task', (s.tasks || []).map(taskRow).join(''),
+             'Nothing outstanding.') +
+      '</div>';
+  }
+
+  function pane(title, id, kind, rows, empty){
+    return '<div class="pane"><h3>' + esc(title) + '</h3>' +
+      '<div class="addrow">' +
+        '<input type="text" data-add="' + kind + '" data-s="' + id + '" ' +
+               'placeholder="' + (kind === 'note' ? 'What did you notice?' : 'What do you owe them?') + '">' +
+        '<button class="btn" data-act="add-' + kind + '" data-s="' + id + '">Add</button>' +
+      '</div>' +
+      (rows ? '<ul class="items">' + rows + '</ul>' : '<p class="none">' + esc(empty) + '</p>') +
+      '</div>';
+  }
+
+  function noteRow(n){
+    return '<li><span class="bd">' + esc(n.body) +
+      '<span class="when">' + esc(n.at) + '</span></span>' +
+      '<button class="x" data-act="note_drop" data-id="' + n.id + '" title="Remove">&times;</button></li>';
+  }
+
+  function taskRow(t){
+    var done = t.state === 'DONE';
+    return '<li' + (done ? ' class="done"' : '') + '>' +
+      '<button class="tick' + (done ? ' on' : '') + '" data-act="' +
+        (done ? 'task_open' : 'task_done') + '" data-id="' + t.id + '" title="' +
+        (done ? 'Reopen' : 'Mark done') + '">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>' +
+      '</button>' +
+      '<span class="bd">' + esc(t.body) + '<span class="when">' + esc(t.at) + '</span></span>' +
+      '<button class="x" data-act="task_drop" data-id="' + t.id + '" title="Remove">&times;</button></li>';
+  }
+
+  function toast(msg, bad){
+    var el = document.createElement('div');
+    el.className = 'toast' + (bad ? ' err' : '');
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(function(){ el.remove(); }, bad ? 6000 : 3200);
+  }
+
+  /* one delegated handler for every control on every card */
+  document.addEventListener('click', async function(e){
+    var b = e.target.closest('[data-act]');
+    if (!b) return;
+    var act = b.getAttribute('data-act');
+    var sid = b.getAttribute('data-s');
+    var tid = b.getAttribute('data-id');
+    var body = null;
+
+    if (act === 'add-note' || act === 'add-task') {
+      var kind = act === 'add-note' ? 'note' : 'task';
+      var input = document.querySelector('[data-add="' + kind + '"][data-s="' + sid + '"]');
+      body = input ? input.value.trim() : '';
+      if (!body) { if (input) input.focus(); return; }
+      act = kind;
+    }
+
+    if (act === 'hold' && !confirm('Hold this subject? They stop receiving mail until you activate them again.')) return;
+
+    b.disabled = true;
+    var r = await sb.rpc('roster_action', {
+      p_action: act,
+      p_subject: sid || null,
+      p_body: body,
+      p_task_id: tid ? Number(tid) : null
+    });
+    b.disabled = false;
+
+    if (r.error) { toast(r.error.message, true); return; }
+    if (!r.data || r.data.ok !== true) { toast(r.data && r.data.error ? r.data.error : 'Refused', true); return; }
+    if (r.data.note) toast(r.data.note);
+    boot();
+  });
+
+  /* Enter submits the field it is in */
+  document.addEventListener('keydown', function(e){
+    if (e.key !== 'Enter') return;
+    var inp = e.target.closest('[data-add]');
+    if (!inp) return;
+    var kind = inp.getAttribute('data-add');
+    var sid = inp.getAttribute('data-s');
+    var btn = document.querySelector('[data-act="add-' + kind + '"][data-s="' + sid + '"]');
+    if (btn) btn.click();
+  });
 
   function cell(k, v, unit, colour){
     return '<div class="cell"><div class="k">' + esc(k) + '</div>' +
