@@ -1663,18 +1663,13 @@ input:focus,select:focus{outline:none;border-color:var(--tr);box-shadow:0 0 0 3p
         '<div class="num" style="color:var(--good)">72</div><div class="cls" style="color:var(--good)">Recovered</div>'+
         '<div class="legend"><span>Work, sleep and training, resolved into one number each morning</span></div></div>';
 
-    var inputs=[['clock','How many hours did you work, and which role?','Bedside nurse, twelve hours'],
-                ['lift','What did you train, and how hard did it feel?','Easy run, felt like a four'],
-                ['moon','How much did you sleep?','Hours actually asleep, not hours in bed'],
-                ['bolt','How do you feel, one to ten?','One number is enough'],
-                ['water','How much water?','Roughly, in cups or bottles'],
-                ['fuel','What did you eat?','Meals, and rough calories if you know them'],
-                ['rehab','Any pain or soreness?','Only if it is a three or above']];
+    var inputs=[['clock','How many hours did you work, and which role?','Bedside nurse, twelve hours'],['chart','What did your wearable say this morning?','Recovery or readiness, as a percent. Skip it if you do not wear one'],['bolt','How do you feel, one to ten?','Decimals count. 8.9 is a real answer'],['lift','What did you train, and how hard did it feel?','Easy run, felt like a four'],['moon','How much did you sleep?','Hours actually asleep, not hours in bed'],['water','How much water?','Roughly, in cups or bottles'],['fuel','What did you eat?','Meals, and rough calories if you know them'],['rehab','Any pain or soreness?','Only if it is a three or above']];
     $('r-next').innerHTML='<p class="rnote" style="margin-bottom:6px"><b>Tomorrow morning you get one email.</b> No app, no account, nothing to download. '+
-      'You reply in your own words, or dictate it, in about twenty seconds. These are your daily inputs:</p>'+
+      'You reply in your own words, or dictate it, in about twenty seconds. Eight short questions:</p>'+
       '<ul class="qlist">'+inputs.map(function(x){
         return '<li><span class="qi">'+sv(I[x[0]])+'</span><span><b>'+x[1]+'</b><p>“'+x[2]+'”</p></span></li>';
       }).join('')+'</ul>'+
+      '<p class="rnote" style="margin-top:-2px;color:var(--tx3)">Two of those are readiness, and they are deliberately kept apart. One is what your device measured. One is what you feel. If you do not wear anything, skip the first and answer the second: on its own it is enough to score your day. When the two disagree, the disagreement is the useful part, so we keep both.</p>'+
       '<h3 style="font-family:var(--d);font-size:20px;font-weight:700;letter-spacing:-.02em;margin:34px 0 6px;padding-top:24px;border-top:1px solid var(--line)">How the battery switches on</h3>'+
       '<p class="rnote" style="margin-bottom:8px;color:var(--tx3)">Three rules. There is no fourth one, and nothing happens that is not on this list.</p>'+
       '<ul class="blist">'+
@@ -1742,9 +1737,31 @@ input:focus,select:focus{outline:none;border-color:var(--tr);box-shadow:0 0 0 3p
     };
   }
 
+  /* Where they are. The browser already knows its own zone, so this costs the
+     subject nothing: no question, no permission prompt, no coordinates and no city.
+     We take the IANA zone name, a short label and the current offset, nothing more. */
+  function whereTheyAre(){
+    var out = {};
+    try{
+      var r = Intl.DateTimeFormat().resolvedOptions();
+      if(r && r.timeZone) out.tz_iana = r.timeZone;
+      out.utc_off = String(-Math.round(new Date().getTimezoneOffset()/60));
+      var parts = new Intl.DateTimeFormat('en-US',{timeZoneName:'short'})
+                    .formatToParts(new Date())
+                    .filter(function(p){ return p.type==='timeZoneName'; });
+      if(parts.length) out.tz_label = parts[0].value;
+      /* We do NOT guess a city. A zone named America/Denver covers the whole
+         state, so writing "Denver" would put words in their mouth. The zone and
+         the local clock are true; an address is a question for later. */
+    }catch(e){ /* an old browser just gives us nothing, which is fine */ }
+    return out;
+  }
+
   async function submitIntake(){
     var btn=$('n3'), warn=$('w3');
     var pay=buildPayload();
+    var loc=whereTheyAre();
+    for(var k in loc){ if(loc[k]) pay[k]=loc[k]; }
     if(!pay.first_name){ flashMissing($('fn'),'w3','Your first name is required.'); show(0); return false; }
     if(!pay.email || pay.email.indexOf('@')<0){ flashMissing($('em'),'w3','A valid email is required. It is where the read goes.'); show(0); return false; }
     btn.disabled=true; var label=btn.innerHTML; btn.textContent='Saving…';
