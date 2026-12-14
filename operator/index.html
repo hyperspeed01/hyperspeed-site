@@ -118,6 +118,23 @@ h1,h2,h3{font-weight:700;letter-spacing:-.028em;line-height:1.14}
 .chips select:hover{color:var(--ink)}
 .chips select:focus{outline:none;color:var(--ink)}
 .chips select option{background:var(--bg,#0A0A0C);color:var(--ink,#F2F2F0)}
+.chips a.lk{color:var(--ink3);text-decoration:none;cursor:pointer}
+.chips a.lk:hover{color:var(--ink)}
+.facts{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}
+.facts span{font-family:var(--mono,ui-monospace,monospace);font-size:10.5px;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--ink3);border:1px solid var(--line,rgba(255,255,255,.10));
+  border-radius:7px;padding:5px 9px;white-space:nowrap}
+.facts b{color:var(--ink2);font-weight:700}
+.plan{border-bottom:1px solid var(--line,rgba(255,255,255,.10));padding-bottom:13px;margin-bottom:14px}
+.plan .pbits{display:flex;flex-wrap:wrap;gap:8px;margin-top:7px}
+.plan .pbits span{font-size:14px;border:1px solid var(--line,rgba(255,255,255,.12));
+  border-radius:8px;padding:6px 10px}
+.plan .pbits b{font-weight:700}
+.plan .pwin{margin-top:8px;font-size:12px;color:var(--ink3)}
+.card.batt .meter{width:72%;max-width:220px;height:9px;border-radius:999px;margin:16px auto 0;
+  background:color-mix(in srgb, currentColor 10%, transparent);
+  border:1px solid var(--line,rgba(255,255,255,.12));overflow:hidden}
+.card.batt .mfill{height:100%;border-radius:999px;transition:width .5s ease}
 .dn{padding:8px 0;border-top:1px solid var(--line,rgba(255,255,255,.08))}
 .dn:first-of-type{border-top:0}
 .dn .t{font-size:13.5px;line-height:1.45;word-break:break-word}
@@ -764,6 +781,30 @@ async function openDay(key){
   dayNotes(key);
 }
 
+/* ── today's written session ─────────────────────────────────
+   The calendar already carries the prescription for every day, so the header
+   reads it from there rather than inventing a second source. It paints once
+   the calendar lands, which is after the first paint. */
+function paintPlan(){
+  const host=$("todayplan"); if(!host) return;
+  const day=(CAL.days||[]).find(d=>d.d===TODAY);
+  const pr=day&&day.prog;
+  if(!pr){ host.innerHTML=""; return; }
+  const bits=[
+    pr.run?`<span>Run <b>${esc(pr.run)}</b></span>`:"",
+    pr.lift?`<span>${esc(pr.lift)}</span>`:"",
+    pr.build?`<span>Build <b>${esc(pr.build)}</b></span>`:"",
+    pr.note?`<span>${esc(pr.note)}</span>`:""
+  ].filter(Boolean).join("");
+  if(!bits){ host.innerHTML=""; return; }
+  host.innerHTML=`<div class="plan">
+    <div class="lab k">Today, as written</div>
+    <div class="pbits">${bits}</div>
+    ${pr.window&&pr.window.note?`<div class="pwin">${esc(pr.window.label||"")}${
+      pr.window.label?" &middot; ":""}${esc(pr.window.note)}</div>`:""}
+  </div>`;
+}
+
 /* ── notes left on a day ────────────────────────────────────
    Looking at a day and seeing something is the moment the note is worth
    writing. Before this you had to leave, open the roster, and write it
@@ -815,6 +856,7 @@ function chips(){
     picker+
     (META.prog_day?`<span>Day <b>${META.prog_day}</b></span>`:"")+
     (META.place?`<span><b>${esc(META.place)}</b></span>`:"")+
+    (OPS?`<a class="lk" href="/roster">Roster</a>`:"")+
     `<button id="th">Theme</button>`+
     (SESSION?`<button id="so">Sign out</button>`:"");
   $("th").onclick=toggleTheme;
@@ -866,23 +908,37 @@ function render(){
   const heading = word ? word.charAt(0)+word.slice(1).toLowerCase()
                        : (isToday ? "No reading yet" : "Nothing logged today");
 
+  /* The standing facts used to run on as a paragraph. They are not prose,
+     they are counters, so they read as counters now and the sentence above
+     carries the only thing that changes meaning day to day. */
+  const facts=[
+    M.prog_day?`Day <b>${M.prog_day}</b>`:"",
+    M.days_on_record?`<b>${M.days_on_record}</b> on the record`:"",
+    (M.block_day&&M.block_label)?`${esc(M.block_label)} <b>${M.block_day}</b> of ${M.block_len||"--"}`:"",
+    M.block_left!=null?`<b>${M.block_left}</b> left`:"",
+    M.place?`<b>${esc(M.place)}</b>${M.days_here?` &middot; ${M.days_here} days`:""}`:"",
+    (M.next_trip&&M.next_trip.place)?`${esc(M.next_trip.place)} in <b>${M.next_trip.in_days}</b>`:""
+  ].filter(Boolean);
+
   $("main").innerHTML=`
   <section class="step"><div class="ey">Where you are</div>
     <h2>${esc(heading)}</h2>
-    <p>${dateLine}
-      Day <b>${M.prog_day||"--"}</b> of ${M.prog_total||365}, <b>${M.days_on_record||"--"}</b> of them on the record.
-      Day <b>${M.block_day||"--"}</b> of ${esc(M.block_label||"the block")} with <b>${M.block_left}</b> left.
-      <b>${M.days_here||"--"}</b> days in ${esc(M.place||"")}${M.home_since?" since "+esc(fmt(M.home_since,{day:"numeric",month:"long"})):""}${
-      M.next_trip?`. ${esc(M.next_trip.place)} in <b>${M.next_trip.in_days}</b> days`:""}.</p></section>
+    <p>${dateLine}</p>
+    <div class="facts">${facts.map(f=>`<span>${f}</span>`).join("")}</div></section>
 
   <div class="hero">
     <div class="card batt">
       <div class="n" style="color:${battC(t.battery)}">${n0(t.battery)}</div>
-      <div class="tag" style="color:${tagVar(t.state)};border-color:${tagVar(t.state)};
-        background:color-mix(in srgb, ${tagVar(t.state)} 13%, transparent)">${esc(word)}</div>
+      ${t.battery!=null?`<div class="meter" title="${n1(t.battery)} of 100">
+        <div class="mfill" style="width:${Math.max(2,Math.min(100,t.battery))}%;
+          background:${battC(t.battery)}"></div>
+      </div>`:""}
+      ${word?`<div class="tag" style="color:${tagVar(t.state)};border-color:${tagVar(t.state)};
+        background:color-mix(in srgb, ${tagVar(t.state)} 13%, transparent)">${esc(word)}</div>`:""}
       <div class="sub">${esc(t.rest_class||"")}${r.battery_3d_ago!=null?`<br>${n1(r.battery_3d_ago)} three days ago`:""}</div>
     </div>
     <div class="card pad">
+      <div id="todayplan"></div>
       ${r.say?`<p class="say">${esc(r.say)}</p>`:""}
       <div class="minis">
         ${[["Readiness",n0(t.recovery_own!=null?t.recovery_own:t.recovery_device)],
@@ -1038,11 +1094,19 @@ function signInScreen(msg){
       OPS=list.subjects; OPME=list.me||OPME;
     }
 
-    /* With a session the record is addressed by subject id, never by token. */
+    /* With a session the record is addressed by subject id, never by token.
+       ?s= is how the roster hands a subject over; it is an id, not a credential,
+       and the database still checks who is asking. */
     if(!TOK){
+      const asked=new URLSearchParams(location.search).get("s");
       let want=null;
       try{ want=localStorage.getItem(SUBKEY); }catch(e){}
-      SUBJ=(OPS && want && OPS.some(o=>o.subject_id===want)) ? want : OPME;
+      if(OPS && asked && OPS.some(o=>o.subject_id===asked)){
+        SUBJ=asked;
+        try{ localStorage.setItem(SUBKEY,SUBJ); }catch(e){}
+      } else {
+        SUBJ=(OPS && want && OPS.some(o=>o.subject_id===want)) ? want : OPME;
+      }
     }
   }
 
@@ -1097,7 +1161,7 @@ async function boot(){
     const rh=$("runhead");
     if(rh&&RUNS.total) rh.textContent=n1(RUNS.total.miles)+" miles, "+RUNS.total.runs+" runs";
   } else $("runslot").innerHTML="";
-  if(cv&&cv.days){CAL=cv; $("calslot").innerHTML=calendar();}
+  if(cv&&cv.days){CAL=cv; $("calslot").innerHTML=calendar(); paintPlan();}
   else $("calslot").innerHTML=`<div class="card fail"><p>The calendar did not load.</p>
     <button onclick="location.reload()">Try again</button></div>`;
   wire();
