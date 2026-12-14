@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>HyperSpeed · Roster</title>
+<link rel="icon" href="/img/hs-icon-d.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Same console as the intake form. One ground, layered glass, two accents.
+   This surface is private: it is the operator's instrument, not a product page. */
+:root{
+  --bg:#0A0A0C; --s1:#141417; --s2:#1B1B1F; --s3:#242429;
+  --line:#2A2A30; --line2:#3C3C44;
+  --tx:#F7F7F8; --tx2:#9B9BA5; --tx3:#67676F;
+  --volt:#D4FF36; --wk:#FF5B2E;
+  --info:#6AA9F0; --good:#22C55E; --watch:#E0A33E; --flag:#F0564A;
+  --c1:#F0564A; --c2:#F2873D; --c3:#E0B33E; --c4:#9CCB3B; --c5:#22C55E;
+  --d:'Space Grotesk',ui-sans-serif,system-ui,sans-serif;
+  --b:'Inter',ui-sans-serif,system-ui,-apple-system,sans-serif;
+  --m:'JetBrains Mono',ui-monospace,SFMono-Regular,monospace;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:light){
+  :root:not([data-theme="dark"]){
+    --bg:#F4F4F5; --s1:#FFFFFF; --s2:#FAFAFB; --s3:#EDEDF0;
+    --line:#E3E3E7; --line2:#C5C5CC;
+    --tx:#0A0A0C; --tx2:#55555E; --tx3:#8A8A93;
+    --volt:#1F6FD0; --wk:#C03A0E;
+    --info:#1F6FD0; --good:#15803D; --watch:#A9700A; --flag:#C8372B;
+    --c1:#C8372B; --c2:#C2630A; --c3:#A07C0A; --c4:#5F8F14; --c5:#15803D;
+    color-scheme:light;
+  }
+}
+:root[data-theme="light"]{
+  --bg:#F4F4F5; --s1:#FFFFFF; --s2:#FAFAFB; --s3:#EDEDF0;
+  --line:#E3E3E7; --line2:#C5C5CC;
+  --tx:#0A0A0C; --tx2:#55555E; --tx3:#8A8A93;
+  --volt:#1F6FD0; --wk:#C03A0E;
+  --info:#1F6FD0; --good:#15803D; --watch:#A9700A; --flag:#C8372B;
+  --c1:#C8372B; --c2:#C2630A; --c3:#A07C0A; --c4:#5F8F14; --c5:#15803D;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--tx);
+  font-family:var(--b);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(900px 480px at 88% -6%,color-mix(in srgb,var(--info) 9%,transparent),transparent 70%);
+  background-attachment:fixed;
+  padding-top:env(safe-area-inset-top,0px);
+}
+h1,h2,.d{font-family:var(--d)}
+
+/* ---------- bar ---------- */
+.bar{position:sticky;top:0;z-index:30;backdrop-filter:blur(26px) saturate(160%);
+     -webkit-backdrop-filter:blur(26px) saturate(160%);
+     background:color-mix(in srgb,var(--bg) 72%,transparent);border-bottom:1px solid var(--line)}
+.bar-in{max-width:1180px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-left,0px));
+        display:flex;align-items:center;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.brand img{display:block;height:28px;width:auto}
+.brand .w{display:block}.brand .dk{display:none}
+@media (prefers-color-scheme:light){
+  :root:not([data-theme="dark"]) .brand .w{display:none}
+  :root:not([data-theme="dark"]) .brand .dk{display:block}
+}
+:root[data-theme="light"] .brand .w{display:none}
+:root[data-theme="light"] .brand .dk{display:block}
+.brand b{font-family:var(--d);font-size:12px;font-weight:700;letter-spacing:.22em;text-transform:uppercase}
+.spacer{flex:1 1 auto}
+.who{font-family:var(--m);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--tx3);white-space:nowrap}
+.icon-btn{width:32px;height:32px;border:1px solid var(--line2);background:transparent;border-radius:8px;
+     display:grid;place-items:center;cursor:pointer;color:var(--tx2);transition:all .16s;flex:0 0 auto}
+.icon-btn:hover{border-color:var(--tx2);color:var(--tx)}
+.txt-btn{background:none;border:0;cursor:pointer;font-family:var(--m);font-size:10px;letter-spacing:.14em;
+     text-transform:uppercase;color:var(--tx3);padding:6px 2px}
+.txt-btn:hover{color:var(--tx)}
+/* the bar carries brand, label, operator id and two controls; on a phone the two
+   labels go and the controls stay, which is the only part that has to be reachable */
+@media (max-width:620px){
+  .bar-in{gap:10px}
+  .brand b{display:none}
+  .who{display:none}
+}
+
+/* ---------- shell ---------- */
+.shell{max-width:1180px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px)) 80px}
+.hero{padding:44px 0 26px}
+.tag{display:inline-flex;align-items:center;gap:9px;margin:0 0 18px;font-family:var(--m);
+     font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--tx2);
+     border:1px solid var(--line2);padding:6px 12px;border-radius:3px}
+.tag i{width:5px;height:5px;background:var(--volt);border-radius:50%;animation:pulse 2.4s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.28}}
+h1{margin:0;font-size:clamp(34px,5vw,56px);line-height:1;font-weight:700;letter-spacing:-.035em}
+.sub{margin:16px 0 0;max-width:52ch;color:var(--tx2);font-size:16px}
+
+/* ---------- totals ---------- */
+.totals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);
+        border-radius:14px;overflow:hidden;
+        background:color-mix(in srgb,var(--s1) 62%,transparent);
+        backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%)}
+@media (max-width:620px){.totals{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tot{padding:16px 18px;border-left:1px solid var(--line);min-width:0}
+.tot:first-child{border-left:0}
+@media (max-width:620px){.tot:nth-child(3){border-left:0}.tot:nth-child(n+3){border-top:1px solid var(--line)}}
+.tot .k{font-family:var(--m);font-size:9px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--tx3)}
+.tot .v{font-family:var(--d);font-size:30px;font-weight:700;letter-spacing:-.04em;line-height:1;margin-top:10px}
+
+/* ---------- subject cards ---------- */
+.sec{display:flex;align-items:center;gap:14px;margin:38px 0 16px}
+.sec h2{margin:0;font-family:var(--d);font-size:13px;font-weight:700;letter-spacing:.2em;text-transform:uppercase}
+.sec .rule{flex:1 1 auto;height:1px;background:var(--line)}
+.list{display:grid;gap:12px}
+.sub-card{background:color-mix(in srgb,var(--s1) 58%,transparent);
+     backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);
+     border:1px solid var(--line);border-radius:16px;padding:20px 22px;transition:border-color .18s,transform .18s}
+.sub-card:hover{border-color:var(--line2);transform:translateY(-1px)}
+.sub-card.awaiting{border-left:3px solid var(--watch)}
+.sc-top{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.sc-id{font-family:var(--m);font-size:10px;font-weight:700;letter-spacing:.16em;color:var(--tx3);padding-top:5px}
+.sc-name{flex:1 1 220px;min-width:0}
+.sc-name .n{display:block;font-family:var(--d);font-size:21px;font-weight:700;letter-spacing:-.025em;line-height:1.15}
+.sc-name .m{display:block;font-size:13px;color:var(--tx3);margin-top:4px}
+.pill{font-family:var(--m);font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+      padding:5px 10px;border-radius:999px;white-space:nowrap;flex:0 0 auto;margin-top:3px}
+.pill.ok{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good);border:1px solid color-mix(in srgb,var(--good) 34%,transparent)}
+.pill.wait{background:color-mix(in srgb,var(--watch) 16%,transparent);color:var(--watch);border:1px solid color-mix(in srgb,var(--watch) 34%,transparent)}
+.pill.info{background:color-mix(in srgb,var(--info) 14%,transparent);color:var(--info);border:1px solid color-mix(in srgb,var(--info) 30%,transparent)}
+.code{font-family:var(--m);font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--tx);
+      word-break:break-word;margin-top:16px;padding:12px 14px;border-radius:10px;
+      background:color-mix(in srgb,var(--s3) 60%,transparent);border:1px solid var(--line)}
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:1px;margin-top:14px;
+       background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.cell{background:var(--s1);padding:11px 13px;min-width:0}
+.cell .k{font-family:var(--m);font-size:8.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--tx3)}
+.cell .v{font-family:var(--d);font-size:17px;font-weight:700;letter-spacing:-.02em;margin-top:6px;line-height:1.1}
+.cell .v u{text-decoration:none;font-family:var(--m);font-size:10px;color:var(--tx3);font-weight:500;margin-left:3px}
+.muted{color:var(--tx3)}
+
+/* ---------- gate ---------- */
+.gate{max-width:440px;margin:0 auto;padding:72px 0 40px;text-align:left}
+.gate h1{font-size:clamp(30px,4.4vw,44px)}
+.gate p{color:var(--tx2);font-size:15px;line-height:1.6;margin:16px 0 26px}
+.field{display:flex;gap:9px;flex-wrap:wrap}
+input[type=email]{flex:1 1 220px;min-width:0;padding:14px 15px;border:1px solid var(--line2);
+      background:var(--s1);color:var(--tx);font:inherit;border-radius:10px}
+input[type=email]:focus{outline:none;border-color:var(--volt);box-shadow:0 0 0 3px color-mix(in srgb,var(--volt) 18%,transparent)}
+.go{background:var(--volt);color:#0A0A0C;border:0;border-radius:10px;cursor:pointer;
+    font-family:var(--d);font-weight:700;font-size:15px;padding:14px 24px;transition:all .17s;flex:0 0 auto}
+:root[data-theme="light"] .go{color:#fff}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .go{color:#fff}}
+.go:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.go:disabled{opacity:.5;cursor:default;transform:none}
+.note{margin-top:18px;font-size:13px;color:var(--tx3);line-height:1.55}
+.note.err{color:var(--flag)}
+.note.good{color:var(--good)}
+.empty{padding:40px 0;color:var(--tx3);font-size:15px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.001s!important;transition-duration:.001s!important}}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-in">
+    <span class="brand">
+      <img class="w"  src="/img/hs-mark-w.png" alt="HyperSpeed">
+      <img class="dk" src="/img/hs-mark-d.png" alt="HyperSpeed">
+      <b>Roster</b>
+    </span>
+    <span class="spacer"></span>
+    <span class="who" id="who" hidden></span>
+    <button class="txt-btn" id="out" hidden type="button">Sign out</button>
+    <button class="icon-btn" id="theme" type="button" aria-label="Toggle theme">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    </button>
+  </div>
+</div>
+
+<main class="shell">
+
+  <!-- gate -->
+  <section class="gate" id="gate" hidden>
+    <p class="tag"><i></i> Operator only</p>
+    <h1>Sign in.</h1>
+    <p>This page lists every subject in the system. It is not shared, and it is blank to anyone who is not you. Enter your address and a one-time link arrives in your inbox.</p>
+    <div class="field">
+      <input type="email" id="email" placeholder="you@domain.com" autocomplete="email" spellcheck="false">
+      <button class="go" id="send" type="button">Send link</button>
+    </div>
+    <p class="note" id="gatenote"></p>
+  </section>
+
+  <!-- roster -->
+  <section id="view" hidden>
+    <header class="hero">
+      <p class="tag"><i></i> <span id="asof">Live</span></p>
+      <h1>The roster.</h1>
+      <p class="sub">Everyone the system is carrying, in the order they arrived.</p>
+    </header>
+
+    <div class="totals" id="totals"></div>
+
+    <div class="sec"><h2>Subjects</h2><span class="rule"></span></div>
+    <div class="list" id="list"></div>
+  </section>
+
+  <section id="loading"><p class="empty">Checking your session…</p></section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.js"></script>
+<script>
+(function(){
+  "use strict";
+  var SB_URL = 'https://lhjiczwpffxrfsscwtqx.supabase.co';
+  var SB_KEY = 'sb_publishable_O8nIVHcxss0kmE3U0rnN1A_FSBHOSha';
+  var sb = supabase.createClient(SB_URL, SB_KEY);
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* theme */
+  var t = null;
+  try { t = localStorage.getItem('hs-theme'); } catch(e){}
+  if (t) document.documentElement.setAttribute('data-theme', t);
+  $('theme').addEventListener('click', function(){
+    var cur = document.documentElement.getAttribute('data-theme');
+    var isLight = cur ? cur === 'light'
+                      : window.matchMedia('(prefers-color-scheme: light)').matches;
+    var next = isLight ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem('hs-theme', next); } catch(e){}
+  });
+
+  function esc(s){
+    return String(s === null || s === undefined ? '' : s)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function show(which){
+    $('loading').hidden = which !== 'loading';
+    $('gate').hidden    = which !== 'gate';
+    $('view').hidden    = which !== 'view';
+  }
+  function battColour(v){
+    if (v === null || v === undefined) return 'var(--tx3)';
+    if (v >= 75) return 'var(--c5)';
+    if (v >= 60) return 'var(--c4)';
+    if (v >= 45) return 'var(--c3)';
+    if (v >= 30) return 'var(--c2)';
+    return 'var(--c1)';
+  }
+  function days(from){
+    if (!from) return null;
+    var ms = Date.now() - new Date(from + 'T00:00:00').getTime();
+    return Math.max(0, Math.round(ms / 86400000));
+  }
+
+  /* ---- sign in ---- */
+  $('send').addEventListener('click', async function(){
+    var addr = ($('email').value || '').trim();
+    var note = $('gatenote');
+    if (!addr || addr.indexOf('@') < 1) {
+      note.className = 'note err'; note.textContent = 'That does not look like an address.'; return;
+    }
+    $('send').disabled = true;
+    note.className = 'note'; note.textContent = 'Sending…';
+    var res = await sb.auth.signInWithOtp({
+      email: addr,
+      options: { emailRedirectTo: window.location.origin + '/roster' }
+    });
+    $('send').disabled = false;
+    if (res.error) {
+      note.className = 'note err'; note.textContent = res.error.message;
+    } else {
+      note.className = 'note good';
+      note.textContent = 'Link sent. Open it on this device and you will land back here.';
+    }
+  });
+
+  $('out').addEventListener('click', async function(){
+    await sb.auth.signOut();
+    window.location.reload();
+  });
+
+  /* ---- render ---- */
+  function render(data){
+    var T = data.totals || {};
+    $('totals').innerHTML =
+      tot('Subjects', T.subjects) + tot('In the loop', T.active) +
+      tot('Awaiting you', T.awaiting) + tot('Logged today', T.logged_today);
+
+    var subs = data.subjects || [];
+    if (!subs.length) {
+      $('list').innerHTML = '<p class="empty">Nobody yet. The first intake will appear here.</p>';
+    } else {
+      $('list').innerHTML = subs.map(card).join('');
+    }
+    $('who').textContent = esc(data.operator) + ' · operator';
+    $('who').hidden = false;
+    $('out').hidden = false;
+    var d = data.as_of ? new Date(data.as_of) : new Date();
+    $('asof').textContent = 'As of ' + d.toLocaleString();
+    show('view');
+  }
+
+  function tot(k, v){
+    return '<div class="tot"><div class="k">' + esc(k) + '</div>' +
+           '<div class="v">' + (v === null || v === undefined ? '—' : esc(v)) + '</div></div>';
+  }
+
+  function card(s){
+    var awaiting = s.status !== 'ACTIVE';
+    var meta = [];
+    if (s.age) meta.push(s.age);
+    if (s.sex) meta.push(esc(s.sex));
+    if (s.bracket) meta.push(esc(s.bracket));
+    if (s.occupation) meta.push(esc(s.occupation));
+
+    var since = days(s.last_log);
+    var lastTxt = s.last_log
+      ? (since === 0 ? 'today' : since === 1 ? 'yesterday' : since + ' days ago')
+      : 'never';
+
+    var stagePill = awaiting ? 'wait' : (s.stage === 'measuring' ? 'ok' : 'info');
+
+    return '<article class="sub-card' + (awaiting ? ' awaiting' : '') + '">' +
+      '<div class="sc-top">' +
+        '<span class="sc-id">' + esc(s.subject_id) + '</span>' +
+        '<span class="sc-name">' +
+          '<span class="n">' + (esc(s.name) || 'Unnamed') + '</span>' +
+          '<span class="m">' + meta.join(' · ') + '</span>' +
+        '</span>' +
+        '<span class="pill ' + stagePill + '">' + esc(s.stage) + '</span>' +
+      '</div>' +
+      (s.code ? '<div class="code">' + esc(s.code) + '</div>' : '') +
+      '<div class="strip">' +
+        cell('Battery', s.battery === null || s.battery === undefined ? '—' : s.battery,
+             '', battColour(s.battery)) +
+        cell('State', s.state || '—', '',
+             s.state === 'DEPLETED' ? 'var(--flag)'
+             : s.state === 'CHARGED' ? 'var(--good)' : 'var(--tx3)') +
+        cell('Days logged', s.days, '', s.days ? '' : 'var(--tx3)') +
+        cell('Last log', lastTxt, '',
+             since === null ? 'var(--tx3)' : (since > 2 ? 'var(--watch)' : '')) +
+        cell('Work', s.hours === null || s.hours === undefined ? '—' : s.hours, 'h/wk', '') +
+        cell('Flags', s.flags, '', s.flags ? 'var(--watch)' : 'var(--tx3)') +
+        cell('Joined', s.joined || '—', '', '') +
+        cell('Welcomed', s.welcomed ? 'yes' : 'no', '',
+             s.welcomed ? 'var(--good)' : 'var(--watch)') +
+      '</div>' +
+    '</article>';
+  }
+
+  function cell(k, v, unit, colour){
+    return '<div class="cell"><div class="k">' + esc(k) + '</div>' +
+           '<div class="v"' + (colour ? ' style="color:' + colour + '"' : '') + '>' +
+           esc(v) + (unit ? '<u>' + esc(unit) + '</u>' : '') + '</div></div>';
+  }
+
+  /* ---- boot ---- */
+  async function boot(){
+    var s = await sb.auth.getSession();
+    if (!s.data.session) { show('gate'); return; }
+    var r = await sb.rpc('roster_page');
+    if (r.error) {
+      show('gate');
+      $('gatenote').className = 'note err';
+      $('gatenote').textContent = r.error.message;
+      return;
+    }
+    if (!r.data || r.data.ok !== true) {
+      show('gate');
+      $('gatenote').className = 'note err';
+      $('gatenote').textContent =
+        'That account is signed in but is not the operator. Sign out and use the operator address.';
+      $('out').hidden = false;
+      return;
+    }
+    render(r.data);
+  }
+
+  sb.auth.onAuthStateChange(function(evt){
+    if (evt === 'SIGNED_IN' || evt === 'TOKEN_REFRESHED') boot();
+  });
+
+  show('loading');
+  boot();
+})();
+</script>
+</body>
+</html>
