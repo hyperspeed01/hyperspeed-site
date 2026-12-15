@@ -39,9 +39,17 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);
 header{position:sticky;top:0;z-index:20;background:var(--bg);
   padding:18px 0 12px;border-bottom:1px solid var(--line)}
 .hrow{display:flex;align-items:center;gap:11px}
-.badge{width:32px;height:32px;border-radius:9px;background:var(--accent);
-  color:var(--accent-ink);font-family:var(--mono);font-size:15px;font-weight:700;
-  display:flex;align-items:center;justify-content:center;flex:none}
+.badge{width:34px;height:34px;display:flex;align-items:center;justify-content:center;flex:none;
+  overflow:hidden;font-size:0;line-height:0}
+.badge img{width:100%;height:100%;object-fit:contain;display:none}
+.badge .mk-d{display:block}
+.badge .mk-w{display:none}
+:root[data-theme="dark"] .badge .mk-w{display:block}
+:root[data-theme="dark"] .badge .mk-d{display:none}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .badge .mk-w{display:block}
+  :root:not([data-theme="light"]) .badge .mk-d{display:none}
+}
 .htit{font-size:16px;font-weight:700;letter-spacing:-.2px}
 .hsub{font-family:var(--mono);font-size:10px;color:var(--dim);
   letter-spacing:.6px;margin-top:2px}
@@ -192,6 +200,19 @@ input::placeholder,textarea::placeholder{color:var(--dim);opacity:.65}
   padding:15px 16px;font-size:13.5px;line-height:1.9}
 .dlist b{font-family:var(--mono);font-size:11px;color:var(--dim);
   font-weight:400;display:inline-block;width:92px}
+.egwrap{margin-top:13px;border-top:1px solid var(--line);padding-top:11px}
+.egwrap summary{cursor:pointer;font-family:var(--mono);font-size:10px;font-weight:700;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--dim);list-style:none}
+.egwrap summary::-webkit-details-marker{display:none}
+.egwrap summary::before{content:"+ ";font-weight:700}
+.egwrap[open] summary::before{content:"\2212 "}
+.egwrap summary:hover{color:var(--tx)}
+.egnote{font-size:12.5px;color:var(--dim);line-height:1.55;margin:10px 0 0}
+ul.eg{list-style:none;margin:11px 0 0;padding:0}
+ul.eg li{font-size:13.5px;line-height:1.6;padding:7px 0;border-top:1px solid var(--line)}
+ul.eg li:first-child{border-top:0}
+ul.eg b{font-weight:700}
+ul.eg i{font-style:normal;color:var(--dim)}
 .navlk{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.12em;
   text-transform:uppercase;color:var(--dim);text-decoration:none;border:1px solid var(--line);
   border-radius:8px;padding:7px 10px;margin-right:8px;white-space:nowrap}
@@ -204,7 +225,10 @@ input::placeholder,textarea::placeholder{color:var(--dim);opacity:.65}
 <div class="wrap">
 <header>
   <div class="hrow">
-    <div class="badge">H</div>
+    <span class="badge">
+      <img class="mk-w" src="/img/hs-mark-w.png" alt="HyperSpeed">
+      <img class="mk-d" src="/img/hs-mark-d.png" alt="HyperSpeed">
+    </span>
     <div>
       <div class="htit" id="htit">Daily Log</div>
       <div class="hsub" id="hsub">FIVE QUESTIONS</div>
@@ -231,12 +255,33 @@ input::placeholder,textarea::placeholder{color:var(--dim);opacity:.65}
       <div>
         <div class="ttit" id="ttit">Say it instead</div>
         <div class="tsub" id="tsub">Talk the day through the way you always have.
-          Hours, what you trained, sleep, how you feel. It gets parsed the same
-          as the fields below.</div>
+          Your words are saved exactly as spoken and read into the fields within
+          the hour. Anything you type below wins over anything you say.</div>
       </div>
     </div>
     <div class="heard" id="heard"></div>
     <button class="tclear hide" id="tclear">Clear what I said</button>
+    <details class="egwrap">
+      <summary>What to say</summary>
+      <p class="egnote">Go down the list out loud. Name the thing, then the number.
+        Order does not matter and you can skip anything that did not happen.</p>
+      <ul class="eg">
+        <li><b>Sleep.</b> <i>&ldquo;Slept six hours eleven minutes.&rdquo;</i></li>
+        <li><b>Device score.</b> <i>&ldquo;Recovery came back eighty four.&rdquo;</i></li>
+        <li><b>How you feel.</b> <i>&ldquo;Feels more like a seven five.&rdquo;</i>
+          One to ten, decimals count.</li>
+        <li><b>Work, by job.</b> <i>&ldquo;Eight hours H2F, five NSCA, one VASA,
+          three and a half HyperSpeed.&rdquo;</i></li>
+        <li><b>Training.</b> <i>&ldquo;Basketball twelve minutes, max heart rate
+          one thirty nine, eighty three calories. Sauna six minutes.&rdquo;</i>
+          A lift must say upper, lower or full.</li>
+        <li><b>Fuel and water.</b> <i>&ldquo;Ate a lot, very hydrated.&rdquo;</i></li>
+        <li><b>Pain.</b> <i>&ldquo;Lower back about a four.&rdquo;</i>
+          Only if it is a three or above.</li>
+      </ul>
+      <p class="egnote">Nothing you leave out is lost. Come back later, say the rest,
+        and it joins the same day.</p>
+    </details>
   </div>
 
   <!-- 1 sleep -->
@@ -552,9 +597,8 @@ input::placeholder,textarea::placeholder{color:var(--dim);opacity:.65}
 
   /* ---------- progress rail ---------- */
   function answered(){
-    /* Spoken prose answers all five at once: the watcher parses it the same
-       way it has always parsed his dictation. */
-    if (SPOKEN) return [true, true, true, true, true];
+    /* Speech is read into the fields within the hour, not on this page, so it
+       cannot honestly tick the five. It counts once, as something answered. */
     var a = [];
     a[0] = !!$("sleep").value;
     a[1] = !!($("recdev").value || $("recfeel").value);
@@ -562,6 +606,7 @@ input::placeholder,textarea::placeholder{color:var(--dim);opacity:.65}
     var t = document.querySelector('input[name=trained]:checked');
     a[3] = !!t;
     a[4] = !!(S.fuel || S.water || $("meals").value);
+    if (SPOKEN && !a.some(Boolean)) a[0] = true;   // said something, typed nothing
     return a;
   }
   function rail(){
