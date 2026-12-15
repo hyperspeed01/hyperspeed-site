@@ -119,11 +119,21 @@ h1{margin:0;font-size:clamp(34px,5vw,56px);line-height:1;font-weight:700;letter-
 .sub-card.awaiting{border-left:3px solid var(--watch)}
 .sc-top{display:flex;align-items:flex-start;gap:15px;flex-wrap:wrap}
 /* Who this is, before anything the engine thinks about them. */
-.av{flex:0 0 auto;width:54px;height:54px;border-radius:15px;overflow:hidden;
-    background:color-mix(in srgb,var(--volt) 13%,var(--s3));
-    border:1px solid var(--line2);display:grid;place-items:center}
-.av img{width:100%;height:100%;object-fit:cover;display:block}
-.av span{font-family:var(--d);font-size:19px;font-weight:700;color:var(--volt)}
+/* The face is a button. Click it and the file picker opens: that is the whole
+   upload, no link to paste and nowhere else to go. */
+.av{flex:0 0 auto;position:relative;width:54px;height:54px;border-radius:15px;overflow:hidden;
+    background:color-mix(in srgb,var(--volt) 13%,var(--s3));padding:0;
+    border:1px solid var(--line2);display:grid;place-items:center;cursor:pointer;
+    transition:border-color .16s}
+.av:hover{border-color:var(--volt)}
+.av img{width:100%;height:100%;object-fit:cover;display:block;grid-area:1/1}
+.av b{grid-area:1/1;font-family:var(--d);font-size:19px;font-weight:700;color:var(--volt)}
+.av .cam{position:absolute;inset:auto 0 0 0;height:17px;display:grid;place-items:center;
+    background:color-mix(in srgb,#000 62%,transparent);opacity:0;transition:opacity .16s}
+.av:hover .cam,.av:focus-visible .cam{opacity:1}
+.av .cam svg{width:11px;height:11px;color:#fff;display:block}
+.av.busy{opacity:.55;cursor:progress}
+.av.busy .cam{opacity:1}
 .sc-name{flex:1 1 220px;min-width:0}
 .sc-name .num{display:block;font-family:var(--m);font-size:10px;font-weight:700;
      letter-spacing:.24em;color:var(--tx3)}
@@ -138,6 +148,18 @@ h1{margin:0;font-size:clamp(34px,5vw,56px);line-height:1;font-weight:700;letter-
 .pill.ok{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good);border:1px solid color-mix(in srgb,var(--good) 34%,transparent)}
 .pill.wait{background:color-mix(in srgb,var(--watch) 16%,transparent);color:var(--watch);border:1px solid color-mix(in srgb,var(--watch) 34%,transparent)}
 .pill.info{background:color-mix(in srgb,var(--info) 14%,transparent);color:var(--info);border:1px solid color-mix(in srgb,var(--info) 30%,transparent)}
+/* The pill is a control. It carries the engine's answer until you overrule it. */
+.stagepick{position:relative;flex:0 0 auto;margin-top:3px}
+.stagepick select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;
+     font:inherit;border:0;padding:0}
+.stagepick .pill{display:inline-flex;align-items:center;gap:6px;margin-top:0;cursor:pointer;
+     transition:filter .16s}
+.stagepick:hover .pill{filter:brightness(1.22)}
+.stagepick .pill svg{width:9px;height:9px;opacity:.75}
+.pill.held{background:color-mix(in srgb,var(--tx3) 16%,transparent);color:var(--tx2);
+     border:1px solid var(--line2)}
+.forced{display:block;margin-top:5px;text-align:right;font-family:var(--m);font-size:8.5px;
+     font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--tx3)}
 /* The tag code is how the engine files them. It is true, it is not the headline. */
 .code{font-family:var(--m);font-size:9.5px;font-weight:700;letter-spacing:.16em;color:var(--tx3);
       word-break:break-word;margin-top:14px;text-transform:uppercase}
@@ -308,6 +330,8 @@ input[type=email]:focus{outline:none;border-color:var(--volt);box-shadow:0 0 0 3
   <section id="loading"><p class="empty">Checking your session…</p></section>
 </main>
 
+<input type="file" id="facefile" accept="image/*" hidden>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.js"></script>
 <script>
 (function(){
@@ -383,6 +407,21 @@ input[type=email]:focus{outline:none;border-color:var(--volt);box-shadow:0 0 0 3
   }
   var ICON_WARN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4.6M12 17.2h.01M10.3 3.9 1.9 18.1A2 2 0 0 0 3.6 21h16.8a2 2 0 0 0 1.7-2.9L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>';
   var ICON_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+  var ICON_CAM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5h3.2l1.5-2h8.6l1.5 2H21v11H3z"/><circle cx="12" cy="14" r="3.2"/></svg>';
+  var CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+
+  /* The stages the engine moves through, plus two it will never choose on its
+     own. The empty value hands the decision back to the engine. */
+  var STAGES = [
+    { v:'',                          t:'Automatic' },
+    { v:'awaiting review',           t:'Awaiting review' },
+    { v:'in the loop, no logs',      t:'In the loop, no logs' },
+    { v:'logging, pre battery',      t:'Logging, pre battery' },
+    { v:'battery live, estimating',  t:'Battery live, estimating' },
+    { v:'measuring',                 t:'Measuring' },
+    { v:'paused',                    t:'Paused' },
+    { v:'finished',                  t:'Finished' }
+  ];
 
   /* ---- sign in ---- */
   $('send').addEventListener('click', async function(){
@@ -434,6 +473,7 @@ input[type=email]:focus{outline:none;border-color:var(--volt);box-shadow:0 0 0 3
       $('list').innerHTML = '<p class="empty">Nobody yet. The first intake will appear here.</p>';
     } else {
       $('list').innerHTML = subs.map(card).join('');
+      paintFaces(subs);
     }
     $('who').textContent = esc(data.operator) + ' · operator';
     $('who').hidden = false;
@@ -455,9 +495,15 @@ input[type=email]:focus{outline:none;border-color:var(--volt);box-shadow:0 0 0 3
   function card(s){
     var awaiting = s.status !== 'ACTIVE';
 
-    /* ---- who they are, before anything the engine thinks about them ---- */
-    var av = s.photo ? '<img src="' + esc(s.photo) + '" alt="">'
-                     : '<span>' + esc(initials(s.name)) + '</span>';
+    /* ---- who they are, before anything the engine thinks about them ----
+       The initials stay underneath the picture, so a slow or expired signature
+       leaves a face-shaped thing rather than a hole. */
+    var av = '<button class="av" type="button" data-face="' + esc(s.subject_id) + '" ' +
+             'title="Upload a picture">' +
+               '<b>' + esc(initials(s.name)) + '</b>' +
+               (s.photo ? '<img data-photo="' + esc(s.subject_id) + '" alt="">' : '') +
+               '<span class="cam">' + ICON_CAM + '</span>' +
+             '</button>';
     var num = String(s.subject_id || '').replace(/^S-?/i, '') || '—';
 
     var roles = (s.roles || []).filter(Boolean);
@@ -476,7 +522,24 @@ input[type=email]:focus{outline:none;border-color:var(--volt);box-shadow:0 0 0 3
     if (s.age) meta.push(s.age + ' years old');
     if (s.sex) meta.push(esc(s.sex));
 
-    var stagePill = awaiting ? 'wait' : (s.stage === 'measuring' ? 'ok' : 'info');
+    /* ---- the stage. The engine keeps working it out; you can overrule it. ---- */
+    var stageCls = s.stage === 'measuring' ? 'ok'
+                 : s.stage === 'paused'    ? 'held'
+                 : s.stage === 'finished'  ? 'held'
+                 : awaiting                ? 'wait' : 'info';
+    var forced = !!s.stage_set;
+    var stagePick =
+      '<span class="stagepick">' +
+        '<span class="pill ' + stageCls + '">' + esc(s.stage) + CHEV + '</span>' +
+        '<select data-stage="' + esc(s.subject_id) + '" aria-label="Set stage">' +
+          STAGES.map(function(o){
+            var sel = (o.v === (s.stage_set || '')) ? ' selected' : '';
+            return '<option value="' + esc(o.v) + '"' + sel + '>' + esc(o.t) + '</option>';
+          }).join('') +
+        '</select>' +
+        (forced ? '<span class="forced">set by you</span>'
+                : '<span class="forced">auto</span>') +
+      '</span>';
 
     /* ---- what is firing. Not a count: the engine's own sentence. ---- */
     var al = s.alerts || [];
@@ -516,14 +579,14 @@ input[type=email]:focus{outline:none;border-color:var(--volt);box-shadow:0 0 0 3
 
     return '<article class="sub-card' + (awaiting ? ' awaiting' : '') + '">' +
       '<div class="sc-top">' +
-        '<span class="av">' + av + '</span>' +
+        av +
         '<span class="sc-name">' +
           '<span class="num">' + esc(num) + '</span>' +
           '<span class="n">' + (esc(s.name) || 'Unnamed') + '</span>' +
           (roleTxt ? '<span class="roles">' + roleTxt + '</span>' : '') +
           '<span class="m">' + meta.join(' · ') + '</span>' +
         '</span>' +
-        '<span class="pill ' + stagePill + '">' + esc(s.stage) + '</span>' +
+        stagePick +
       '</div>' +
       alertHtml +
       battHtml +
@@ -563,25 +626,24 @@ input[type=email]:focus{outline:none;border-color:var(--volt);box-shadow:0 0 0 3
         '<span class="hint">' + esc(hint) + '</span>' +
       '</div>' +
       '<div class="panes">' +
-        pane('What you noticed', id, 'note', (s.notes || []).map(noteRow).join(''),
+        pane('Notes on this person', id, 'note', (s.notes || []).map(noteRow).join(''),
              'Nothing noted yet.') +
-        pane('What you owe them', id, 'task', (s.tasks || []).map(taskRow).join(''),
-             'Nothing outstanding.') +
-        pane('Their face', id, 'photo', '', '', s.photo) +
+        pane('Your to-do list for this person', id, 'task',
+             (s.tasks || []).map(taskRow).join(''), 'Nothing outstanding.') +
       '</div>';
   }
 
   /* Every pane says where what you type ends up. A box with no destination
      is a box nobody types into twice. */
   var WHY = {
-    note:  'Private to you. A note files under today and shows on this day of their record.',
-    task:  'Stays open until you tick it, and counts in Open tasks at the top of this page.',
-    photo: 'An https link to a picture. It becomes the square at the top of this card. Leave it empty and save to clear it.'
+    note: 'Things you want to remember about them. Only you ever see these. ' +
+          'Each one is stamped with today’s date and shows on that day of their record.',
+    task: 'Things you have to do for them. They sit here until you tick them off, ' +
+          'and the number still open is the Open tasks count at the top of this page.'
   };
   var PLACE = {
-    note:  'Something you noticed today',
-    task:  'Something you owe them',
-    photo: 'https://…'
+    note: 'e.g. Knee was bothering him on Tuesday',
+    task: 'e.g. Send him the new lifting block'
   };
 
   function pane(title, id, kind, rows, empty, val){
@@ -617,6 +679,116 @@ input[type=email]:focus{outline:none;border-color:var(--volt);box-shadow:0 0 0 3
         '<span class="when">' + esc(t.at) + '</span></span>' +
       '<button class="x" data-act="task_drop" data-id="' + t.id + '" title="Remove">&times;</button></li>';
   }
+
+  /* ---------- faces ----------
+     The bucket is private, so nothing on this page is a permanent image URL.
+     Each face is signed for an hour at render time and the link dies after. */
+  var FACE_BUCKET = 'faces';
+
+  async function paintFaces(subs){
+    var keys = [], ids = [], direct = [];
+    subs.forEach(function(s){
+      if (!s.photo) return;
+      if (/^https?:\/\//i.test(s.photo)) direct.push(s);
+      else { keys.push(s.photo); ids.push(s.subject_id); }
+    });
+    direct.forEach(function(s){ setFace(s.subject_id, s.photo); });
+    if (!keys.length) return;
+    var r = await sb.storage.from(FACE_BUCKET).createSignedUrls(keys, 3600);
+    if (r.error || !r.data) return;
+    r.data.forEach(function(row, i){
+      if (row && row.signedUrl) setFace(ids[i], row.signedUrl);
+    });
+  }
+  function setFace(id, url){
+    var img = document.querySelector('[data-photo="' + id + '"]');
+    if (img) img.src = url;
+  }
+
+  /* A phone photo is four thousand pixels wide and the square is fifty-four.
+     Shrink it in the browser so the upload is quick and the bucket stays small. */
+  function shrink(file){
+    return new Promise(function(resolve){
+      if (!/^image\//.test(file.type) || /gif$/i.test(file.type)) return resolve(file);
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function(){
+        try {
+          var MAX = 512;
+          var w = img.naturalWidth, h = img.naturalHeight;
+          var scale = Math.min(1, MAX / Math.max(w, h));
+          var c = document.createElement('canvas');
+          c.width = Math.round(w * scale); c.height = Math.round(h * scale);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          c.toBlob(function(blob){
+            URL.revokeObjectURL(url);
+            resolve(blob && blob.size ? blob : file);
+          }, 'image/jpeg', 0.86);
+        } catch(e){ URL.revokeObjectURL(url); resolve(file); }
+      };
+      img.onerror = function(){ URL.revokeObjectURL(url); resolve(file); };
+      img.src = url;
+    });
+  }
+
+  var FACE_FOR = null;
+  document.addEventListener('click', function(e){
+    var b = e.target.closest('[data-face]');
+    if (!b || b.classList.contains('busy')) return;
+    FACE_FOR = b.getAttribute('data-face');
+    $('facefile').value = '';
+    $('facefile').click();
+  });
+
+  $('facefile').addEventListener('change', async function(){
+    var file = this.files && this.files[0];
+    var id = FACE_FOR;
+    if (!file || !id) return;
+    var btn = document.querySelector('[data-face="' + id + '"]');
+    if (btn) btn.classList.add('busy');
+
+    var blob = await shrink(file);
+    if (blob.size > 4 * 1024 * 1024) {
+      if (btn) btn.classList.remove('busy');
+      toast('That picture is too big. Four megabytes is the limit.', true);
+      return;
+    }
+    var key = id.replace(/[^A-Za-z0-9-]/g, '') + '-' + Date.now() + '.jpg';
+    var up = await sb.storage.from(FACE_BUCKET).upload(key, blob, {
+      contentType: 'image/jpeg', upsert: true
+    });
+    if (up.error) {
+      if (btn) btn.classList.remove('busy');
+      toast(up.error.message || 'That picture would not upload.', true);
+      return;
+    }
+    var r = await sb.rpc('roster_action', { p_action: 'photo', p_subject: id, p_body: key });
+    if (btn) btn.classList.remove('busy');
+    if (r.error || !r.data || r.data.ok !== true) {
+      toast((r.data && r.data.error) || (r.error && r.error.message) || 'Refused', true);
+      return;
+    }
+    toast('Picture saved.');
+    boot();
+  });
+
+  /* ---------- the stage ---------- */
+  document.addEventListener('change', async function(e){
+    var sel = e.target.closest('[data-stage]');
+    if (!sel) return;
+    var id = sel.getAttribute('data-stage');
+    sel.disabled = true;
+    var r = await sb.rpc('roster_action', {
+      p_action: 'stage', p_subject: id, p_body: sel.value || null
+    });
+    sel.disabled = false;
+    if (r.error || !r.data || r.data.ok !== true) {
+      toast((r.data && r.data.error) || (r.error && r.error.message) || 'Refused', true);
+      return;
+    }
+    if (r.data.note) toast(r.data.note);
+    boot();
+  });
 
   function toast(msg, bad){
     var el = document.createElement('div');
