@@ -65,23 +65,30 @@ header{position:sticky;top:0;z-index:20;background:var(--bg);
 
 /* question card */
 .q{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
-  padding:18px 17px 19px;margin-top:14px}
+  padding:22px 20px 23px;margin-top:16px;
+  box-shadow:0 1px 2px rgba(0,0,0,.03),0 8px 24px -16px rgba(0,0,0,.18)}
+:root[data-theme="dark"] .q{box-shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px -18px rgba(0,0,0,.7)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .q{
+  box-shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px -18px rgba(0,0,0,.7)}}
 .qh{display:flex;align-items:flex-start;gap:11px;margin-bottom:14px}
-.qn{width:22px;height:22px;border-radius:7px;background:var(--accent-soft);
-  color:var(--accent);font-family:var(--mono);font-size:11px;font-weight:700;
-  display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
-.qt{font-size:16px;font-weight:700;letter-spacing:-.2px}
-.qd{font-size:12.5px;color:var(--dim);margin-top:2px;line-height:1.4}
+.qn{width:24px;height:24px;border-radius:8px;background:transparent;
+  border:1px solid var(--line);color:var(--dim);font-family:var(--mono);
+  font-size:10.5px;font-weight:700;display:flex;align-items:center;
+  justify-content:center;flex:none;margin-top:2px}
+.qt{font-size:17.5px;font-weight:700;letter-spacing:-.4px;line-height:1.2}
+.qd{font-size:13px;color:var(--dim);margin-top:5px;line-height:1.5;max-width:46ch}
 
 /* fields */
-.fl{font-family:var(--mono);font-size:9.5px;letter-spacing:1.1px;
-  color:var(--dim);margin-bottom:6px;display:block}
+.fl{font-family:var(--mono);font-size:9.5px;letter-spacing:.11em;text-transform:uppercase;
+  color:var(--dim);margin-bottom:7px;display:block}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .col{flex:1;min-width:120px}
 input[type=number],input[type=text],input[type=date],textarea{
   width:100%;background:var(--bg);border:1px solid var(--line);
-  border-radius:10px;padding:12px 13px;font-family:var(--ui);font-size:17px;
-  color:var(--ink);outline:none;transition:border-color .15s}
+  border-radius:11px;padding:13px 14px;font-family:var(--ui);font-size:17px;
+  color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s}
+input:focus,textarea:focus{border-color:var(--accent);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent)}
 input:focus,textarea:focus{border-color:var(--accent)}
 textarea{font-size:15px;min-height:76px;resize:vertical;line-height:1.5}
 input::placeholder,textarea::placeholder{color:var(--dim);opacity:.65}
@@ -156,8 +163,8 @@ input::placeholder,textarea::placeholder{color:var(--dim);opacity:.65}
 /* conditional reveal */
 .hide{display:none}
 .sub{margin-top:14px;padding-top:14px;border-top:1px solid var(--line2)}
-.sh{font-family:var(--mono);font-size:9.5px;letter-spacing:1.1px;
-  color:var(--dim);margin-bottom:9px}
+.sh{font-family:var(--mono);font-size:9.5px;letter-spacing:.11em;text-transform:uppercase;
+  color:var(--dim);margin-bottom:11px}
 
 /* job rows */
 .job{display:flex;align-items:center;gap:11px;padding:9px 0;
@@ -170,14 +177,18 @@ input::placeholder,textarea::placeholder{color:var(--dim);opacity:.65}
 .job .step button{width:38px;height:42px;font-size:19px}
 .job .step input{font-size:15px;padding:10px 0}
 .total{display:flex;justify-content:space-between;align-items:baseline;
-  margin-top:13px;padding-top:12px;border-top:1px solid var(--line)}
+  margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
 .tlab{font-family:var(--mono);font-size:9.5px;letter-spacing:1.1px;color:var(--dim)}
 .tval{font-size:22px;font-weight:700;letter-spacing:-.5px}
 
 /* submit */
-.go{width:100%;margin-top:18px;padding:17px;border:0;border-radius:13px;
+.go{width:100%;margin-top:22px;padding:18px;border:0;border-radius:14px;
   background:var(--accent);color:var(--accent-ink);font-family:var(--ui);
-  font-size:15.5px;font-weight:700;letter-spacing:.3px;cursor:pointer}
+  font-size:16px;font-weight:700;letter-spacing:.2px;cursor:pointer;
+  box-shadow:0 6px 20px -8px color-mix(in srgb,var(--accent) 60%,transparent);
+  transition:transform .1s,filter .15s}
+.go:hover{filter:brightness(1.06)}
+.go:active{transform:translateY(1px)}
 .go:disabled{opacity:.45;cursor:default}
 .note{font-size:12px;color:var(--dim);text-align:center;margin-top:11px;
   line-height:1.5}
@@ -200,6 +211,28 @@ input::placeholder,textarea::placeholder{color:var(--dim);opacity:.65}
   padding:15px 16px;font-size:13.5px;line-height:1.9}
 .dlist b{font-family:var(--mono);font-size:11px;color:var(--dim);
   font-weight:400;display:inline-block;width:92px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{font-family:var(--ui);font-size:13.5px;padding:8px 13px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--line);background:transparent;color:var(--dim);
+  transition:border-color .14s,color .14s,background .14s}
+.chip:hover{border-color:var(--dim);color:var(--tx,var(--ink))}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.recmins{margin-top:4px}
+.recrow{display:flex;align-items:center;gap:9px;padding:9px 0;border-top:1px solid var(--line)}
+.recname{flex:1 1 auto;min-width:0;font-size:14px;font-weight:600}
+.recrow input{flex:0 0 92px;padding:9px 11px;border-radius:9px;font:inherit;font-size:14px;
+  border:1px solid var(--line);background:var(--bg);color:inherit;text-align:center}
+.recrow input:focus{outline:none;border-color:var(--accent)}
+.recmore{flex:0 0 auto;font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;padding:8px 10px;border-radius:8px;cursor:pointer;
+  border:1px solid var(--line);background:transparent;color:var(--dim)}
+.recmore:hover{color:var(--ink);border-color:var(--dim)}
+.recextra{display:flex;gap:9px;padding:0 0 10px 0}
+.recextra .col{flex:1 1 0;min-width:0}
+.morejob{margin-top:10px;width:100%;padding:12px;border-radius:11px;cursor:pointer;
+  font:inherit;font-size:13.5px;border:1px dashed var(--line);background:transparent;
+  color:var(--dim)}
+.morejob:hover{border-color:var(--accent);color:var(--accent);border-style:solid}
 .egwrap{margin-top:13px;border-top:1px solid var(--line);padding-top:11px}
 .egwrap summary{cursor:pointer;font-family:var(--mono);font-size:10px;font-weight:700;
   letter-spacing:.12em;text-transform:uppercase;color:var(--dim);list-style:none}
@@ -320,15 +353,11 @@ ul.eg i{font-style:normal;color:var(--dim)}
   <!-- 3 work -->
   <div class="q" data-q="2">
     <div class="qh"><div class="qn">3</div><div>
-      <div class="qt">Hours worked, by job</div>
-      <div class="qd">Clocked hours. Note the worked split below if it differs.</div></div></div>
+      <div class="qt">Hours worked</div>
+      <div class="qd">If you were paid for it, it is work. One number per job.</div></div></div>
     <div id="jobs"></div>
-    <div class="total"><span class="tlab">TOTAL CLOCKED</span>
+    <div class="total"><span class="tlab">TOTAL</span>
       <span class="tval" id="wtot">0 h</span></div>
-    <div class="sub">
-      <div class="sh">WORKED, IF DIFFERENT FROM CLOCKED</div>
-      <input type="text" id="worked" placeholder="e.g. H2F 8 clocked, 6 worked">
-    </div>
   </div>
 
   <!-- 4 activity -->
@@ -375,9 +404,9 @@ ul.eg i{font-style:normal;color:var(--dim)}
       </div>
 
       <div class="sub">
-        <div class="sh">ANYTHING ELSE</div>
-        <input type="text" id="other"
-          placeholder="hoops 17 min, sauna 9 min, ruck 4 mi">
+        <div class="sh">ANYTHING ELSE TODAY</div>
+        <div class="chips" id="recChips"></div>
+        <div class="recmins" id="recMins"></div>
       </div>
     </div>
   </div>
@@ -478,12 +507,19 @@ ul.eg i{font-style:normal;color:var(--dim)}
   $("qdate").onchange = function(){ buildJobs(); loadDay(); };
 
   /* ---------- jobs, pre-filled from the skeleton ---------- */
+  /* How many jobs are on screen. A day usually has one, so the page opens with
+     one and asks before showing the next. Every job a subject has is available;
+     none of them is assumed. */
+  var JOBSHOWN = 1;
+
   function buildJobs(){
     var d = new Date($("qdate").value + "T12:00:00");
     var dow = isNaN(d) ? new Date().getDay() : d.getDay();
     var box = $("jobs");
     box.textContent = "";
-    JOBS.forEach(function(j){
+    if (JOBSHOWN > JOBS.length) JOBSHOWN = JOBS.length;
+    if (JOBSHOWN < 1) JOBSHOWN = 1;
+    JOBS.slice(0, JOBSHOWN).forEach(function(j){
       var pre = j.typ[dow];
       var row = document.createElement("div");
       row.className = "job";
@@ -509,6 +545,15 @@ ul.eg i{font-style:normal;color:var(--dim)}
       row.appendChild(tag); row.appendChild(nm); row.appendChild(st);
       box.appendChild(row);
     });
+
+    if (JOBSHOWN < JOBS.length){
+      var more = document.createElement("button");
+      more.type = "button"; more.className = "morejob";
+      more.textContent = "Did you work another job today?";
+      more.onclick = function(){ JOBSHOWN++; buildJobs(); rail();
+        var nx = $("w_" + JOBS[JOBSHOWN-1].tag); if (nx) nx.focus(); };
+      box.appendChild(more);
+    }
     totals();
   }
   function bump(inp, by){
@@ -604,7 +649,7 @@ ul.eg i{font-style:normal;color:var(--dim)}
     a[1] = !!($("recdev").value || $("recfeel").value);
     a[2] = JOBS.some(function(j){ var e = $("w_"+j.tag); return e && e.value !== ""; });
     var t = document.querySelector('input[name=trained]:checked');
-    a[3] = !!t;
+    a[3] = !!t || Object.keys(PICKED).length > 0;
     a[4] = !!(S.fuel || S.water || $("meals").value);
     if (SPOKEN && !a.some(Boolean)) a[0] = true;   // said something, typed nothing
     return a;
@@ -617,7 +662,7 @@ ul.eg i{font-style:normal;color:var(--dim)}
     $("hsub").textContent = n === 0 ? "FIVE QUESTIONS"
       : n === 5 ? "ALL FIVE ANSWERED" : n + " OF 5 ANSWERED";
   }
-  ["sleep","recdev","recfeel","meals","liftmin","other","worked","note","pain","painsite"]
+  ["sleep","recdev","recfeel","meals","liftmin","note","pain","painsite"]
     .forEach(function(id){ var e = $(id); if (e) e.oninput = rail; });
   Array.prototype.forEach.call(document.getElementsByName("region"), function(r){
     r.onchange = function(){
@@ -681,6 +726,78 @@ ul.eg i{font-style:normal;color:var(--dim)}
     $("tclear").onclick = function(){ SPOKEN = ""; partial = ""; paint(); };
   })();
 
+  /* ---------- anything else ----------
+     Running and lifting are two things a day can hold. They are not the only
+     two, and a free text box turned everything else into a sentence nobody
+     could count. Tap what happened; each one opens its own minutes. */
+  var REC = ["Basketball","Hiking","Walk","Sauna","Bike","Swim","Row","Ruck",
+             "Yoga","Class","Golf","Climb","Sport","Other"];
+  var PICKED = {};          /* label -> { min, mi, cal, hr } */
+
+  function buildRec(){
+    var box = $("recChips");
+    box.textContent = "";
+    REC.forEach(function(name){
+      var lab = document.createElement("button");
+      lab.type = "button";
+      lab.className = "chip" + (PICKED[name] ? " on" : "");
+      lab.textContent = name;
+      lab.onclick = function(){
+        if (PICKED[name]) delete PICKED[name]; else PICKED[name] = {};
+        buildRec(); buildRecMins(); rail();
+      };
+      box.appendChild(lab);
+    });
+  }
+
+  function buildRecMins(){
+    var box = $("recMins");
+    box.textContent = "";
+    Object.keys(PICKED).forEach(function(name){
+      var row = document.createElement("div");
+      row.className = "recrow";
+      var nm = document.createElement("div");
+      nm.className = "recname"; nm.textContent = name;
+      var mins = document.createElement("input");
+      mins.type = "number"; mins.min = "0"; mins.step = "1";
+      mins.placeholder = "min";
+      mins.value = PICKED[name].min || "";
+      mins.oninput = function(){ PICKED[name].min = mins.value; rail(); };
+      var more = document.createElement("button");
+      more.type = "button"; more.className = "recmore";
+      more.textContent = PICKED[name]._open ? "Less" : "More";
+      more.onclick = function(){ PICKED[name]._open = !PICKED[name]._open; buildRecMins(); };
+      row.appendChild(nm); row.appendChild(mins); row.appendChild(more);
+      box.appendChild(row);
+
+      if (PICKED[name]._open){
+        var extra = document.createElement("div");
+        extra.className = "recextra";
+        [["mi","Miles"],["cal","Calories"],["hr","Max HR"]].forEach(function(f){
+          var w = document.createElement("div"); w.className = "col";
+          var l = document.createElement("label"); l.className = "fl"; l.textContent = f[1].toUpperCase();
+          var i = document.createElement("input");
+          i.type = "number"; i.min = "0"; i.step = f[0] === "mi" ? "0.01" : "1";
+          i.placeholder = "\u2014";
+          i.value = PICKED[name][f[0]] || "";
+          i.oninput = function(){ PICKED[name][f[0]] = i.value; };
+          w.appendChild(l); w.appendChild(i); extra.appendChild(w);
+        });
+        box.appendChild(extra);
+      }
+    });
+  }
+
+  function recPayload(){
+    return Object.keys(PICKED).map(function(name){
+      var p = PICKED[name];
+      return { label: name, min: p.min || null, mi: p.mi || null,
+               cal: p.cal || null, hr: p.hr || null };
+    });
+  }
+
+  buildRec();
+
   /* ---------- payload ---------- */
   function num(id){
     var v = parseFloat(($(id)||{}).value);
@@ -718,7 +835,6 @@ ul.eg i{font-style:normal;color:var(--dim)}
       feel: num("recfeel"),
       work: work,
       total_clock_hrs: any ? Math.round(tot * 100) / 100 : null,
-      worked_split: ($("worked").value || "").trim() || null,
       trained: trained,
       run: (runmi != null || runmin != null)
         ? { mi: runmi, min: runmin,
@@ -732,7 +848,7 @@ ul.eg i{font-style:normal;color:var(--dim)}
         ? { region: reg.value, split: (reg.value === "SPLIT" && spl) ? spl.value : null,
             min: num("liftmin") }
         : null,
-      other: ($("other").value || "").trim() || null,
+      others: recPayload(),
       meals: num("meals"),
       fuel: S.fuel,
       fuel_label: S.fuel ? FUEL[S.fuel-1] : null,
@@ -849,7 +965,9 @@ ul.eg i{font-style:normal;color:var(--dim)}
         p.lift.region === "SPLIT" ? "split" + (p.lift.split ? ", " + p.lift.split.toLowerCase() : "")
         : p.lift.region.toLowerCase()) +
         (p.lift.min ? ", " + p.lift.min + " min" : "") : null],
-      ["ALSO", p.other],
+      ["ALSO", (p.others && p.others.length)
+        ? p.others.map(function(o){ return o.label + (o.min ? " " + o.min + " min" : ""); }).join(", ")
+        : null],
       ["SPOKEN", p.spoken ? (p.spoken.length > 70 ? p.spoken.slice(0,70) + "…" : p.spoken) : null],
       ["FUEL", p.fuel_label],
       ["WATER", p.water_label]
@@ -896,7 +1014,7 @@ ul.eg i{font-style:normal;color:var(--dim)}
   }
 
   function clearForm(){
-    ["sleep","recdev","recfeel","meals","runmi","runmin","liftmin","other","worked","note",
+    ["sleep","recdev","recfeel","meals","runmi","runmin","liftmin","note",
      "pain","painsite"]
       .forEach(function(id){ var e = $(id); if (e) e.value = ""; });
     JOBS.forEach(function(j){ var e = $("w_" + j.tag); if (e) e.value = ""; });
@@ -907,6 +1025,7 @@ ul.eg i{font-style:normal;color:var(--dim)}
     Array.prototype.forEach.call(document.querySelectorAll('input[name=split]'),
       function(e){ e.checked = false; });
     S.fuel = null; S.water = null;
+    PICKED = {};
   }
 
   function fill(c){
@@ -918,7 +1037,6 @@ ul.eg i{font-style:normal;color:var(--dim)}
     if (t.recovery_dev != null) $("recdev").value  = t.recovery_dev;
     /* stored 0-100, answered 1-10 */
     if (t.recovery_own != null) $("recfeel").value = round2(t.recovery_own / 10);
-    if (t.worked_split)         $("worked").value  = t.worked_split;
     if (t.note)                 $("note").value    = t.note;
     if (t.pain_score != null)   $("pain").value     = t.pain_score;
     if (t.pain_site)            $("painsite").value = t.pain_site;
@@ -927,6 +1045,15 @@ ul.eg i{font-style:normal;color:var(--dim)}
     if (t.water_level != null)  S.water = t.water_level;
 
     if (t.work){
+      /* A day already carrying four jobs must show four rows, whatever the page
+         opened with. Work out how far down the list the record reaches, open
+         that many, and only then write the numbers in. */
+      var deepest = 0;
+      JOBS.forEach(function(j, i){
+        if (t.work[j.tag] != null) deepest = i + 1;
+      });
+      if (deepest > JOBSHOWN){ JOBSHOWN = deepest; buildJobs(); }
+
       Object.keys(t.work).forEach(function(tag){
         var e = $("w_" + tag);
         if (e) e.value = t.work[tag];
@@ -947,7 +1074,15 @@ ul.eg i{font-style:normal;color:var(--dim)}
         if (a.detail && a.detail.split) setRadio("split", a.detail.split);
         if (a.minutes != null) $("liftmin").value = round2(a.minutes);
       } else if (a.kind === "other"){
-        $("other").value = a.label || "";
+        var nm = a.label || "";
+        if (!nm) return;
+        if (REC.indexOf(nm) < 0) REC.push(nm);       /* something said aloud, kept */
+        PICKED[nm] = {
+          min: a.minutes != null ? round2(a.minutes) : "",
+          mi:  a.miles   != null ? round2(a.miles)   : "",
+          cal: (a.detail && a.detail.calories != null) ? a.detail.calories : "",
+          hr:  (a.detail && a.detail.max_hr   != null) ? a.detail.max_hr   : ""
+        };
       }
     });
   }
@@ -999,6 +1134,9 @@ ul.eg i{font-style:normal;color:var(--dim)}
 
       fill(c);
       paintMeters();
+      buildRec(); buildRecMins();
+      totals();            /* the hours total is written after the values land */
+      pace();
 
       var isToday = sameDay(d, iso(new Date()));
       if (c.logged){
