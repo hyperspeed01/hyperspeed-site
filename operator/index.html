@@ -1434,12 +1434,12 @@ function render(){
   /* "Loaded" was the engine's own filing word and meant nothing to a reader.
      The heading now counts what is actually firing, which is the only thing
      the section underneath is about. */
-  const NUM=["Nothing","One thing","Two things","Three things","Four things","Five things"];
+  const NUM=["No","One","Two","Three","Four","Five"];
   const heading = t.battery == null && !fl.length
                     ? (isToday ? "No reading yet" : "Nothing logged that day")
-                : fl.length === 0 ? "Nothing is firing"
-                : (NUM[fl.length] || fl.length + " things") +
-                  (fl.length === 1 ? " is firing" : " are firing");
+                : fl.length === 0 ? "Nothing flagged"
+                : (NUM[fl.length] || String(fl.length)) +
+                  (fl.length === 1 ? " flag open" : " flags open");
 
   /* prog_day and days_on_record are the same number counted twice, so only one
      of them is printed. "17 left" meant seventeen days left in December, which
@@ -1485,7 +1485,7 @@ function render(){
   const firing=fl.length
     ? `<div class="firing">${fl.map(f=>`<div class="al ${sevCls(f.severity)}">${IC.warn}
         <span class="tx">${esc(f.label)}</span>${f.code?`<em>${esc(f.code)}</em>`:""}</div>`).join("")}</div>`
-    : `<div class="firing"><div class="ok">${IC.ok}<span>Nothing firing today.</span></div></div>`;
+    : `<div class="firing"><div class="ok">${IC.ok}<span>Nothing flagged today.</span></div></div>`;
 
   const vit=(icon,v,k)=>`<div class="vit"><span class="ic">${icon}</span>
     <span class="tx"><span class="v">${v}</span><span class="k">${k}</span></span></div>`;
