@@ -117,11 +117,20 @@ h1{margin:0;font-size:clamp(34px,5vw,56px);line-height:1;font-weight:700;letter-
      border:1px solid var(--line);border-radius:16px;padding:20px 22px;transition:border-color .18s,transform .18s}
 .sub-card:hover{border-color:var(--line2);transform:translateY(-1px)}
 .sub-card.awaiting{border-left:3px solid var(--watch)}
-.sc-top{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap}
-.sc-id{font-family:var(--m);font-size:10px;font-weight:700;letter-spacing:.16em;color:var(--tx3);padding-top:5px}
+.sc-top{display:flex;align-items:flex-start;gap:15px;flex-wrap:wrap}
+/* Who this is, before anything the engine thinks about them. */
+.av{flex:0 0 auto;width:54px;height:54px;border-radius:15px;overflow:hidden;
+    background:color-mix(in srgb,var(--volt) 13%,var(--s3));
+    border:1px solid var(--line2);display:grid;place-items:center}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.av span{font-family:var(--d);font-size:19px;font-weight:700;color:var(--volt)}
 .sc-name{flex:1 1 220px;min-width:0}
-.sc-name .n{display:block;font-family:var(--d);font-size:21px;font-weight:700;letter-spacing:-.025em;line-height:1.15}
-.sc-name .m{display:block;font-size:13px;color:var(--tx3);margin-top:4px}
+.sc-name .num{display:block;font-family:var(--m);font-size:10px;font-weight:700;
+     letter-spacing:.24em;color:var(--tx3)}
+.sc-name .n{display:block;font-family:var(--d);font-size:22px;font-weight:700;
+     letter-spacing:-.028em;line-height:1.12;margin-top:3px}
+.sc-name .roles{display:block;font-size:13.5px;font-weight:500;color:var(--volt);margin-top:5px}
+.sc-name .m{display:block;font-size:12.5px;color:var(--tx3);margin-top:5px}
 .sc-name .m .lt{font-family:var(--m);font-size:11px;font-weight:700;letter-spacing:.06em;
      color:var(--tx2);padding:1px 5px;border:1px solid var(--line);border-radius:5px;margin-left:3px}
 .pill{font-family:var(--m);font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
@@ -129,9 +138,9 @@ h1{margin:0;font-size:clamp(34px,5vw,56px);line-height:1;font-weight:700;letter-
 .pill.ok{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good);border:1px solid color-mix(in srgb,var(--good) 34%,transparent)}
 .pill.wait{background:color-mix(in srgb,var(--watch) 16%,transparent);color:var(--watch);border:1px solid color-mix(in srgb,var(--watch) 34%,transparent)}
 .pill.info{background:color-mix(in srgb,var(--info) 14%,transparent);color:var(--info);border:1px solid color-mix(in srgb,var(--info) 30%,transparent)}
-.code{font-family:var(--m);font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--tx);
-      word-break:break-word;margin-top:16px;padding:12px 14px;border-radius:10px;
-      background:color-mix(in srgb,var(--s3) 60%,transparent);border:1px solid var(--line)}
+/* The tag code is how the engine files them. It is true, it is not the headline. */
+.code{font-family:var(--m);font-size:9.5px;font-weight:700;letter-spacing:.16em;color:var(--tx3);
+      word-break:break-word;margin-top:14px;text-transform:uppercase}
 .strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:1px;margin-top:14px;
        background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .cell{background:var(--s1);padding:11px 13px;min-width:0}
@@ -139,6 +148,38 @@ h1{margin:0;font-size:clamp(34px,5vw,56px);line-height:1;font-weight:700;letter-
 .cell .v{font-family:var(--d);font-size:17px;font-weight:700;letter-spacing:-.02em;margin-top:6px;line-height:1.1}
 .cell .v u{text-decoration:none;font-family:var(--m);font-size:10px;color:var(--tx3);font-weight:500;margin-left:3px}
 .muted{color:var(--tx3)}
+
+/* ---------- alerts: the part that has to be seen from across the room ---------- */
+.alerts{margin-top:16px;display:grid;gap:7px}
+.al{display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:10px;
+    font-size:14px;line-height:1.35}
+.al svg{flex:0 0 auto;width:15px;height:15px}
+.al .tx{flex:1 1 auto;min-width:0;font-weight:500}
+.al em{flex:0 0 auto;font-style:normal;font-family:var(--m);font-size:8.5px;font-weight:700;
+     letter-spacing:.14em;opacity:.58}
+.al.hi{background:color-mix(in srgb,var(--flag) 15%,transparent);color:var(--flag);
+     border:1px solid color-mix(in srgb,var(--flag) 40%,transparent)}
+.al.md{background:color-mix(in srgb,var(--watch) 15%,transparent);color:var(--watch);
+     border:1px solid color-mix(in srgb,var(--watch) 38%,transparent)}
+.al.lo{background:color-mix(in srgb,var(--info) 13%,transparent);color:var(--info);
+     border:1px solid color-mix(in srgb,var(--info) 32%,transparent)}
+.clear{margin-top:16px;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--tx3)}
+.clear svg{flex:0 0 auto;width:14px;height:14px;color:var(--good)}
+
+/* ---------- battery: the number the whole product is for ---------- */
+.batt{margin-top:14px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;
+      background:color-mix(in srgb,var(--s3) 50%,transparent)}
+.bhead{display:flex;align-items:baseline;gap:10px}
+.bhead .k{font-family:var(--m);font-size:9px;font-weight:700;letter-spacing:.16em;
+     text-transform:uppercase;color:var(--tx3)}
+.bhead .bs{font-family:var(--b);font-size:12.5px;font-weight:500;color:var(--tx3)}
+.bnote{margin:10px 0 0;font-size:13px;color:var(--tx3);line-height:1.45}
+.bhead .bv{margin-left:auto;font-family:var(--d);font-size:28px;font-weight:700;
+     letter-spacing:-.04em;line-height:1}
+.track{margin-top:11px;height:7px;border-radius:99px;background:var(--s3);
+     border:1px solid var(--line);overflow:hidden}
+.track i{display:block;height:100%;border-radius:99px;transition:width .5s ease}
+.pane .why{margin:-4px 0 10px;font-size:12px;color:var(--tx3);line-height:1.45}
 
 /* ---------- console: the part that acts ---------- */
 .mgr{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);display:flex;
@@ -311,6 +352,37 @@ input[type=email]:focus{outline:none;border-color:var(--volt);box-shadow:0 0 0 3
     var ms = Date.now() - new Date(from + 'T00:00:00').getTime();
     return Math.max(0, Math.round(ms / 86400000));
   }
+  /* A card should never open on a blank square. No photo means their initials. */
+  function initials(name){
+    var p = String(name || '').trim().split(/\s+/).filter(Boolean);
+    if (!p.length) return '?';
+    return (p[0][0] + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase();
+  }
+  var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function niceDate(iso){
+    if (!iso) return null;
+    var p = String(iso).split('-');
+    if (p.length !== 3) return String(iso);
+    return Number(p[2]) + ' ' + MON[Number(p[1]) - 1] + ' ' + p[0];
+  }
+  /* Their clock, read the way they would say it. */
+  function clock(hhmm){
+    if (!hhmm) return null;
+    var p = String(hhmm).split(':');
+    var h = Number(p[0]);
+    if (isNaN(h) || p.length < 2) return String(hhmm);
+    var h12 = h % 12; if (!h12) h12 = 12;
+    return h12 + ':' + p[1] + ' ' + (h < 12 ? 'AM' : 'PM');
+  }
+  /* The registry writes severity as free text. Read it, do not parse it hard. */
+  function sevClass(sev){
+    var s = String(sev || '').toLowerCase();
+    if (s.indexOf('high') > -1) return s.indexOf('med') > -1 ? 'md' : 'hi';
+    if (s.indexOf('med') > -1) return 'md';
+    return 'lo';
+  }
+  var ICON_WARN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4.6M12 17.2h.01M10.3 3.9 1.9 18.1A2 2 0 0 0 3.6 21h16.8a2 2 0 0 0 1.7-2.9L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>';
+  var ICON_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
 
   /* ---- sign in ---- */
   $('send').addEventListener('click', async function(){
@@ -355,7 +427,7 @@ input[type=email]:focus{outline:none;border-color:var(--volt);box-shadow:0 0 0 3
     var T = data.totals || {};
     $('totals').innerHTML =
       tot('Subjects', T.subjects) + tot('In the loop', T.active) +
-      tot('Awaiting you', T.awaiting) + tot('Logged today', T.logged_today);
+      tot('Logged today', T.logged_today) + tot('Open tasks', T.open_tasks);
 
     var subs = data.subjects || [];
     if (!subs.length) {
@@ -369,7 +441,9 @@ input[type=email]:focus{outline:none;border-color:var(--volt);box-shadow:0 0 0 3
     $('mine').hidden = false;
     $('logt').hidden = false;
     var d = data.as_of ? new Date(data.as_of) : new Date();
-    $('asof').textContent = 'As of ' + d.toLocaleString();
+    $('asof').textContent = 'As of ' + d.toLocaleString(undefined, {
+      weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'
+    });
     show('view');
   }
 
@@ -380,53 +454,87 @@ input[type=email]:focus{outline:none;border-color:var(--volt);box-shadow:0 0 0 3
 
   function card(s){
     var awaiting = s.status !== 'ACTIVE';
-    var meta = [];
-    if (s.age) meta.push(s.age);
-    if (s.sex) meta.push(esc(s.sex));
-    if (s.bracket) meta.push(esc(s.bracket));
-    if (s.occupation) meta.push(esc(s.occupation));
+
+    /* ---- who they are, before anything the engine thinks about them ---- */
+    var av = s.photo ? '<img src="' + esc(s.photo) + '" alt="">'
+                     : '<span>' + esc(initials(s.name)) + '</span>';
+    var num = String(s.subject_id || '').replace(/^S-?/i, '') || '—';
+
+    var roles = (s.roles || []).filter(Boolean);
+    var roleTxt = roles.length ? roles.map(esc).join('  ·  ') : null;
 
     /* Where they are. The zone is captured at intake with no question asked, so
        it is the clock that is certain, not the street. Show the clock. */
     var whereTxt = s.place ? esc(s.place)
                  : s.tz    ? esc(s.tz.split('/').pop().replace(/_/g, ' '))
                  : null;
-    if (whereTxt) {
-      meta.push(whereTxt + (s.local_time ? ' <b class="lt">' + esc(s.local_time) + '</b>' : ''));
-    }
 
+    var meta = [];
+    if (whereTxt) {
+      meta.push(whereTxt + (s.local_time ? ' <b class="lt">' + esc(clock(s.local_time)) + '</b>' : ''));
+    }
+    if (s.age) meta.push(s.age + ' years old');
+    if (s.sex) meta.push(esc(s.sex));
+
+    var stagePill = awaiting ? 'wait' : (s.stage === 'measuring' ? 'ok' : 'info');
+
+    /* ---- what is firing. Not a count: the engine's own sentence. ---- */
+    var al = s.alerts || [];
+    var alertHtml = al.length
+      ? '<div class="alerts">' + al.map(function(a){
+          return '<div class="al ' + sevClass(a.severity) + '">' + ICON_WARN +
+                 '<span class="tx">' + esc(a.label) + '</span>' +
+                 (a.code ? '<em>' + esc(a.code) + '</em>' : '') + '</div>';
+        }).join('') + '</div>'
+      : '<div class="clear">' + ICON_OK + '<span>Nothing firing today.</span></div>';
+
+    /* ---- the record, as a claim rather than a reading ---- */
     var since = days(s.last_log);
     var lastTxt = s.last_log
       ? (since === 0 ? 'today' : since === 1 ? 'yesterday' : since + ' days ago')
       : 'never';
+    var loggedTxt = (s.days != null && s.day_number != null)
+      ? s.days + ' of ' + s.day_number + ' days'
+      : (s.days != null ? s.days + ' days' : '—');
 
-    var stagePill = awaiting ? 'wait' : (s.stage === 'measuring' ? 'ok' : 'info');
+    /* ---- the battery, drawn, because a bare number reads as trivia.
+            The reading is the last one filed, so the card says which day it is. ---- */
+    var b = s.battery;
+    var has = !(b === null || b === undefined);
+    var pct = has ? Math.max(0, Math.min(100, Number(b))) : 0;
+    var battHtml = '<div class="batt">' +
+        '<div class="bhead">' +
+          '<span class="k">Battery</span>' +
+          '<span class="bs">' + (has ? 'as of ' + esc(lastTxt)
+                                     : (s.state ? esc(String(s.state).toLowerCase()) : '')) + '</span>' +
+          (has ? '<span class="bv" style="color:' + battColour(b) + '">' + esc(b) + '</span>' : '') +
+        '</div>' +
+        (has
+          ? '<div class="track"><i style="width:' + pct + '%;background:' + battColour(b) + '"></i></div>'
+          : '<p class="bnote">No reading yet. The battery appears on the fifth day of logging.</p>') +
+      '</div>';
 
     return '<article class="sub-card' + (awaiting ? ' awaiting' : '') + '">' +
       '<div class="sc-top">' +
-        '<span class="sc-id">' + esc(s.subject_id) + '</span>' +
+        '<span class="av">' + av + '</span>' +
         '<span class="sc-name">' +
+          '<span class="num">' + esc(num) + '</span>' +
           '<span class="n">' + (esc(s.name) || 'Unnamed') + '</span>' +
+          (roleTxt ? '<span class="roles">' + roleTxt + '</span>' : '') +
           '<span class="m">' + meta.join(' · ') + '</span>' +
         '</span>' +
         '<span class="pill ' + stagePill + '">' + esc(s.stage) + '</span>' +
       '</div>' +
-      (s.code ? '<div class="code">' + esc(s.code) + '</div>' : '') +
+      alertHtml +
+      battHtml +
       '<div class="strip">' +
-        cell('Battery', s.battery === null || s.battery === undefined ? '—' : s.battery,
-             '', battColour(s.battery)) +
-        cell('State', s.state || '—', '',
-             s.state === 'DEPLETED' ? 'var(--flag)'
-             : s.state === 'CHARGED' ? 'var(--good)' : 'var(--tx3)') +
-        cell('Days logged', s.days, '', s.days ? '' : 'var(--tx3)') +
+        cell('Days logged', loggedTxt, '', s.days ? '' : 'var(--tx3)') +
         cell('Last log', lastTxt, '',
              since === null ? 'var(--tx3)' : (since > 2 ? 'var(--watch)' : '')) +
-        cell('Work', s.hours === null || s.hours === undefined ? '—' : s.hours, 'h/wk', '') +
-        cell('Flags', s.flags, '', s.flags ? 'var(--watch)' : 'var(--tx3)') +
-        cell('Joined', s.joined || '—', '', '') +
-        cell('Welcomed', s.welcomed ? 'yes' : 'no', '',
-             s.welcomed ? 'var(--good)' : 'var(--watch)') +
+        cell('Declared work', s.hours === null || s.hours === undefined ? '—' : s.hours, 'h/wk', '') +
+        cell('Began', niceDate(s.joined) || '—', '', '') +
       '</div>' +
+      (s.code ? '<div class="code">' + esc(s.code) + '</div>' : '') +
       manage(s) +
     '</article>';
   }
@@ -455,21 +563,39 @@ input[type=email]:focus{outline:none;border-color:var(--volt);box-shadow:0 0 0 3
         '<span class="hint">' + esc(hint) + '</span>' +
       '</div>' +
       '<div class="panes">' +
-        pane('Notes', id, 'note', (s.notes || []).map(noteRow).join(''),
+        pane('What you noticed', id, 'note', (s.notes || []).map(noteRow).join(''),
              'Nothing noted yet.') +
-        pane('Tasks', id, 'task', (s.tasks || []).map(taskRow).join(''),
+        pane('What you owe them', id, 'task', (s.tasks || []).map(taskRow).join(''),
              'Nothing outstanding.') +
+        pane('Their face', id, 'photo', '', '', s.photo) +
       '</div>';
   }
 
-  function pane(title, id, kind, rows, empty){
+  /* Every pane says where what you type ends up. A box with no destination
+     is a box nobody types into twice. */
+  var WHY = {
+    note:  'Private to you. A note files under today and shows on this day of their record.',
+    task:  'Stays open until you tick it, and counts in Open tasks at the top of this page.',
+    photo: 'An https link to a picture. It becomes the square at the top of this card. Leave it empty and save to clear it.'
+  };
+  var PLACE = {
+    note:  'Something you noticed today',
+    task:  'Something you owe them',
+    photo: 'https://…'
+  };
+
+  function pane(title, id, kind, rows, empty, val){
     return '<div class="pane"><h3>' + esc(title) + '</h3>' +
+      '<p class="why">' + esc(WHY[kind] || '') + '</p>' +
       '<div class="addrow">' +
         '<input type="text" data-add="' + kind + '" data-s="' + id + '" ' +
-               'placeholder="' + (kind === 'note' ? 'What did you notice?' : 'What do you owe them?') + '">' +
-        '<button class="btn" data-act="add-' + kind + '" data-s="' + id + '">Add</button>' +
+               'spellcheck="false" value="' + esc(val || '') + '" ' +
+               'placeholder="' + esc(PLACE[kind] || '') + '">' +
+        '<button class="btn" data-act="add-' + kind + '" data-s="' + id + '">' +
+          (kind === 'photo' ? 'Save' : 'Add') + '</button>' +
       '</div>' +
-      (rows ? '<ul class="items">' + rows + '</ul>' : '<p class="none">' + esc(empty) + '</p>') +
+      (rows ? '<ul class="items">' + rows + '</ul>'
+            : (empty ? '<p class="none">' + esc(empty) + '</p>' : '')) +
       '</div>';
   }
 
@@ -509,11 +635,13 @@ input[type=email]:focus{outline:none;border-color:var(--volt);box-shadow:0 0 0 3
     var tid = b.getAttribute('data-id');
     var body = null;
 
-    if (act === 'add-note' || act === 'add-task') {
-      var kind = act === 'add-note' ? 'note' : 'task';
+    if (act.indexOf('add-') === 0) {
+      var kind = act.slice(4);
       var input = document.querySelector('[data-add="' + kind + '"][data-s="' + sid + '"]');
       body = input ? input.value.trim() : '';
-      if (!body) { if (input) input.focus(); return; }
+      /* An empty photo field is a real instruction: it clears the picture.
+         An empty note or task is a slip, so put the cursor back. */
+      if (!body && kind !== 'photo') { if (input) input.focus(); return; }
       act = kind;
     }
 
