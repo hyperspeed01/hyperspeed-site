@@ -88,11 +88,12 @@ h1,h2,h3{font-weight:700;letter-spacing:-.028em;line-height:1.14}
   border-bottom:1px solid transparent}
 .mast.stuck{border-bottom-color:var(--edge)}
 .brand{display:flex;align-items:center;gap:13px;min-width:0}
-.brand .mk{position:static;width:40px;height:40px;flex:none;border-radius:12px;
-  background:var(--glass2);border:1px solid var(--edge);
-  box-shadow:inset 0 1px 0 var(--sheen);
-  display:grid;place-items:center;overflow:hidden}
-.brand .mk img{width:30px;height:auto;display:block}
+/* The mark used to sit at 30px wide inside a 40px glass tile, which read as an
+   empty square from a normal viewing distance. The tile is gone and the mark is
+   the size it is meant to be, the same as the roster bar. */
+.brand .mk{position:static;flex:none;display:block;line-height:0;font-size:0}
+.brand .mk img{height:34px;width:auto;display:block}
+@media(max-width:620px){.brand .mk img{height:28px}}
 .brand .lock{display:flex;flex-direction:column;justify-content:center;gap:5px;min-width:0}
 .brand .wm{font:800 15.5px/1 -apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;
   letter-spacing:.25em;text-transform:uppercase;white-space:nowrap}
@@ -339,6 +340,107 @@ footer{text-align:center;padding:44px 0 8px;color:var(--ink3);
   .step{padding-top:38px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ═══ who this is ═══════════════════════════════════════════
+   The page used to open on a word from the engine. It opens on the
+   person now, and the engine's reading comes after it. */
+.who{display:flex;align-items:flex-start;gap:17px;flex-wrap:wrap;padding:40px 4px 0}
+.who .nm{flex:1 1 260px;min-width:0}
+.who .nm h1{font:800 clamp(30px,4.4vw,46px)/1.04 -apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;
+  letter-spacing:-.035em;margin:0}
+.who .rl{display:block;margin-top:8px;font-size:14.5px;font-weight:500;color:var(--brass)}
+.who .dt{display:block;margin-top:11px;font-size:15px;color:var(--ink2)}
+.whofacts{display:flex;flex-wrap:wrap;gap:7px;margin:15px 4px 0}
+.whofacts span,.whofacts button{font:500 11px/1 ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;
+  letter-spacing:.05em;color:var(--ink3);background:var(--glass2);border:1px solid var(--edge);
+  border-radius:999px;padding:7px 12px}
+.whofacts b{color:var(--ink2);font-weight:700}
+.whofacts button{cursor:pointer;transition:border-color .16s,color .16s}
+.whofacts button:hover{color:var(--ink);border-color:var(--brass)}
+
+/* ═══ the battery, labelled ═════════════════════════════════ */
+.battbar{margin-top:18px;padding:19px 21px;background:var(--g2);border:1px solid var(--edge);
+  border-radius:17px}
+.battbar .top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.battbar .lb{font:800 9.5px/1 ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;
+  letter-spacing:.17em;text-transform:uppercase;color:var(--ink3)}
+.battbar .as{font-size:13px;color:var(--ink3)}
+.battbar .big{margin-left:auto;font:800 46px/.9 -apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;
+  letter-spacing:-.045em}
+.battbar .trk{margin-top:14px;height:9px;border-radius:999px;background:var(--g1);
+  border:1px solid var(--edge);overflow:hidden}
+.battbar .trk i{display:block;height:100%;border-radius:999px;transition:width .6s ease}
+.battbar .foot{margin-top:11px;font-size:12.5px;color:var(--ink3)}
+.battbar .foot b{color:var(--ink2);font-weight:600}
+
+/* ═══ what is firing ════════════════════════════════════════ */
+.firing{display:grid;gap:8px;margin-top:16px}
+.firing .al{display:flex;align-items:center;gap:11px;padding:13px 15px;border-radius:12px;
+  font-size:14.5px;line-height:1.35}
+.firing .al svg{flex:none;width:16px;height:16px}
+.firing .al .tx{flex:1 1 auto;min-width:0;font-weight:500}
+.firing .al em{flex:none;font-style:normal;font:700 8.5px/1 ui-monospace,monospace;
+  letter-spacing:.14em;opacity:.58}
+.firing .al.hi{background:color-mix(in srgb,var(--sig) 15%,transparent);color:var(--sig);
+  border:1px solid color-mix(in srgb,var(--sig) 40%,transparent)}
+.firing .al.md{background:color-mix(in srgb,var(--mid) 15%,transparent);color:var(--mid);
+  border:1px solid color-mix(in srgb,var(--mid) 38%,transparent)}
+.firing .ok{display:flex;align-items:center;gap:9px;font-size:13.5px;color:var(--ink3);
+  padding:4px 2px}
+.firing .ok svg{flex:none;width:15px;height:15px;color:var(--good)}
+
+/* ═══ the day, in icons ═════════════════════════════════════ */
+.vitals{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;margin-top:12px}
+.vit{display:flex;align-items:center;gap:12px;padding:14px 15px;background:var(--g2);
+  border:1px solid var(--edge);border-radius:14px;min-width:0}
+.vit .ic{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
+  background:var(--g1);border:1px solid var(--edge)}
+.vit .ic svg{width:15px;height:15px}
+.vit .tx{min-width:0;display:block}
+.vit .v{display:block;font:700 17px/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;
+  letter-spacing:-.02em;overflow-wrap:break-word}
+.vit .k{display:block;margin-top:6px;font:800 8.5px/1 ui-monospace,monospace;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--ink3)}
+
+/* ═══ today, as written ═════════════════════════════════════ */
+.written{margin-top:12px;padding:22px 24px;background:var(--g2);border:1px solid var(--edge);
+  border-radius:17px}
+.written .rows{display:flex;gap:34px;flex-wrap:wrap;align-items:flex-end}
+.written .rows .k{font:800 8.5px/1 ui-monospace,monospace;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--ink3)}
+.written .rows .v{margin-top:10px;font:800 30px/1 -apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;
+  letter-spacing:-.035em}
+.written .rows .v.sm{font-size:19px;font-weight:600;line-height:1.25;letter-spacing:-.015em}
+.written .wn{margin-top:17px;padding-top:15px;border-top:1px solid var(--edge);
+  font-size:14.5px;line-height:1.6;color:var(--ink2)}
+.written .src{margin-top:9px;font:500 10px/1.5 ui-monospace,monospace;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--ink3)}
+
+/* ═══ running, as an identity ═══════════════════════════════ */
+.runid{display:grid;grid-template-columns:repeat(auto-fit,minmax(124px,1fr));gap:1px;
+  background:var(--edge);border:1px solid var(--edge);border-radius:15px;overflow:hidden}
+.runid .c{background:var(--g2);padding:16px 15px;min-width:0}
+.runid .c .v{font:800 23px/1 -apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;
+  letter-spacing:-.035em;white-space:nowrap}
+.runid .c .v u{text-decoration:none;font:500 11px/1 ui-monospace,monospace;color:var(--ink3);
+  margin-left:3px}
+.runid .c .k{margin-top:9px;font:800 8.5px/1 ui-monospace,monospace;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--ink3)}
+
+/* ═══ calendar extras: icons and the place you were ═════════ */
+.cicons{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+.cicons i{width:14px;height:14px;display:grid;place-items:center;opacity:.9}
+.cicons i svg{width:11px;height:11px;display:block}
+.cplace{display:flex;align-items:center;gap:4px;margin-top:3px;
+  font:700 7.5px/1.3 ui-monospace,monospace;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--brass);
+  overflow:hidden;white-space:nowrap}
+.cplace svg{flex:none;width:9px;height:9px;display:block}
+.cplace span{overflow:hidden;text-overflow:ellipsis}
+.lgd2{display:flex;gap:14px;flex-wrap:wrap;margin-top:13px;padding-top:13px;
+  border-top:1px solid var(--edge)}
+.lgd2 span{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink3)}
+.lgd2 svg{width:12px;height:12px}
 </style>
 </head>
 <body>
@@ -394,6 +496,34 @@ function battC(v){
   }
   return "rgb(42,228,150)";
 }
+
+/* ── icons ──────────────────────────────────────────────── */
+const SV=(d,extra)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${
+  extra||2}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const IC={
+  sleep: SV('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'),
+  work:  SV('<rect x="2.5" y="7" width="19" height="13.5" rx="2.5"/><path d="M8.5 7V5.2A2 2 0 0 1 10.5 3.2h3a2 2 0 0 1 2 2V7"/>'),
+  fuel:  SV('<path d="M5 3v8.5a2.5 2.5 0 0 0 2.5 2.5h0A2.5 2.5 0 0 0 10 11.5V3M7.5 3v5M19 3c-1.7 1.6-2.5 3.6-2.5 6 0 1.6.8 2.6 2.5 2.8"/><path d="M7.5 14v7M19 11.8V21"/>'),
+  water: SV('<path d="M12 3.2s6 6.1 6 10.2a6 6 0 0 1-12 0c0-4.1 6-10.2 6-10.2z"/>'),
+  run:   SV('<circle cx="15.5" cy="4.6" r="1.9"/><path d="m5 20 3.1-4.3 2-4.6 3.4-2.3 3.5 2.6 2.6.6M9.1 11.6 6 13l-.9 3M13.5 13.6l1.6 2.9 2.6 3.5"/>'),
+  lift:  SV('<path d="M4.5 8.5v7M7.5 6.5v11M16.5 6.5v11M19.5 8.5v7M7.5 12h9"/>'),
+  move:  SV('<path d="M12 21s-7.5-5.6-7.5-10.6A7.5 7.5 0 0 1 12 3a7.5 7.5 0 0 1 7.5 7.4C19.5 15.4 12 21 12 21z"/><circle cx="12" cy="10.4" r="2.4"/>'),
+  warn:  SV('<path d="M12 9v4.6M12 17.2h.01M10.3 3.9 1.9 18.1A2 2 0 0 0 3.6 21h16.8a2 2 0 0 0 1.7-2.9L13.7 3.9a2 2 0 0 0-3.4 0z"/>',2.2),
+  ok:    SV('<path d="M20 6 9 17l-5-5"/>',2.6),
+  plane: SV('<path d="M3.6 13.2 21 5l-3.4 8.6L21 19l-5.4-2.1-3.5 3.6-.6-4.2z"/>')
+};
+
+/* The registry writes severity as prose, so read it loosely. A flag with no
+   severity is still worth seeing: it defaults to the middle, never to silence. */
+const sevCls=s=>{const x=String(s||"").toLowerCase();
+  return x.indexOf("high")>-1 ? (x.indexOf("med")>-1?"md":"hi") : "md";};
+
+/* 649 seconds a mile is not a thing anyone says out loud. */
+const pace=s=>s==null?"--":Math.floor(s/60)+":"+String(Math.round(s%60)).padStart(2,"0");
+
+/* "Q3" tells you nothing about when. The months do. */
+const QM={Q1:"Jan to Mar",Q2:"Apr to Jun",Q3:"Jul to Sep",Q4:"Oct to Dec"};
+const qLabel=q=>QM[q]?`${q} &middot; ${QM[q]}`:esc(q||"");
 
 /* ── session ────────────────────────────────────────────── */
 let SESSION=null;
@@ -621,15 +751,28 @@ function capacity(){
     if(Math.abs((rows[i].avg_hours||0)-(rows[j].avg_hours||0))<=1.5) pair=[rows[i],rows[j]];
   const max=Math.max(100,...rows.map(r=>r.recovery_next||0));
   const un=rows.filter(r=>!pair.some(p=>p.quarter===r.quarter));
+  /* A quarter that is simply absent reads as a gap in the record. It is not:
+     some quarters carry no work hours at all, so they can never appear in a
+     chart about days you both worked and trained. Say so rather than leave it. */
+  const have=rows.map(r=>r.quarter);
+  const missing=["Q1","Q2","Q3","Q4"].filter(q=>have.indexOf(q)<0);
+
   return `<div class="card pad">${rows.map(r=>{
     const m=pair.some(p=>p.quarter===r.quarter);
     return `<div class="cap"><div class="q">${esc(r.quarter)}</div>
       <div class="t"><i style="width:${Math.max(3,(r.recovery_next/max)*100).toFixed(1)}%${m?"":";opacity:.35"}"></i></div>
       <div class="r"><b>${n1(r.recovery_next)}</b><span>${n1(r.avg_hours)} h · ${r.days} days</span></div></div>`;
   }).join("")}
-  ${un.length?`<div class="note">${un.map(r=>esc(r.quarter)).join(" and ")} averaged
-    ${un.map(r=>n1(r.avg_hours)+" h").join(" and ")}, which is <b>not the same load</b>,
-    so ${un.length>1?"they are":"it is"} faded. Only a matched pair proves anything.</div>`:""}</div>`;
+  <div class="note" style="line-height:1.75">
+    ${rows.map(r=>`${esc(r.quarter)} is ${QM[r.quarter]||"--"}`).join(", ")}.
+    ${un.length?`<br>${un.map(r=>esc(r.quarter)).join(" and ")} averaged
+      ${un.map(r=>n1(r.avg_hours)+" h").join(" and ")}, which is <b>not the same load</b>,
+      so ${un.length>1?"they are":"it is"} faded. Only a matched pair proves anything.`:""}
+    ${missing.length?`<br>${missing.map(q=>esc(q)+" ("+(QM[q]||"")+")").join(" and ")}
+      ${missing.length>1?"are":"is"} <b>not here at all</b>: the record carries no work hours for
+      ${missing.length>1?"those months":"those months"}, so there is no day that both worked and
+      trained to measure. That is a gap in the data, not a quiet quarter.`:""}
+  </div></div>`;
 }
 
 function roles(){
@@ -647,13 +790,23 @@ function runs(){
   const by=RUNS.by_month||[], t=RUNS.total||{};
   if(!by.length) return "";
   const max=Math.max(1,...by.map(m=>m.miles||0));
+  /* Who this person is as a runner, before any chart. Pace is averaged across
+     the miles that carry one, which is not all of them, so it says how many. */
+  const id=`<div class="runid" style="margin-bottom:20px">
+    ${[["Miles",n1(t.miles),""],["Runs",String(t.runs||0),""],
+       ["A week",n1(t.per_week),"mi"],["A month",n1(t.per_month),"mi"],
+       ["Average pace",pace(t.avg_pace_s),"/mi"],
+       ["Fastest",t.fastest?pace(t.fastest.pace_s):"--","/mi"],
+       ["Longest",n1(t.longest),"mi"]]
+      .map(([k,v,u])=>`<div class="c"><div class="v">${esc(String(v))}${
+        u?`<u>${u}</u>`:""}</div><div class="k">${k}</div></div>`).join("")}
+  </div>
+  ${t.avg_pace_s?`<div class="note" style="margin:-10px 0 18px">Pace is averaged by distance across the
+    <b>${n1(t.paced_miles)} miles</b> that carry one, of ${n1(t.miles)} run in all.${
+    t.fastest?` The fastest was ${n1(t.fastest.mi)} miles on ${esc(fmt(t.fastest.d,{day:"numeric",month:"long"}))}.`:""}</div>`:""}`;
+
   return `<div class="card pad">
-    <div class="sg" style="grid-template-columns:repeat(4,1fr);margin-bottom:20px">
-      ${[["Runs",t.runs||0],["Miles",n1(t.miles)],["Longest",n1(t.longest)],
-         ["Since",t.first?fmt(t.first,{month:"short",year:"numeric"}):"--"]]
-        .map(([k,v],i)=>`<div class="sc inner"><div class="lab">${k}</div>
-          <div class="v${i===3?" sm":""}">${esc(String(v))}</div></div>`).join("")}
-    </div>
+    ${id}
     ${by.map(m=>`<div class="brow" style="grid-template-columns:80px 1fr auto" title="${m.runs} runs, longest ${n1(m.longest)} mi">
       <div class="k" style="letter-spacing:.06em">${esc(m.label)}</div>
       <div class="trk"><i style="width:${((m.miles/max)*100).toFixed(1)}%;background:var(--run)"></i></div>
@@ -697,23 +850,55 @@ function calendar(){
       if(r.sleep) L+=`<div>${hm(r.sleep)} slept</div>`;
       if(!L&&r.rest) L+=`<div>${esc(r.rest)}</div>`;
     }
+    /* Icons read faster than three lines of prose at this size: what the day
+       held, at a glance, before you decide whether to open it. */
+    const ics=[];
+    if(r.future){
+      if((r.prog||{}).run)  ics.push(["run","written run"]);
+      if((r.prog||{}).lift) ics.push(["lift","written lift"]);
+    }else{
+      if(r.miles)  ics.push(["run","ran "+n1(r.miles)+" mi"]);
+      if(r.trained && !r.miles) ics.push(["lift","trained"]);
+      if(r.move && r.move.length) ics.push(["move",r.move.map(m=>m.label||m.k).join(", ")]);
+      if(r.hours)  ics.push(["work",n1(r.hours)+" h of work"]);
+      if(r.sleep)  ics.push(["sleep",hm(r.sleep)+" slept"]);
+    }
+    const iconHtml=ics.length?`<div class="cicons">${ics.map(([k,ttl])=>
+      `<i title="${esc(ttl)}" style="color:${
+        k==="run"?"var(--run)":k==="work"?"var(--work)":k==="sleep"?"var(--sleep)":"var(--brass)"
+      }">${IC[k]}</i>`).join("")}</div>`:"";
+
+    /* A brass edge said "away" and nothing else. Now it says where. */
+    const away=r.loc&&r.loc.away&&r.loc.place;
+    const placeHtml=away?`<span class="cplace" title="${esc(
+      r.loc.place+(r.loc.region?", "+r.loc.region:""))}">${IC.plane}<span>${esc(r.loc.place)}</span></span>`:"";
+
     const c=battC(r.battery);
     cells+=`<div class="cell${key===P.today?" now":""}${r.future?" fut":""}${r.loc&&r.loc.away?" away":""}" data-d="${key}">
       ${r.mark?`<div class="cmk">${esc(r.mark)}</div>`:""}
       <div class="ch"><span class="dn">${dd}</span>${r.rec!=null?
-        `<span class="rc" style="color:${r.rec>=67?"var(--good)":r.rec>=34?"var(--mid)":"var(--sig)"}">${n0(r.rec)}</span>`:""}</div>
+        `<span class="rc" title="Readiness ${n0(r.rec)} of 100" style="color:${r.rec>=67?"var(--good)":r.rec>=34?"var(--mid)":"var(--sig)"}">${n0(r.rec)}</span>`:""}</div>
+      ${placeHtml}
+      ${iconHtml}
       <div class="cl">${L}</div>
       ${r.battery!=null?`<div class="cf"><b style="color:${c}">${n0(r.battery)}</b>
         <span>${esc(tagTxt(r.state))}</span></div><div class="cstrip" style="background:${c}"></div>`:""}
     </div>`;
   }
+  const lg=(k,txt,col)=>`<span><i style="color:${col};display:grid;place-items:center;width:12px;height:12px">${IC[k]}</i>${txt}</span>`;
   return `<div class="monav">${ms.map(k=>`<button class="${k===MO?"on":""}" data-mo="${k}">${
       D(k+"-01").toLocaleDateString("en-GB",{month:"short",year:"2-digit"})}</button>`).join("")}</div>
     <div class="card pad">
       <div class="dow">${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(x=>`<div class="lab">${x}</div>`).join("")}</div>
       <div class="grid">${cells}</div>
-      <div class="note">Tap any day for the full report. A brass edge is a day away from home;
-        a dashed cell is written but not yet lived.</div></div>`;
+      <div class="lgd2">
+        ${lg("run","Ran","var(--run)")}${lg("lift","Trained","var(--brass)")}
+        ${lg("move","Something else","var(--brass)")}${lg("work","Worked","var(--work)")}
+        ${lg("sleep","Slept","var(--sleep)")}${lg("plane","Away from home","var(--brass)")}
+      </div>
+      <div class="note">The number top right is readiness out of 100, the number at the foot is
+        the battery. Tap any day for the full report. A dashed cell is written but not yet lived.</div>
+    </div>`;
 }
 
 /* ── day sheet ──────────────────────────────────────────── */
@@ -787,21 +972,26 @@ async function openDay(key){
    the calendar lands, which is after the first paint. */
 function paintPlan(){
   const host=$("todayplan"); if(!host) return;
-  const day=(CAL.days||[]).find(d=>d.d===TODAY);
-  const pr=day&&day.prog;
-  if(!pr){ host.innerHTML=""; return; }
-  const bits=[
-    pr.run?`<span>Run <b>${esc(pr.run)}</b></span>`:"",
-    pr.lift?`<span>${esc(pr.lift)}</span>`:"",
-    pr.build?`<span>Build <b>${esc(pr.build)}</b></span>`:"",
-    pr.note?`<span>${esc(pr.note)}</span>`:""
-  ].filter(Boolean).join("");
-  if(!bits){ host.innerHTML=""; return; }
-  host.innerHTML=`<div class="plan">
-    <div class="lab k">Today, as written</div>
-    <div class="pbits">${bits}</div>
-    ${pr.window&&pr.window.note?`<div class="pwin">${esc(pr.window.label||"")}${
-      pr.window.label?" &middot; ":""}${esc(pr.window.note)}</div>`:""}
+  /* Prefer the real calendar date. If the loaded month does not reach it, fall
+     back to the record's own latest day rather than printing nothing. */
+  const day=(CAL.days||[]).find(d=>d.d===TODAY)
+          ||(CAL.days||[]).find(d=>d.d===P.today);
+  const pr=(day&&day.prog)||{};
+  const say=(P.readiness||{}).say;
+  /* At the size of a thing you act on, not a caption under a number. */
+  const rows=[["Run",pr.run,1],["Lift",pr.lift,1],["Session",pr.session,0],["Build",pr.build,0]]
+    .filter(x=>x[1])
+    .map(([k,v,big])=>`<div><div class="k">${k}</div><div class="v${big?"":" sm"}">${esc(v)}</div></div>`)
+    .join("");
+  host.innerHTML=`<div class="written">
+    ${rows?`<div class="rows">${rows}</div>`
+          :`<p style="color:var(--ink3);font-size:14.5px;margin:0">Nothing written for today.</p>`}
+    ${pr.note?`<div class="wn">${esc(pr.note)}</div>`:""}
+    ${say?`<div class="wn">${esc(say)}</div>`:""}
+    ${(pr.source||(pr.window&&pr.window.label))?`<div class="src">${
+      pr.source?"Written by "+esc(pr.source):""}${
+      (pr.source&&pr.window&&pr.window.label)?" &middot; ":""}${
+      pr.window&&pr.window.label?esc(pr.window.label)+(pr.window.note?": "+esc(pr.window.note):""):""}</div>`:""}
   </div>`;
 }
 
@@ -920,79 +1110,130 @@ function render(){
      by design, so most days have none; that does not mean there is no reading.
      Only an absent battery means no reading. An ordinary day says what kind of
      day it was, which rest_class already knows, and never invents a label. */
-  const sentence = x => x ? x.charAt(0)+x.slice(1).toLowerCase() : "";
-  const heading = word                   ? sentence(word)
-                : t.battery == null      ? (isToday ? "No reading yet" : "Nothing logged today")
-                : t.rest_class           ? sentence(t.rest_class)
-                :                          "On the record";
+  /* "Loaded" was the engine's own filing word and meant nothing to a reader.
+     The heading now counts what is actually firing, which is the only thing
+     the section underneath is about. */
+  const NUM=["Nothing","One thing","Two things","Three things","Four things","Five things"];
+  const heading = t.battery == null && !fl.length
+                    ? (isToday ? "No reading yet" : "Nothing logged that day")
+                : fl.length === 0 ? "Nothing is firing"
+                : (NUM[fl.length] || fl.length + " things") +
+                  (fl.length === 1 ? " is firing" : " are firing");
 
-  /* The standing facts used to run on as a paragraph. They are not prose,
-     they are counters, so they read as counters now and the sentence above
-     carries the only thing that changes meaning day to day. */
+  /* prog_day and days_on_record are the same number counted twice, so only one
+     of them is printed. "17 left" meant seventeen days left in December, which
+     nobody could have guessed from the words, so it says so now. A place is a
+     button: it jumps the calendar to the month it belongs to. */
+  const trip=M.next_trip||{};
   const facts=[
-    M.prog_day?`Day <b>${M.prog_day}</b>`:"",
-    M.days_on_record?`<b>${M.days_on_record}</b> on the record`:"",
-    (M.block_day&&M.block_label)?`${esc(M.block_label)} <b>${M.block_day}</b> of ${M.block_len||"--"}`:"",
-    M.block_left!=null?`<b>${M.block_left}</b> left`:"",
-    M.place?`<b>${esc(M.place)}</b>${M.days_here?` &middot; ${M.days_here} days`:""}`:"",
-    (M.next_trip&&M.next_trip.place)?`${esc(M.next_trip.place)} in <b>${M.next_trip.in_days}</b>`:""
+    M.prog_day?`Day <b>${M.prog_day}</b> of ${M.prog_total||365}`:"",
+    (M.block_day&&M.block_label)
+      ? `${esc(M.block_label)}, day <b>${M.block_day}</b> of ${M.block_len||"--"}`:"",
+    M.place
+      ? `<button data-jump="${esc((P.today||TODAY).slice(0,7))}">${
+          M.away?"Away in ":""}<b>${esc(M.place)}</b>${
+          M.days_here?` &middot; ${M.days_here} days`:""}</button>`:"",
+    trip.place
+      ? `<button data-jump="${esc(String(trip.from||"").slice(0,7))}">${esc(trip.place)} in <b>${
+          trip.in_days}</b> ${trip.in_days===1?"day":"days"}</button>`:""
   ].filter(Boolean);
 
+  const S=P.subject||{};
+  const roleTxt=(M.roles&&M.roles.length)?M.roles.map(esc).join("  &middot;  ")
+               :(S.occupation?esc(S.occupation):"");
+
+  /* The reading is the last day filed, which before you log is yesterday. The
+     bar says which day it is rather than letting you assume it is this one. */
+  const asOf=isToday?"today":(readOn?("as of "+esc(fmt(readOn,{weekday:"long",day:"numeric",month:"long"}))):"");
+  const b3=r.battery_3d_ago;
+  const drift=(t.battery!=null&&b3!=null)?(t.battery-b3):null;
+  const battBar=`<div class="battbar">
+    <div class="top"><span class="lb">Battery</span><span class="as">${asOf}</span>
+      <span class="big" style="color:${battC(t.battery)}">${t.battery!=null?n1(t.battery):"--"}</span></div>
+    ${t.battery!=null?`<div class="trk"><i style="width:${
+      Math.max(2,Math.min(100,t.battery))}%;background:${battC(t.battery)}"></i></div>`:""}
+    <div class="foot">${
+      t.battery==null ? "No reading on the record for that day."
+      : drift==null   ? "Out of 100. Higher is more left in the tank."
+      : `Out of 100. <b>${n1(b3)}</b> three days ago, so it is ${
+          drift>0?"up":drift<0?"down":"level at"} <b>${n1(Math.abs(drift))}</b>.`}</div>
+  </div>`;
+
+  /* A flag is the engine speaking. It gets its own band and its own colour,
+     and the rule code sits at the edge where it belongs. */
+  const firing=fl.length
+    ? `<div class="firing">${fl.map(f=>`<div class="al ${sevCls(f.severity)}">${IC.warn}
+        <span class="tx">${esc(f.label)}</span>${f.code?`<em>${esc(f.code)}</em>`:""}</div>`).join("")}</div>`
+    : `<div class="firing"><div class="ok">${IC.ok}<span>Nothing firing today.</span></div></div>`;
+
+  const vit=(icon,v,k)=>`<div class="vit"><span class="ic">${icon}</span>
+    <span class="tx"><span class="v">${v}</span><span class="k">${k}</span></span></div>`;
+  const vitals=`<div class="vitals">
+    ${vit(IC.sleep, t.sleep_hours!=null?hm(t.sleep_hours):"--", "Slept")}
+    ${vit(IC.work,  t.hours!=null?n1(t.hours)+" h":"--", "Worked")}
+    ${vit(IC.fuel,  t.fuel?esc(t.fuel):"--", "Fuel")}
+    ${vit(IC.water, t.hydration?esc(t.hydration):"--", "Water")}
+  </div>`;
+
+  /* What was written for today lives in the calendar payload, which lands
+     after the first paint, so paintPlan fills this host when it arrives. */
+
+  /* The page used to open on the engine's word for the day and end on the
+     calendar. It opens on the person now, then what is firing, then what was
+     written, then the record. The charts are the evidence and come last. */
+  const avgWorkDay=w.work_hours!=null?w.work_hours/7:null;
+  const avgSleep=P.avg_sleep_7d;
+
   $("main").innerHTML=`
-  <section class="step"><div class="ey">Where you are</div>
-    <h2>${esc(heading)}</h2>
-    <p>${dateLine}</p>
-    <div class="facts">${facts.map(f=>`<span>${f}</span>`).join("")}</div></section>
-
-  <div class="hero">
-    <div class="card batt">
-      <div class="n" style="color:${battC(t.battery)}">${n0(t.battery)}</div>
-      ${t.battery!=null?`<div class="meter" title="${n1(t.battery)} of 100">
-        <div class="mfill" style="width:${Math.max(2,Math.min(100,t.battery))}%;
-          background:${battC(t.battery)}"></div>
-      </div>`:""}
-      ${word?`<div class="tag" style="color:${tagVar(t.state)};border-color:${tagVar(t.state)};
-        background:color-mix(in srgb, ${tagVar(t.state)} 13%, transparent)">${esc(word)}</div>`:""}
-      <div class="sub">${r.battery_3d_ago!=null?`${n1(r.battery_3d_ago)} three days ago`:""}</div>
+  <section class="who">
+    <div class="nm">
+      <h1>${esc(S.first_name||M.name||"The record")}</h1>
+      ${roleTxt?`<span class="rl">${roleTxt}</span>`:""}
+      <span class="dt">${dateLine}</span>
     </div>
-    <div class="card pad">
-      <div id="todayplan"></div>
-      ${r.say?`<p class="say">${esc(r.say)}</p>`:""}
-      <div class="minis">
-        ${[["Readiness",n0(t.recovery_own!=null?t.recovery_own:t.recovery_device)],
-           ["Slept",hm(t.sleep_hours)],["Work 7d",n1(w.work_hours)],["Miles 7d",n1(w.miles)]]
-          .map(([k,v],i)=>`<div class="mini inner"><div class="v"${
-            i===2&&w.work_hours>(dm.high_risk_at||60)?' style="color:var(--mid)"':""}>${esc(v)}</div>
-            <div class="lab k">${k}</div></div>`).join("")}
-      </div>
-      ${fl.length?`<div class="flags">${fl.map(f=>`<div class="fl"><i></i><span>${esc(f.label)}</span></div>`).join("")}</div>`:""}
-    </div>
-  </div>
+  </section>
+  <div class="whofacts">${facts.map(f=>f.indexOf("<button")===0?f:`<span>${f}</span>`).join("")}</div>
 
-  <section class="step"><div class="ey">The year so far</div>
+  ${battBar}
+
+  <section class="step"><div class="ey">What is firing</div><h2>${esc(heading)}</h2>
+    <p>Everything the engine has flagged on ${esc(fmt(readOn,{day:"numeric",month:"long"}))}.
+      A quiet card is a real answer, not a missing one.</p></section>
+  ${firing}
+  ${vitals}
+
+  <section class="step"><div class="ey">Today</div><h2>Today, as written</h2>
+    <p>What the program says to do, and what the engine says about doing it.</p></section>
+  <div id="todayplan"></div>
+
+  <section class="step"><div class="ey">The record</div><h2>Every day, written and lived</h2>
+    <p>The program runs to <b>22 January</b>, day 365. Solid cells happened, dashed cells are
+      written. <b>Tap any day</b> for the whole report.</p></section>
+  <div id="calslot">${CAL.days?calendar():'<div class="card sk" style="height:420px"></div>'}</div>
+
+  <section class="step"><div class="ey">Running</div>
+    <h2 id="runhead">${RUNS.total?esc(n1(RUNS.total.miles)+" miles, "+RUNS.total.runs+" runs"):"Running"}</h2>
+    <p>Every run the record holds, from ${esc(fmt(RUNS.total&&RUNS.total.first,{day:"numeric",month:"long",year:"numeric"})||"the beginning")}.</p></section>
+  <div id="runslot">${RUNS.by_month?runs():'<div class="card sk" style="height:260px"></div>'}</div>
+
+  <section class="step"><div class="ey">The evidence</div>
     <h2>Work, sleep and capacity on one timeline</h2>
     <p>Every day since ${esc(fmt(SER.first||M.first_day,{day:"numeric",month:"long"}))}. The top lane is what you
       had to give, the middle is what the work took, the bottom is what you got back.
       <b>Move across it to read any day.</b></p></section>
   <div id="wvslot">${SER.d?weave():'<div class="card sk" style="height:300px"></div>'}</div>
 
-  <section class="step"><div class="ey">What the year shows</div><h2>${esc(claim)}</h2>
-    <p>Recovery the morning after a day you both worked and trained, by quarter.
+  <section class="step"><div class="ey">Capacity</div><h2>${esc(claim)}</h2>
+    <p>Recovery the morning after a day you both worked and trained, grouped by quarter.
       <b>Only quarters carrying the same load can be compared</b>, so the rest are faded.</p></section>
   ${capacity()}
 
-  <section class="step"><div class="ey">This week</div><h2>Where the hours went</h2>
-    <p>Seven days, <b>${n1(w.work_hours)} hours</b>.
-      ${dm.ideal_lo?`Your occupational band is ${n0(dm.ideal_lo)} to ${n0(dm.ideal_hi)} hours, high risk above <b>${n0(dm.high_risk_at)}</b>.`:""}</p></section>
+  <section class="step"><div class="ey">Hours</div><h2>Where the hours went</h2>
+    <p>The last seven days averaged <b>${avgWorkDay!=null?n1(avgWorkDay):"--"} hours a day</b>,
+      ${n1(w.work_hours)} in total.
+      ${dm.ideal_lo?`Your occupational band is ${n0(dm.ideal_lo)} to ${n0(dm.ideal_hi)} hours a week,
+        high risk above <b>${n0(dm.high_risk_at)}</b>.`:""}</p></section>
   ${roles()}
-
-  <section class="step"><div class="ey">The record</div><h2>Every day, written and lived</h2>
-    <p>The program runs to <b>22 January</b>, day 365. Solid cells happened. Dashed cells are written.</p></section>
-  <div id="calslot">${CAL.days?calendar():'<div class="card sk" style="height:420px"></div>'}</div>
-
-  <section class="step"><div class="ey">Running</div>
-    <h2 id="runhead">${RUNS.total?esc(n1(RUNS.total.miles)+" miles, "+RUNS.total.runs+" runs"):"Running"}</h2></section>
-  <div id="runslot">${RUNS.by_month?runs():'<div class="card sk" style="height:260px"></div>'}</div>
 
   <section class="step"><div class="ey">Next</div><h2>Tomorrow</h2></section>
   <div class="card pad" style="margin-bottom:24px">
@@ -1017,6 +1258,20 @@ function render(){
   chips(); paintLogo(); wire();
 }
 
+async function jumpTo(mo){
+  if(!mo || !/^\d{4}-\d{2}$/.test(mo)) return;
+  const slot=$("calslot"); if(!slot) return;
+  slot.scrollIntoView({behavior:"smooth",block:"start"});
+  if(mo===MO) return;
+  MO=mo;
+  const [y,m]=mo.split("-").map(Number);
+  const to=new Date(y,m,0), ts=`${mo}-${String(to.getDate()).padStart(2,"0")}`;
+  slot.innerHTML='<div class="card sk" style="height:420px"></div>';
+  const c=await call("calendar",{p_from:mo+"-01",p_to:ts});
+  if(c&&c.days) CAL=c;
+  slot.innerHTML=calendar(); wire();
+}
+
 function wire(){
   wireWeave();
   document.querySelectorAll(".monav button").forEach(b=>b.onclick=async()=>{
@@ -1029,6 +1284,11 @@ function wire(){
     $("calslot").innerHTML=calendar(); wire();
   });
   document.querySelectorAll(".cell[data-d]").forEach(c=>c.onclick=()=>openDay(c.dataset.d));
+
+  /* A place in the header is a question about a stretch of days, so clicking it
+     takes the calendar to the month those days are in. */
+  document.querySelectorAll("[data-jump]").forEach(b=>b.onclick=()=>jumpTo(b.dataset.jump));
+
   const jt=$("jt"); if(jt) jt.onclick=()=>openDay(P.today);
   const jy=$("jy"); if(jy) jy.onclick=()=>{const w=$("wv");if(w)w.scrollIntoView({behavior:"smooth",block:"center"})};
 }
