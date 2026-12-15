@@ -540,17 +540,17 @@ input:focus,select:focus{outline:none;border-color:var(--tr);box-shadow:0 0 0 3p
   <header class="hero rise" id="intakeHero">
     <p class="tag"><i></i> Functional Operating Capacity</p>
     <h1>What is your work actually <span class="hl">asking</span> of you?</h1>
-    <p class="sub">Fifteen questions, about ninety seconds. No account, nothing to install. You get the read on screen the moment you finish.</p>
+    <p class="sub">Fifteen questions, about ninety seconds. The read is on screen the moment you finish, and it is yours.</p>
     <p class="sub" style="margin-top:12px;max-width:52ch;font-size:14.5px;color:var(--tx3)"><b style="color:var(--tx2);font-weight:600">Functional operating capacity is the working relationship between your work, your activity and your sleep.</b> Read against your age bracket and your industry, on a model built from work with soldier populations.</p>
     <div class="facts">
-      <span class="fact">90 seconds</span>
-      <span class="fact">No app</span>
-      <span class="fact">Read on screen</span>
+      <span class="fact">About 90 seconds</span>
+      <span class="fact">Nothing to install</span>
+      <span class="fact">Your read, on screen</span>
     </div>
-    <button class="go" type="button" id="demoBtn" style="margin-top:24px">See an example read
+    <button class="go" type="button" id="startBtn" style="margin-top:24px">Start the read
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12 5l7 7-7 7"/></svg>
     </button>
-    <p class="left" style="display:block;margin-top:11px">Loads a made-up subject and jumps straight to the finished read</p>
+    <p class="left" style="display:block;margin-top:11px">We do not sell your answers and we do not spam you.</p>
   </header>
 
   <div class="grid">
@@ -1513,7 +1513,7 @@ input:focus,select:focus{outline:none;border-color:var(--tr);box-shadow:0 0 0 3p
     $('r-eyebrow').textContent = A.sid ? ('The read · '+A.sid) : ('The read · '+(A.name||'Subject'));
     $('savedNote').textContent = A.sid
       ? ('Saved as '+A.sid+'. Your record is in the database.')
-      : 'Example read, nothing saved';
+      : 'Not saved. Something went wrong at the end; your answers are still here.';
     $('r-h1').innerHTML = g
       ? 'What '+(g[0].split(' ')[0].replace('&','and'))+' work is asking of you'
       : 'What your work is asking of you';
@@ -1790,62 +1790,14 @@ input:focus,select:focus{outline:none;border-color:var(--tr);box-shadow:0 0 0 3p
     }
   }
 
-  /* ---- example subject, so the read can be seen without filling anything ---- */
-  function hit(sel){ var el=document.querySelector(sel); if(el) el.click(); return !!el; }
-  function fillDemo(){
-    try{
-      $('fn').value='Dana'; $('ln').value='Reyes'; $('em').value='dana@example.com'; nameChanged();
-      var y=new Date().getFullYear()-41;
-      $('dmon').value='5'; $('dday').value='14'; $('dyear').value=String(y); dobChanged();
-      hit('#archCards .card[data-v="WORK"]');
-      hit('[data-g="sex"] .card[data-v="Woman"]');
-      hit('[data-g="hist"] .card[data-v="Yes"]');
-      hit('#sportChips .chip[data-v="Soccer"]');
-      hit('#posChips .chip[data-v="Midfielder"]');
-      hit('#levelChips .chip[data-v="NCAA Division 1"]');
-      hit('#goalCards .card[data-v="Job performance"]');
-
-      hit('#scale .dayb[data-n="4"]');
-      hit('#setScale .dayb[data-n="5"]');
-      [0,1,15].forEach(function(i){ hit('#tiles .tile[data-m="'+i+'"]'); });
-      var place={0:[0,3,5],1:[1,4],15:[6]};
-      Object.keys(place).forEach(function(m){
-        place[m].forEach(function(d){ hit('#wkGrid .wk-cell[data-m="'+m+'"][data-d="'+d+'"]'); });
-      });
-
-      if($('ro1')) $('ro1').value='HC';
-      if($('rl1')) $('rl1').value='Bedside nurse';
-      if($('rc1')) $('rc1').value='Memorial Health';
-      if($('rh1')) $('rh1').value='52';
-      hit('#roles .cards[data-g="sched1"] .card[data-v="ROTATE"]');
-      [0,1,2,4].forEach(function(d){ hit('#roles .wk-cell.wkw[data-d="'+d+'"]'); });
-      workLine();
-
-      if($('slp')){ $('slp').value='6'; sleepLine(); }
-      if($('wtr')) $('wtr').value='5';
-      hit('#mealScale .dayb[data-n="2"]');
-      hit('#stressScale .dayb[data-n="8"]');
-      hit('[data-g="intf"] .card[data-v="Yes"]');
-      if($('hft')) $('hft').value='5';
-      if($('hin')) $('hin').value='7';
-      if($('wlb')) $('wlb').value='148';
-      hit('[data-g="cond"] .card[data-v="No"]');
-      hit('[data-g="meds"] .card[data-v="No"]');
-      hit('[data-g="surg"] .card[data-v="Yes"]');
-      hit('#injPart .chip[data-v="Knee"]');
-      hit('#injType .chip[data-v="Surgery"]');
-      if($('surgList')) $('surgList').value='Left knee, 2016';
-      hit('[data-g="pain"] .card[data-v="Yes"]');
-      hit('#painPart .chip[data-v="Lower back"]');
-      hit('#painScale .dayb[data-n="4"]');
-      if($('painList')) $('painList').value='Stops me loading heavy';
-      if($('rhr')) $('rhr').value='61';
-      hit('[data-g="wear"] .card[data-v="Yes"]');
-      hit('#wearChips .chip[data-v="WHOOP"]');
-    }catch(e){}
-    show(4);
-  }
-  $('demoBtn').addEventListener('click',fillDemo);
+  /* The example read was removed on 15 Dec 2026. Seeing a stranger's result
+     teaches nothing; the whole point is that the read is theirs. The button
+     now simply starts the questions. */
+  $('startBtn').addEventListener('click', function(){
+    var first = document.querySelector('#s0 .q input, #s0 .q select, #s0 .q textarea');
+    document.getElementById('s0').scrollIntoView({behavior:'smooth', block:'start'});
+    if (first) setTimeout(function(){ first.focus({preventScroll:true}); }, 420);
+  });
 
   drawWeek(); addRole(); paint();
 })();
