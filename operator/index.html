@@ -80,12 +80,17 @@ h1,h2,h3{font-weight:700;letter-spacing:-.028em;line-height:1.14}
   box-shadow:inset 0 1px 0 var(--sheen)}
 
 /* ── masthead ───────────────────────────────────────────── */
-.mast{position:sticky;top:0;z-index:30;display:flex;align-items:center;
-  justify-content:space-between;gap:16px;flex-wrap:wrap;
-  padding:14px 4px;margin-bottom:6px;
-  background:color-mix(in srgb, var(--bg) 72%, transparent);
+/* The strip used to stop at the content width and at the body padding, which
+   read as a band floating inside the page. It spans the window now and the
+   contents stay on the grid. */
+.mast{position:sticky;top:0;z-index:30;
+  margin:0 calc(50% - 50vw) 6px;padding:0;
+  background:color-mix(in srgb, var(--bg) 78%, transparent);
   -webkit-backdrop-filter:saturate(1.6) blur(22px);backdrop-filter:saturate(1.6) blur(22px);
   border-bottom:1px solid transparent}
+.mast-in{max-width:1120px;margin:0 auto;display:flex;align-items:center;
+  justify-content:space-between;gap:16px;flex-wrap:wrap;
+  padding:13px max(18px,env(safe-area-inset-left)) 13px max(18px,env(safe-area-inset-right))}
 .mast.stuck{border-bottom-color:var(--edge)}
 .brand{display:flex;align-items:center;gap:13px;min-width:0}
 /* The mark used to sit at 30px wide inside a 40px glass tile, which read as an
@@ -441,6 +446,176 @@ footer{text-align:center;padding:44px 0 8px;color:var(--ink3);
   border-top:1px solid var(--edge)}
 .lgd2 span{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink3)}
 .lgd2 svg{width:12px;height:12px}
+
+/* ═══ the app: tabs instead of one long scroll ══════════════ */
+.tabs{position:sticky;top:0;z-index:29;margin:0 calc(50% - 50vw);
+  background:color-mix(in srgb,var(--bg) 88%,transparent);
+  -webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);
+  border-bottom:1px solid var(--edge)}
+.tabs-in{max-width:1120px;margin:0 auto;display:flex;gap:2px;overflow-x:auto;
+  padding:0 max(18px,env(safe-area-inset-left));scrollbar-width:none}
+.tabs-in::-webkit-scrollbar{display:none}
+.tabs button{flex:0 0 auto;background:none;border:0;border-bottom:2px solid transparent;
+  color:var(--ink3);cursor:pointer;padding:14px 15px 12px;
+  font:700 10px/1 ui-monospace,SFMono-Regular,monospace;letter-spacing:.17em;
+  text-transform:uppercase;display:flex;align-items:center;gap:7px;transition:color .14s}
+.tabs button svg{width:13px;height:13px}
+.tabs button:hover{color:var(--ink2)}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--brass)}
+.pane{display:none;padding-top:8px}
+.pane.on{display:block}
+
+/* ═══ who, as a header row ══════════════════════════════════ */
+.whohd{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:26px 4px 0}
+.whohd .face{flex:none;width:72px;height:72px;border-radius:20px;overflow:hidden;
+  display:grid;place-items:center;background:color-mix(in srgb,var(--brass) 14%,var(--g2));
+  border:1px solid var(--edge2)}
+.whohd .face img{width:100%;height:100%;object-fit:cover;display:block;grid-area:1/1}
+.whohd .face b{grid-area:1/1;font:800 25px/1 -apple-system,sans-serif;color:var(--brass)}
+.whohd .nm{flex:1 1 240px;min-width:0}
+.whohd h1{margin:0;font:800 clamp(27px,4vw,40px)/1.04 -apple-system,BlinkMacSystemFont,sans-serif;
+  letter-spacing:-.035em}
+.whohd .code{display:block;margin-top:7px;font:700 9px/1 ui-monospace,monospace;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--ink3)}
+.jobs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.jobs span{display:inline-flex;align-items:baseline;gap:6px;background:var(--g2);
+  border:1px solid var(--edge);border-radius:9px;padding:6px 10px;font-size:12px;color:var(--ink2)}
+.jobs span b{font-weight:600;color:var(--ink)}
+.jobs span i{font-style:normal;font:700 8.5px/1 ui-monospace,monospace;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--ink3)}
+
+/* ═══ the battery, as a battery ═════════════════════════════ */
+.bwrap{display:grid;grid-template-columns:minmax(230px,300px) 1fr;gap:10px;margin-top:16px}
+@media(max-width:760px){.bwrap{grid-template-columns:1fr}}
+.bcard{padding:22px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.batt-svg{width:100%;max-width:216px;height:auto;display:block}
+.bnum{font:800 46px/1 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:-.045em}
+.bcap{font:700 9px/1 ui-monospace,monospace;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--ink3);text-align:center}
+.bsub{font-size:12px;color:var(--ink3);text-align:center;line-height:1.55}
+.bsub b{color:var(--ink2);font-weight:600}
+
+/* ═══ readiness: two sources, never merged ══════════════════ */
+.reads{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.rd{background:var(--g2);border:1px solid var(--edge);border-radius:14px;padding:15px 16px;min-width:0}
+.rd .src{display:flex;align-items:center;gap:7px;font:700 8.5px/1 ui-monospace,monospace;
+  letter-spacing:.15em;text-transform:uppercase;color:var(--ink3)}
+.rd .src svg{width:13px;height:13px}
+.rd.you .src{color:var(--brass)}
+.rd .n{font:800 30px/1 -apple-system,sans-serif;letter-spacing:-.04em;margin-top:11px}
+.rd .n small{font-size:12px;font-weight:600;color:var(--ink3);margin-left:3px;letter-spacing:0}
+.gapnote{margin-top:9px;font-size:12px;color:var(--ink3);line-height:1.55}
+.gapnote b{color:var(--ink2);font-weight:600}
+
+/* ═══ fuel and water, stacked spectrums ════════════════════ */
+.spec{margin-top:9px;background:var(--g2);border:1px solid var(--edge);border-radius:14px;
+  padding:16px 18px;display:grid;gap:15px}
+.sp .top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.sp .top svg{width:14px;height:14px;flex:none}
+.sp .top b{font:700 8.5px/1 ui-monospace,monospace;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--ink3);font-weight:700}
+.sp .top i{font-style:normal;margin-left:auto;font-size:12.5px;font-weight:600;color:var(--ink)}
+.sp .trk{position:relative;height:10px;border-radius:999px;overflow:hidden;border:1px solid var(--edge)}
+.sp .trk .fill{position:absolute;inset:0;border-radius:999px}
+.sp .pin{position:absolute;top:-4px;width:3px;height:18px;border-radius:2px;background:var(--ink);
+  box-shadow:0 0 0 2px var(--bg);transform:translateX(-50%)}
+.sp .ends{display:flex;justify-content:space-between;margin-top:7px;
+  font:600 9.5px/1 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+
+/* ═══ the plan ══════════════════════════════════════════════ */
+.verdict{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;
+  font:800 10px/1 ui-monospace,monospace;letter-spacing:.2em;text-transform:uppercase}
+.verdict.KEEP{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good);
+  border:1px solid color-mix(in srgb,var(--good) 38%,transparent)}
+.verdict.TRIM{background:color-mix(in srgb,var(--mid) 16%,transparent);color:var(--mid);
+  border:1px solid color-mix(in srgb,var(--mid) 38%,transparent)}
+.verdict.SWAP,.verdict.REST{background:color-mix(in srgb,var(--sig) 16%,transparent);color:var(--sig);
+  border:1px solid color-mix(in srgb,var(--sig) 38%,transparent)}
+.planflow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--edge);
+  border:1px solid var(--edge);border-radius:15px;overflow:hidden;margin-top:12px}
+@media(max-width:760px){.planflow{grid-template-columns:1fr}}
+.pstep{background:var(--g2);padding:17px 18px;min-width:0}
+.pstep .k{font:700 8.5px/1 ui-monospace,monospace;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--ink3)}
+.pstep .v{margin-top:10px;font-size:15px;line-height:1.5;color:var(--ink)}
+.pstep .v b{font-weight:700}
+.pstep ul{margin:8px 0 0;padding-left:16px;font-size:12.5px;color:var(--ink3);line-height:1.6}
+.planwhy{margin-top:10px;padding:17px 19px;background:var(--g2);border:1px solid var(--edge);
+  border-radius:15px;font-size:15px;line-height:1.6}
+.planwhy .k{font:700 8.5px/1 ui-monospace,monospace;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--ink3);margin-bottom:9px}
+
+/* ═══ week ahead ════════════════════════════════════════════ */
+.qgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin-top:10px}
+@media(max-width:900px){.qgrid{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:560px){.qgrid{grid-template-columns:repeat(2,1fr)}}
+.qd{background:var(--g2);border:1px solid var(--edge);border-radius:13px;padding:12px 11px;min-width:0}
+.qd.now{border-color:var(--brass)}
+.qd .h{display:flex;align-items:baseline;justify-content:space-between;gap:6px;
+  padding-bottom:8px;margin-bottom:9px;border-bottom:1px solid var(--edge)}
+.qd .h b{font:700 8.5px/1 ui-monospace,monospace;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--ink3)}
+.qd .h i{font-style:normal;font:800 13px/1 -apple-system,sans-serif;color:var(--ink3)}
+.qd.now .h b,.qd.now .h i{color:var(--brass)}
+.qd p{margin:0 0 5px;font-size:10.5px;line-height:1.4;color:var(--ink2)}
+.qd p b{color:var(--ink);font-weight:600}
+.qd .non{font-size:10px;color:var(--ink3)}
+
+/* ═══ consistency ══════════════════════════════════════════ */
+.cons{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;margin-top:10px}
+.cbox{background:var(--g2);border:1px solid var(--edge);border-radius:14px;padding:15px 16px}
+.cbox .k{font:700 8.5px/1 ui-monospace,monospace;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--ink3)}
+.cbox .v{margin-top:10px;font:800 26px/1 -apple-system,sans-serif;letter-spacing:-.04em}
+.cbox .v u{text-decoration:none;font:500 12px/1 ui-monospace,monospace;color:var(--ink3);margin-left:3px}
+.cbox .n{margin-top:8px;font-size:11.5px;color:var(--ink3);line-height:1.5}
+.wkrow{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.wk{background:var(--g2);border:1px solid var(--edge);border-radius:11px;padding:11px 13px;min-width:112px}
+.wk .d{font:700 8.5px/1 ui-monospace,monospace;letter-spacing:.12em;color:var(--ink3)}
+.wk .s{margin-top:8px;font:800 20px/1 -apple-system,sans-serif;letter-spacing:-.035em}
+.wk .m{margin-top:5px;font-size:10.5px;color:var(--ink3)}
+
+/* ═══ last activities ══════════════════════════════════════ */
+.acts2{display:flex;flex-direction:column;gap:1px;background:var(--edge);border:1px solid var(--edge);
+  border-radius:14px;overflow:hidden;margin-top:10px}
+.ar{display:grid;grid-template-columns:86px 22px 1fr auto;gap:12px;align-items:center;
+  background:var(--g2);padding:12px 16px;min-width:0}
+.ar .dt{font:600 10.5px/1 ui-monospace,monospace;letter-spacing:.05em;color:var(--ink3)}
+.ar .ic{display:grid;place-items:center;color:var(--brass)}
+.ar .ic svg{width:14px;height:14px}
+.ar .nm{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ar .q{font:700 12.5px/1 -apple-system,sans-serif;color:var(--ink2);white-space:nowrap}
+
+/* ═══ clock ════════════════════════════════════════════════ */
+.clockgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+@media(max-width:760px){.clockgrid{grid-template-columns:1fr}}
+.clockbig{padding:34px 24px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.elapsed{font:800 58px/1 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:-.045em;
+  font-variant-numeric:tabular-nums}
+.punch{margin-top:24px;width:100%;max-width:290px;padding:18px;border-radius:15px;border:0;
+  font:700 12px/1 ui-monospace,monospace;letter-spacing:.2em;text-transform:uppercase;cursor:pointer}
+.punch.in{background:var(--good);color:var(--bg)}
+.punch.out{background:var(--sig);color:#fff}
+.punch:disabled{opacity:.45;cursor:default}
+
+/* ═══ profile ══════════════════════════════════════════════ */
+.bio{display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:1px;
+  background:var(--edge);border:1px solid var(--edge);border-radius:15px;overflow:hidden;margin-top:10px}
+.bio .c{background:var(--g2);padding:15px 16px;min-width:0}
+.bio .c .k{font:700 8.5px/1 ui-monospace,monospace;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--ink3)}
+.bio .c .v{margin-top:9px;font:700 17px/1.25 -apple-system,sans-serif;letter-spacing:-.02em;
+  overflow-wrap:break-word}
+.conds{display:flex;flex-direction:column;gap:1px;background:var(--edge);border:1px solid var(--edge);
+  border-radius:15px;overflow:hidden;margin-top:10px}
+.cond{background:var(--g2);padding:15px 17px}
+.cond .t{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cond .t b{font-size:14px;font-weight:600}
+.cond .t em{font-style:normal;font:700 8px/1 ui-monospace,monospace;letter-spacing:.14em;
+  text-transform:uppercase;padding:4px 8px;border-radius:999px}
+.cond .t em.open{background:color-mix(in srgb,var(--mid) 16%,transparent);color:var(--mid)}
+.cond .t em.shut{background:var(--g1);color:var(--ink3);border:1px solid var(--edge)}
+.cond p{margin:8px 0 0;font-size:12.5px;line-height:1.6;color:var(--ink3)}
 </style>
 </head>
 <body>
@@ -448,12 +623,15 @@ footer{text-align:center;padding:44px 0 8px;color:var(--ink3);
 
 <div class="wrap">
   <header class="mast" id="mast">
-    <div class="brand">
-      <span class="mk"><img id="logo" src="/img/hs-mark-w.png" alt=""></span>
-      <span class="lock"><span class="wm">HyperSpeed</span><span class="sb">Command System</span></span>
+    <div class="mast-in">
+      <div class="brand">
+        <span class="mk"><img id="logo" src="/img/hs-mark-w.png" alt=""></span>
+        <span class="lock"><span class="wm">HyperSpeed</span><span class="sb">Command System</span></span>
+      </div>
+      <nav class="chips" id="chips"><span class="mono">Loading</span><button id="th">Theme</button></nav>
     </div>
-    <nav class="chips" id="chips"><span class="mono">Loading</span><button id="th">Theme</button></nav>
   </header>
+  <nav class="tabs" id="tabs" hidden><div class="tabs-in"></div></nav>
   <main id="main"></main>
 </div>
 
@@ -465,7 +643,7 @@ footer{text-align:center;padding:44px 0 8px;color:var(--ink3);
 const SB="https://lhjiczwpffxrfsscwtqx.supabase.co",
       KEY="sb_publishable_O8nIVHcxss0kmE3U0rnN1A_FSBHOSha",
       TOK=new URLSearchParams(location.search).get("k");
-let P={},SER={},RUNS={},CAL={},META={},MO=null;
+let P={},SER={},RUNS={},CAL={},META={},MO=null,TD={};
 /* The real calendar date. The record's most recent row is a different thing
    and the two must never be confused: before you log, they are a day apart. */
 const TODAY=(()=>{const d=new Date();
@@ -512,6 +690,20 @@ const IC={
   ok:    SV('<path d="M20 6 9 17l-5-5"/>',2.6),
   plane: SV('<path d="M3.6 13.2 21 5l-3.4 8.6L21 19l-5.4-2.1-3.5 3.6-.6-4.2z"/>')
 };
+
+IC.bolt  = SV('<path d="M13 2 4.5 13.5H11l-1 8.5 8.5-11.5H12z"/>');
+IC.cal   = SV('<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>');
+IC.clock = SV('<circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.3 2"/>');
+/* The person. Anything they said themselves carries this. */
+IC.user  = SV('<circle cx="12" cy="8" r="3.6"/><path d="M4.6 20.2a7.6 7.6 0 0 1 14.8 0"/>');
+/* The device. Anything the strap measured carries this. */
+IC.device= SV('<rect x="7.5" y="6" width="9" height="12" rx="2.6"/><path d="M9.5 6V3.6h5V6M9.5 18v2.4h5V18"/>');
+
+function initials(name){
+  const p=String(name||"").trim().split(/\s+/).filter(Boolean);
+  if(!p.length) return "?";
+  return (p[0][0]+(p.length>1?p[p.length-1][0]:"")).toUpperCase();
+}
 
 /* The registry writes severity as prose, so read it loosely. A flag with no
    severity is still worth seeing: it defaults to the middle, never to silence. */
@@ -1184,78 +1376,368 @@ function render(){
   const avgWorkDay=w.work_hours!=null?w.work_hours/7:null;
   const avgSleep=P.avg_sleep_7d;
 
+  const PR = (TD.profile)||{};
+  const RD = (TD.today && TD.today.battery!=null) ? TD.today : (TD.last_reading||TD.today||{});
+  const RDon = RD.d || readOn;
+
   $("main").innerHTML=`
-  <section class="who">
-    <div class="nm">
-      <h1>${esc(S.first_name||M.name||"The record")}</h1>
-      ${roleTxt?`<span class="rl">${roleTxt}</span>`:""}
-      <span class="dt">${dateLine}</span>
-    </div>
+  <section class="whohd">
+    <span class="face">${PR.name?`<b>${esc(initials(PR.name))}</b>`:""}${
+      PR.photo?`<img data-photo="me" alt="">`:""}</span>
+    <span class="nm">
+      <h1>${esc(PR.name||S.first_name||"The record")}</h1>
+      ${PR.code?`<span class="code">${esc(PR.code)}</span>`:""}
+      <span class="jobs">${(PR.roles||[]).map(r=>
+        `<span><b>${esc(r.title||r.code)}</b><i>${esc(r.employer||r.code)}</i></span>`).join("")}</span>
+    </span>
   </section>
   <div class="whofacts">${facts.map(f=>f.indexOf("<button")===0?f:`<span>${f}</span>`).join("")}</div>
 
-  ${battBar}
-
-  <section class="step"><div class="ey">What is firing</div><h2>${esc(heading)}</h2>
-    <p>Everything the engine has flagged on ${esc(fmt(readOn,{day:"numeric",month:"long"}))}.
-      A quiet card is a real answer, not a missing one.</p></section>
-  ${firing}
-  ${vitals}
-
-  <section class="step"><div class="ey">Today</div><h2>Today, as written</h2>
-    <p>What the program says to do, and what the engine says about doing it.</p></section>
-  <div id="todayplan"></div>
-
-  <section class="step"><div class="ey">The record</div><h2>Every day, written and lived</h2>
-    <p>The program runs to <b>22 January</b>, day 365. Solid cells happened, dashed cells are
-      written. <b>Tap any day</b> for the whole report.</p></section>
-  <div id="calslot">${CAL.days?calendar():'<div class="card sk" style="height:420px"></div>'}</div>
-
-  <section class="step"><div class="ey">Running</div>
-    <h2 id="runhead">${RUNS.total?esc(n1(RUNS.total.miles)+" miles, "+RUNS.total.runs+" runs"):"Running"}</h2>
-    <p>Every run the record holds, from ${esc(fmt(RUNS.total&&RUNS.total.first,{day:"numeric",month:"long",year:"numeric"})||"the beginning")}.</p></section>
-  <div id="runslot">${RUNS.by_month?runs():'<div class="card sk" style="height:260px"></div>'}</div>
-
-  <section class="step"><div class="ey">The evidence</div>
-    <h2>Work, sleep and capacity on one timeline</h2>
-    <p>Every day since ${esc(fmt(SER.first||M.first_day,{day:"numeric",month:"long"}))}. The top lane is what you
-      had to give, the middle is what the work took, the bottom is what you got back.
-      <b>Move across it to read any day.</b></p></section>
-  <div id="wvslot">${SER.d?weave():'<div class="card sk" style="height:300px"></div>'}</div>
-
-  <section class="step"><div class="ey">Capacity</div><h2>${esc(claim)}</h2>
-    <p>Recovery the morning after a day you both worked and trained, grouped by quarter.
-      <b>Only quarters carrying the same load can be compared</b>, so the rest are faded.</p></section>
-  ${capacity()}
-
-  <section class="step"><div class="ey">Hours</div><h2>Where the hours went</h2>
-    <p>The last seven days averaged <b>${avgWorkDay!=null?n1(avgWorkDay):"--"} hours a day</b>,
-      ${n1(w.work_hours)} in total.
-      ${dm.ideal_lo?`Your occupational band is ${n0(dm.ideal_lo)} to ${n0(dm.ideal_hi)} hours a week,
-        high risk above <b>${n0(dm.high_risk_at)}</b>.`:""}</p></section>
-  ${roles()}
-
-  <section class="step"><div class="ey">Next</div><h2>Tomorrow</h2></section>
-  <div class="card pad" style="margin-bottom:24px">
-    ${P.tomorrow?`<div style="display:flex;gap:28px;flex-wrap:wrap;align-items:flex-end">
-      ${P.tomorrow.run?`<div><div class="lab">Run</div><div style="font:800 28px/1 -apple-system,sans-serif;letter-spacing:-.035em;margin-top:9px">${esc(P.tomorrow.run)}</div></div>`:""}
-      ${P.tomorrow.lift?`<div><div class="lab">Lift</div><div style="font:800 28px/1 -apple-system,sans-serif;letter-spacing:-.035em;margin-top:9px">${esc(P.tomorrow.lift)}</div></div>`:""}
-      ${P.tomorrow.session?`<div><div class="lab">Session</div><div style="font:600 19px/1.2 -apple-system,sans-serif;margin-top:9px">${esc(P.tomorrow.session)}</div></div>`:""}
-      ${P.tomorrow.build?`<div><div class="lab">Build</div><div style="font:600 19px/1.2 -apple-system,sans-serif;margin-top:9px">${esc(P.tomorrow.build)}</div></div>`:""}
-    </div>${P.tomorrow.window&&P.tomorrow.window.note?
-      `<div class="note">${esc(P.tomorrow.window.label||"")} — ${esc(P.tomorrow.window.note)}</div>`:""}`
-    :`<p style="color:var(--ink3);font-size:13px">Nothing written for tomorrow.</p>`}
+  <div class="pane on" id="p-today">
+    ${paneToday(TD, RD, RDon, firing, heading, fl)}
   </div>
+
+  <div class="pane" id="p-cal">
+    <section class="step"><div class="ey">The record</div><h2>Every day, written and lived</h2>
+      <p>The program runs to <b>22 January</b>, day 365. Solid cells happened, dashed cells are
+        written. <b>Tap any day</b> for the whole report.</p></section>
+    <div id="calslot">${CAL.days?calendar():'<div class="card sk" style="height:420px"></div>'}</div>
+  </div>
+
+  <div class="pane" id="p-work">
+    <section class="step"><div class="ey">Work</div><h2>Where the hours went</h2>
+      <p>The last seven days averaged <b>${avgWorkDay!=null?n1(avgWorkDay):"--"} hours a day</b>,
+        ${n1(w.work_hours)} in total.
+        ${dm.ideal_lo?`Your occupational band is ${n0(dm.ideal_lo)} to ${n0(dm.ideal_hi)} hours a week,
+          high risk above <b>${n0(dm.high_risk_at)}</b>.`:""}</p></section>
+    ${roles()}
+    <section class="step"><div class="ey">The evidence</div>
+      <h2>Work, sleep and capacity on one timeline</h2>
+      <p>Every day since ${esc(fmt(SER.first||M.first_day,{day:"numeric",month:"long"}))}. The top lane is what you
+        had to give, the middle is what the work took, the bottom is what you got back.
+        <b>Move across it to read any day.</b></p></section>
+    <div id="wvslot">${SER.d?weave():'<div class="card sk" style="height:300px"></div>'}</div>
+  </div>
+
+  <div class="pane" id="p-run">
+    <section class="step"><div class="ey">Running</div>
+      <h2 id="runhead">${RUNS.total?esc(n1(RUNS.total.miles)+" miles, "+RUNS.total.runs+" runs"):"Running"}</h2>
+      <p>Every run the record holds, from ${esc(fmt(RUNS.total&&RUNS.total.first,{day:"numeric",month:"long",year:"numeric"})||"the beginning")}.</p></section>
+    <div id="runslot">${RUNS.by_month?runs():'<div class="card sk" style="height:260px"></div>'}</div>
+  </div>
+
+  <div class="pane" id="p-clock">${paneClock(TD)}</div>
+  <div class="pane" id="p-bio">${paneBio(PR, M)}</div>
 
   <div class="acts">
     <a class="go" href="/log.html${TOK?"?k="+encodeURIComponent(TOK):""}">Log today</a>
     <button id="jt">Today's report</button>
-    <button id="jy">The whole year</button>
+    <a class="go" href="/roster/" style="background:transparent;border:1px solid var(--edge2);color:var(--ink2)">Roster</a>
   </div>
 
   <footer>Reading live from the record${P.generated_at?`<br>${esc(new Date(P.generated_at).toLocaleString("en-GB"))}`:""}</footer>`;
 
-  chips(); paintLogo(); wire();
+  paintTabs(); chips(); paintLogo(); wire(); paintFace(PR);
+}
+
+/* The elapsed counter runs off the punch's start time, so it survives a reload
+   and does not drift. */
+let CLOCK_T=null;
+function tickClock(){
+  if(CLOCK_T){ clearInterval(CLOCK_T); CLOCK_T=null; }
+  const el=$("elapsed"); const C=(TD&&TD.clock)||{};
+  if(!el || !C.open || !C.since) return;
+  const t0=new Date(C.since).getTime();
+  const paint=()=>{
+    const s=Math.max(0,Math.floor((Date.now()-t0)/1000));
+    el.textContent=Math.floor(s/3600)+":"+String(Math.floor(s/60)%60).padStart(2,"0")
+      +":"+String(s%60).padStart(2,"0");
+  };
+  paint(); CLOCK_T=setInterval(paint,1000);
+}
+
+/* ── the battery, drawn as a battery ────────────────────────
+   The email has used this shape since the first send. A bar running the width
+   of the page was never the same object. */
+function battSvg(v){
+  const pct = v==null ? 0 : Math.max(0,Math.min(100,v));
+  const col = battC(v);
+  const W=200, H=92, bodyW=170, r=13, pad=9;
+  const inner = bodyW - pad*2, fill = inner * pct/100;
+  const segs = [];
+  for(let i=1;i<5;i++) segs.push(
+    `<line x1="${pad + inner*i/5}" y1="${pad+5}" x2="${pad + inner*i/5}" y2="${H-pad-5}"
+       stroke="var(--bg)" stroke-width="2" opacity=".55"/>`);
+  return `<svg class="batt-svg" viewBox="0 0 ${W} ${H}" role="img"
+      aria-label="Battery ${v==null?"not read":n1(v)+" of 100"}">
+    <rect x="1" y="1" width="${bodyW-2}" height="${H-2}" rx="${r}" ry="${r}"
+      fill="none" stroke="var(--edge2)" stroke-width="2"/>
+    <rect x="${bodyW+4}" y="${H*0.33}" width="${W-bodyW-6}" height="${H*0.34}" rx="5"
+      fill="var(--edge2)"/>
+    <rect x="${pad}" y="${pad}" width="${inner}" height="${H-pad*2}" rx="${r-5}" fill="var(--g1)"/>
+    ${pct>0?`<rect x="${pad}" y="${pad}" width="${Math.max(6,fill)}" height="${H-pad*2}"
+      rx="${r-5}" fill="${col}"/>`:""}
+    ${segs.join("")}
+  </svg>`;
+}
+
+/* ── fuel and water, stacked, each on its own spectrum ──────
+   The form captures a level from one to five. A dictated day carries only the
+   words, so the words are read back to a level and the page says which it had. */
+const FUEL_WORDS=[[/barely|nothing eaten|hungry/i,1],[/under-?fuel|not fuelled|did not eat|appetite down/i,2],
+  [/a bit short|slightly under/i,3],[/enough|adequate|sufficient/i,4],
+  [/fully|plenty|ate a lot|maxed/i,5]];
+const WATER_WORDS=[[/barely|did not drink/i,1],[/inadequate|short on water/i,2],
+  [/a bit short|low side/i,3],[/enough|adequate/i,4],[/well hydrated|very hydrated|plenty|maxed|hydration high/i,5]];
+function levelFrom(txt, table){
+  if(!txt) return null;
+  for(const [re,n] of table) if(re.test(txt)) return n;
+  return null;
+}
+function spectrum(icon, label, lvl, words, lo, hi, grad){
+  const n = lvl==null ? null : Math.max(1,Math.min(5,Number(lvl)));
+  const pos = n==null ? null : ((n-1)/4)*100;
+  return `<div class="sp">
+    <div class="top">${icon}<b>${esc(label)}</b><i>${words?esc(words):"not given"}</i></div>
+    <div class="trk"><span class="fill" style="background:${grad}"></span>
+      ${pos==null?"":`<span class="pin" style="left:${pos}%"></span>`}</div>
+    <div class="ends"><span>${esc(lo)}</span><span>${esc(hi)}</span></div>
+  </div>`;
+}
+
+/* ── the Today screen ───────────────────────────────────────
+   Who, the battery, the two readiness answers kept apart, the day's state,
+   what the plan says against what the record says, then the week ahead. */
+function paneToday(TD, RD, RDon, firing, heading, fl){
+  const PL = TD.plan||{}, VR = TD.variance||{}, VS=(VR.summary)||{}, SL=(VR.sleep)||{};
+  const isNow = RDon === TODAY;
+  const fLvl = RD.fuel_level  != null ? RD.fuel_level  : levelFrom(RD.fuel,  FUEL_WORDS);
+  const wLvl = RD.water_level != null ? RD.water_level : levelFrom(RD.water, WATER_WORDS);
+  const own = RD.readiness_own, dev = RD.readiness_device;
+  const gap = (own!=null && dev!=null) ? Math.abs(own-dev) : null;
+
+  return `
+  <div class="bwrap">
+    <div class="card bcard">
+      ${battSvg(RD.battery)}
+      <div class="bnum" style="color:${battC(RD.battery)}">${RD.battery!=null?n1(RD.battery):"--"}</div>
+      <div class="bcap">Battery &middot; ${isNow?"today":esc(fmt(RDon,{day:"numeric",month:"short"}))}</div>
+      <div class="bsub">The engine's reading of the tank, out of 100.
+        ${(P.readiness&&P.readiness.battery_3d_ago!=null&&RD.battery!=null)
+          ? `It was <b>${n1(P.readiness.battery_3d_ago)}</b> three days ago.` : ""}</div>
+    </div>
+    <div style="display:grid;gap:9px;align-content:start">
+      <div class="reads">
+        <div class="rd you"><span class="src">${IC.user}You said</span>
+          <div class="n">${own!=null?n0(own):"--"}<small>/100</small></div></div>
+        <div class="rd"><span class="src">${IC.device}${esc((PR_DEVICE||"Device"))}</span>
+          <div class="n">${dev!=null?n0(dev):"--"}<small>/100</small></div></div>
+      </div>
+      <div class="gapnote">Readiness is never averaged here. ${
+        gap==null ? "Only one of the two was given."
+        : gap < 5 ? `The two agree to within <b>${n0(gap)}</b> points.`
+        : `They disagree by <b>${n0(gap)}</b> points, and the gap is the part worth reading.`}</div>
+      <div class="spec">
+        ${spectrum(IC.fuel,"Fuel",fLvl,RD.fuel,"Barely ate","Fully fuelled",
+          "linear-gradient(90deg,color-mix(in srgb,var(--sig) 55%,transparent),var(--good))")}
+        ${spectrum(IC.water,"Water",wLvl,RD.water,"Barely drank","Well hydrated",
+          "linear-gradient(90deg,color-mix(in srgb,var(--sig) 55%,transparent),var(--sleep))")}
+      </div>
+    </div>
+  </div>
+
+  <section class="step"><div class="ey">What is firing</div><h2>${esc(heading)}</h2></section>
+  ${firing}
+
+  <div class="vitals">
+    ${vitRow(IC.sleep, RD.sleep_hours!=null?hm(RD.sleep_hours):"--","Slept")}
+    ${vitRow(IC.work,  RD.hours!=null?n1(RD.hours)+" h":"--","Worked")}
+    ${vitRow(IC.run,   RD.miles!=null?n1(RD.miles)+" mi":"none","Ran")}
+    ${vitRow(IC.clock, TD.clock&&TD.clock.hours_7d!=null?n1(TD.clock.hours_7d)+" h":"0 h","HyperSpeed, 7d")}
+  </div>
+
+  <section class="step"><div class="ey">Today</div><h2>The plan, against the record</h2></section>
+  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:4px">
+    <span class="verdict ${esc(PL.verdict||"KEEP")}">${esc(PL.verdict||"--")}</span>
+    <span style="font-size:13px;color:var(--ink3)">${esc((PL.change&&PL.change.text)||"")}</span>
+  </div>
+  <div class="planflow">
+    <div class="pstep"><div class="k">Written</div>
+      <div class="v">${writtenTxt(PL.written)}</div></div>
+    <div class="pstep"><div class="k">What the record says</div>
+      <div class="v">${recordTxt(PL.read)}</div></div>
+    <div class="pstep"><div class="k">So</div>
+      <div class="v"><b>${esc(PL.verdict||"")}</b>. ${esc((PL.change&&PL.change.text)||"")}</div>
+      ${(PL.rules||[]).length?`<ul>${PL.rules.map(r=>`<li>${esc(r.text)}</li>`).join("")}</ul>`:""}</div>
+  </div>
+  <div class="planwhy"><div class="k">Why</div>${esc(PL.reason||"")}</div>
+
+  <section class="step"><div class="ey">Consistency</div><h2>Done against written</h2>
+    <p>Not the movement and not the quality. Did the written session happen, yes or no.
+      ${VS.excluded?`${VS.excluded} day${VS.excluded===1?"":"s"} excluded: not yours to prescribe.`:""}</p></section>
+  <div class="cons">
+    <div class="cbox"><div class="k">Last four weeks</div>
+      <div class="v">${VS.adherence_pct!=null?n0(VS.adherence_pct):"--"}<u>%</u></div>
+      <div class="n">${VS.met||0} met, ${VS.missed||0} missed, of ${VS.days_scored||0} scored.</div></div>
+    <div class="cbox"><div class="k">Sleep, average</div>
+      <div class="v">${SL.avg_h!=null?hm(SL.avg_h):"--"}</div>
+      <div class="n">${SL.nights||0} nights. ${SL.under_6_nights||0} of them under six.</div></div>
+    <div class="cbox"><div class="k">Sleep, steadiness</div>
+      <div class="v">${SL.consistency_pct!=null?n0(SL.consistency_pct):"--"}<u>%</u></div>
+      <div class="n">${SL.swing_h!=null?`Swinging about ${n1(SL.swing_h)} h either side of the average.`:"Not enough nights yet."}</div></div>
+    <div class="cbox"><div class="k">Total slept</div>
+      <div class="v">${SL.total_h!=null?n0(SL.total_h):"--"}<u>h</u></div>
+      <div class="n">Across the same four weeks.</div></div>
+  </div>
+  ${(VR.weeks||[]).filter(x=>x.score!=null).length?`<div class="wkrow">${
+    (VR.weeks||[]).filter(x=>x.score!=null).map(x=>`<div class="wk">
+      <div class="d">Week of ${esc(fmt(x.week_of,{day:"numeric",month:"short"}))}</div>
+      <div class="s" style="color:${x.score>=80?"var(--good)":x.score>=50?"var(--mid)":"var(--sig)"}">${x.score}%</div>
+      <div class="m">${x.met} of ${x.scored} done</div></div>`).join("")}</div>`:""}
+
+  <section class="step"><div class="ey">Ahead</div><h2>The week written</h2></section>
+  <div class="qgrid">${(TD.week_ahead||[]).map(x=>{
+    const r=x.rx||{};
+    const bits=[r.run?`<p>Run <b>${esc(r.run)}</b></p>`:"",
+                r.lift?`<p>${esc(r.lift)}</p>`:"",
+                r.session?`<p>${esc(r.session)}</p>`:"",
+                r.build?`<p>Build <b>${esc(r.build)}</b></p>`:""].filter(Boolean).join("");
+    return `<div class="qd${x.d===TODAY?" now":""}">
+      <div class="h"><b>${esc(fmt(x.d,{weekday:"short"}))}</b><i>${Number(String(x.d).slice(-2))}</i></div>
+      ${bits||`<span class="non">Nothing written</span>`}</div>`;}).join("")}</div>
+
+  <section class="step"><div class="ey">Lately</div><h2>Last activities</h2></section>
+  <div class="acts2">${(TD.activities||[]).map(a=>`<div class="ar">
+      <span class="dt">${esc(fmt(a.d,{weekday:"short",day:"numeric",month:"short"}))}</span>
+      <span class="ic">${a.kind==="run"?IC.run:IC.move}</span>
+      <span class="nm">${esc(a.label||a.kind)}</span>
+      <span class="q">${a.miles?n1(a.miles)+" mi":a.minutes?n0(a.minutes)+" min":""}</span>
+    </div>`).join("") || `<div class="ar"><span class="nm" style="color:var(--ink3)">Nothing logged yet.</span></div>`}</div>`;
+}
+let PR_DEVICE=null;
+
+function vitRow(icon,v,k){
+  return `<div class="vit"><span class="ic">${icon}</span>
+    <span class="tx"><span class="v">${esc(v)}</span><span class="k">${esc(k)}</span></span></div>`;
+}
+function writtenTxt(w){
+  if(!w) return `<span style="color:var(--ink3)">Nothing written for today.</span>`;
+  const bits=[w.run?`Run <b>${esc(w.run)}</b>`:"", w.lift?esc(w.lift):"",
+              w.session?esc(w.session):"", w.build?`Build <b>${esc(w.build)}</b>`:""].filter(Boolean);
+  return (bits.join("<br>")||"--") + (w.note?`<div style="margin-top:9px;font-size:12.5px;color:var(--ink3)">${esc(w.note)}</div>`:"");
+}
+function recordTxt(r){
+  if(!r) return "--";
+  const bits=[];
+  if(r.battery!=null) bits.push(`Battery <b>${n1(r.battery)}</b>${r.battery_on&&r.battery_on!==TODAY?` from ${esc(fmt(r.battery_on,{day:"numeric",month:"short"}))}`:""}`);
+  if(r.sleep_hours!=null) bits.push(`Slept <b>${hm(r.sleep_hours)}</b>`);
+  if(r.work_yesterday!=null) bits.push(`<b>${n1(r.work_yesterday)} h</b> of work yesterday`);
+  if(r.pain!=null) bits.push(`Pain <b>${n0(r.pain)}</b>${r.pain_site?" "+esc(r.pain_site):""}`);
+  if(r.acwr!=null) bits.push(`Load ratio <b>${n1(r.acwr)}</b>`);
+  return bits.join("<br>")||"Nothing logged yet.";
+}
+
+/* ── the clock ──────────────────────────────────────────── */
+function paneClock(TD){
+  const C=TD.clock||{};
+  return `<section class="step"><div class="ey">HyperSpeed</div><h2>The clock</h2>
+    <p>Clocking out files the hours straight onto the day, so the work map and the
+      battery see them without a second entry.</p></section>
+  <div class="clockgrid">
+    <div class="card clockbig">
+      <div class="elapsed" id="elapsed">${C.open?"0:00:00":"--:--"}</div>
+      <div class="lab" style="margin-top:12px">${C.open?"Running":"Not running"}</div>
+      <button class="punch ${C.open?"out":"in"}" id="punch">${C.open?"Clock out":"Clock in"}</button>
+      <div class="bsub" id="punchmsg" style="margin-top:14px"></div>
+    </div>
+    <div class="card pad">
+      <div class="cons" style="margin-top:0">
+        <div class="cbox"><div class="k">HyperSpeed, last 7 days</div>
+          <div class="v">${C.hours_7d!=null?n1(C.hours_7d):"0"}<u>h</u></div>
+          <div class="n">Closed punches only. An open one counts when you clock out.</div></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ── who they are ───────────────────────────────────────── */
+function paneBio(PR, M){
+  const ht = PR.height_in ? Math.floor(PR.height_in/12)+"' "+(PR.height_in%12)+'"' : null;
+  const cells=[
+    ["Age", PR.age?PR.age+" years":null],
+    ["Bracket", PR.bracket],
+    ["Height", ht],
+    ["Weight", PR.weight_lb?n0(PR.weight_lb)+" lb":null],
+    ["Device", PR.device],
+    ["Based", M.place],
+    ["On the record since", PR.joined?fmt(PR.joined,{day:"numeric",month:"long",year:"numeric"}):null],
+    ["Occupation", PR.occupation]
+  ].filter(x=>x[1]);
+  return `<section class="step"><div class="ey">Profile</div><h2>${esc(PR.name||"The subject")}</h2>
+    <p>${esc(PR.code||"")}</p></section>
+  <div class="bio">${cells.map(([k,v])=>
+    `<div class="c"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>`).join("")}</div>
+
+  <section class="step"><div class="ey">Work</div><h2>Jobs and employers</h2></section>
+  <div class="bio">${(PR.roles||[]).map(r=>
+    `<div class="c"><div class="k">${esc(r.code)}</div><div class="v">${esc(r.title||r.code)}</div>
+      <div class="k" style="margin-top:8px;letter-spacing:.06em;text-transform:none;font-weight:500">${esc(r.employer||"")}${
+        r.hours_per_week?` &middot; ${n0(r.hours_per_week)} h/wk declared`:""}</div></div>`).join("")}</div>
+
+  <section class="step"><div class="ey">History</div><h2>Conditions</h2>
+    <p>What the engine reads when it decides whether a session is an automatic yes.</p></section>
+  <div class="conds">${(PR.conditions||[]).map(c=>`<div class="cond">
+      <div class="t"><b>${esc(c.condition)}</b>
+        <em class="${c.open?"open":"shut"}">${c.open?"Open":"Resolved"}</em></div>
+      ${c.note?`<p>${esc(c.note)}</p>`:""}</div>`).join("")
+    || `<div class="cond"><p>Nothing on file.</p></div>`}</div>`;
+}
+
+/* ── the tab bar ────────────────────────────────────────────
+   Six screens instead of one scroll. The tab lives in the URL hash so a
+   reload, or a link sent to yourself, lands where you left off. */
+const TABS=[
+  ["today","Today",  IC.bolt],
+  ["cal",  "Calendar", IC.cal],
+  ["work", "Work",   IC.work],
+  ["run",  "Running",IC.run],
+  ["clock","Clock",  IC.clock],
+  ["bio",  "Profile",IC.user]
+];
+let TAB=(location.hash||"#today").slice(1);
+function paintTabs(){
+  const bar=$("tabs"); if(!bar) return;
+  bar.hidden=false;
+  bar.querySelector(".tabs-in").innerHTML=TABS.map(([k,label,icon])=>
+    `<button data-tab="${k}" class="${k===TAB?"on":""}">${icon}${label}</button>`).join("");
+  bar.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+  showTab(TAB, true);
+}
+function showTab(k, quiet){
+  if(!TABS.some(t=>t[0]===k)) k="today";
+  TAB=k;
+  try{ history.replaceState(null,"","#"+k); }catch(e){}
+  document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("on", p.id==="p-"+k));
+  document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("on", b.dataset.tab===k));
+  if(!quiet) window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* The face lives in a private bucket and is signed for an hour, same as the
+   roster. The page has no supabase client, so it signs over plain fetch. */
+async function paintFace(PR){
+  const img=document.querySelector('[data-photo="me"]');
+  if(!img || !PR || !PR.photo) return;
+  if(/^https?:\/\//i.test(PR.photo)){ img.src=PR.photo; return; }
+  if(!SESSION) return;
+  try{
+    const r=await fetch(SB+"/storage/v1/object/sign/faces/"+encodeURIComponent(PR.photo),{
+      method:"POST",
+      headers:{apikey:KEY,Authorization:"Bearer "+SESSION.access_token,"Content-Type":"application/json"},
+      body:JSON.stringify({expiresIn:3600})});
+    if(!r.ok) return;
+    const j=await r.json();
+    if(j && j.signedURL) img.src=SB+"/storage/v1"+j.signedURL;
+  }catch(e){}
 }
 
 async function jumpTo(mo){
@@ -1288,6 +1770,20 @@ function wire(){
   /* A place in the header is a question about a stretch of days, so clicking it
      takes the calendar to the month those days are in. */
   document.querySelectorAll("[data-jump]").forEach(b=>b.onclick=()=>jumpTo(b.dataset.jump));
+
+  /* the clock */
+  const pb=$("punch");
+  if(pb) pb.onclick=async function(){
+    const going=pb.classList.contains("out");
+    pb.disabled=true; pb.textContent=going?"Clocking out…":"Clocking in…";
+    const r=await call("clock",{p_action:going?"out":"in",p_role:"HS"});
+    pb.disabled=false;
+    if(!r||r.ok!==true){ $("punchmsg").textContent=(r&&r.error)||"That did not go through.";
+      pb.textContent=going?"Clock out":"Clock in"; return; }
+    $("punchmsg").textContent=r.note||"";
+    boot();
+  };
+  tickClock();
 
   const jt=$("jt"); if(jt) jt.onclick=()=>openDay(P.today);
   const jy=$("jy"); if(jy) jy.onclick=()=>{const w=$("wv");if(w)w.scrollIntoView({behavior:"smooth",block:"center"})};
@@ -1427,6 +1923,11 @@ async function boot(){
   const last=new Date(y,m,0).getDate();
   const cal=call("calendar",{p_from:P.today.slice(0,7)+"-01",
     p_to:`${P.today.slice(0,7)}-${String(last).padStart(2,"0")}`});
+
+  // the Today screen comes back in one call: plan, consistency, profile, clock
+  const td=await call("today",{});
+  TD = (td && td.ok) ? td : {};
+  PR_DEVICE = (TD.profile && TD.profile.device) || "Device";
 
   render();                                   // first real paint
 
