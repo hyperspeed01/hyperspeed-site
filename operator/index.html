@@ -948,6 +948,41 @@ footer{text-align:center;padding:44px 0 8px;color:var(--ink3);
 }
 .whohd .code{font-size:10.5px;letter-spacing:.16em;cursor:help}
 
+/* The bio reads as one line, not eight loose boxes. */
+.bioline{display:flex;flex-wrap:wrap;align-items:stretch;gap:0;margin-top:10px;
+  border:1px solid var(--edge);border-radius:16px;overflow:hidden;background:var(--g2)}
+.bioline > div{flex:1 1 128px;padding:15px 18px;border-left:1px solid var(--edge);min-width:0}
+.bioline > div:first-child{border-left:0}
+.bioline .k{display:flex;align-items:center;gap:7px;font:700 8.5px/1 ui-monospace,monospace;
+  letter-spacing:.15em;text-transform:uppercase;color:var(--ink3)}
+.bioline .k svg{width:12px;height:12px}
+.bioline .v{margin-top:10px;font:700 18px/1.2 -apple-system,sans-serif;letter-spacing:-.025em;
+  overflow-wrap:break-word}
+.bioline .v small{font-size:12px;font-weight:500;color:var(--ink3);margin-left:5px}
+.bioline button{background:none;border:0;padding:0;cursor:pointer;font:inherit;color:var(--brass)}
+.bioline button:hover{text-decoration:underline}
+
+/* Activities this year: a mark, a count, what it added up to. */
+.actgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:10px;margin-top:10px}
+.acard{background:var(--g2);border:1px solid var(--edge);border-radius:15px;padding:16px 17px}
+.acard .t{display:flex;align-items:center;gap:10px}
+.acard .t .ic{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;
+  background:var(--g1);border:1px solid var(--edge);color:var(--brass)}
+.acard .t .ic svg{width:16px;height:16px}
+.acard .t b{font:700 9px/1 ui-monospace,monospace;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ink3)}
+.acard .n{margin-top:12px;font:800 26px/1 -apple-system,sans-serif;letter-spacing:-.035em}
+.acard .n u{text-decoration:none;font:500 11px/1 ui-monospace,monospace;color:var(--ink3);margin-left:4px}
+.acard .e{margin-top:8px;font-size:11.5px;color:var(--ink3);line-height:1.5}
+
+/* When a feed has stopped, say so at the top of what it feeds. */
+.stale{display:flex;align-items:flex-start;gap:12px;margin-top:10px;padding:15px 18px;
+  border-radius:14px;border:1px solid color-mix(in srgb,var(--mid) 45%,transparent);
+  background:color-mix(in srgb,var(--mid) 8%,var(--g2))}
+.stale svg{flex:none;width:16px;height:16px;color:var(--mid);margin-top:1px}
+.stale p{margin:0;font-size:13px;line-height:1.6;color:var(--ink2)}
+.stale b{color:var(--ink)}
+
 /* A stacked week: one bar, every employer inside it. */
 .stack{display:grid;gap:9px;margin-top:10px}
 .srow{display:grid;grid-template-columns:72px 1fr 92px;gap:13px;align-items:center}
@@ -1007,7 +1042,7 @@ footer{text-align:center;padding:44px 0 8px;color:var(--ink3);
 const SB="https://lhjiczwpffxrfsscwtqx.supabase.co",
       KEY="sb_publishable_O8nIVHcxss0kmE3U0rnN1A_FSBHOSha",
       TOK=new URLSearchParams(location.search).get("k");
-let P={},SER={},RUNS={},CAL={},META={},MO=null,TD={},TRENDS={},WORK={},RUND={};
+let P={},SER={},RUNS={},CAL={},META={},MO=null,TD={},TRENDS={},WORK={},RUND={},PROF={};
 /* The real calendar date. The record's most recent row is a different thing
    and the two must never be confused: before you log, they are a day apart. */
 const TODAY=(()=>{const d=new Date();
@@ -2491,12 +2526,13 @@ function paneRunTop(R, T){
     <p>Twenty six weeks of mileage, and pace month by month over the
       ${n1(C.paced_miles)} miles that carry one.</p></section>
   <div class="trends">
-    <div class="tcard"><div class="th"><b>Miles a week, 26 weeks</b>
-      <i>${WK.length?n1(WK[WK.length-1].miles):"0"}</i></div>
-      ${sparkBars(WK,"miles","var(--run)","mi")}</div>
-    <div class="tcard"><div class="th"><b>Pace a mile, by month</b>
-      <i>${PM.length?mmss(PM[PM.length-1].pace_s):"--"}</i></div>
-      ${paceChart(PM)}</div>
+    ${tcard("Miles a week, 26 weeks","var(--m-run)",
+      (WK.length?n1(WK[WK.length-1].miles):"0")+" mi",
+      sparkBars(WK,"miles","var(--m-run)","mi"))}
+    ${tcard("Pace a mile, by month","var(--m-sleep)",
+      PM.length?mmss(PM[PM.length-1].pace_s):"--",
+      paceChart(PM) + `<div class="chartread" style="margin-top:11px">Lower is faster.
+        Drawn upside down so the line rises as you get quicker.</div>`)}
   </div>
 
   <section class="step"><div class="ey">Every run</div><h2>The whole record</h2>
@@ -2504,6 +2540,7 @@ function paneRunTop(R, T){
       distance and pace and marked. The feed has never sent per-mile splits,
       so there are none to show.</p></section>
   <div class="filters" id="rfilters"></div>
+  <div class="chartread" id="rsum"></div>
   <div id="rtab"></div>`;
 }
 /* Pace reads better upside down: a lower number is a faster mile. */
@@ -2515,9 +2552,9 @@ function paceChart(rows){
   const pts=v.map(pt);
   return `<svg class="tchart" viewBox="0 0 ${W} ${H+14}" preserveAspectRatio="none">
     <path d="${pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ")}"
-      fill="none" stroke="var(--brass)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+      fill="none" stroke="var(--m-sleep)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
     ${pts.map((p,i)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}"
-      r="${i===pts.length-1?3.6:2.2}" fill="var(--brass)"><title>${esc(rows[i].label)}: ${
+      r="${i===pts.length-1?3.6:2.2}" fill="var(--m-sleep)"><title>${esc(rows[i].label)}: ${
       mmss(rows[i].pace_s)} a mile over ${n1(rows[i].miles)} mi</title></circle>`).join("")}
   </svg>`;
 }
@@ -2526,20 +2563,42 @@ function runFilters(){
   const bits=[`<button data-rf="all" class="${RF.band==null?"on":""}">All ${(RUND.coverage||{}).runs||""}</button>`]
     .concat(B.filter(b=>b.runs).map(b=>
       `<button data-rf="${b.lo}" class="${RF.band===b.lo?"on":""}">${esc(b.band)} (${b.runs})</button>`))
-    .concat([`<button data-rf="paced" class="${RF.paced?"on":""}">Timed only</button>`,
-             `<button data-rf="sort" class="${RF.sort==="mi"?"on":""}">${
-               RF.sort==="mi"?"Longest first":"Newest first"}</button>`]);
+    .concat([`<button data-rf="paced" class="${RF.paced?"on":""}">Timed only</button>`]);
   return bits.join("");
 }
-function runRows(){
+/* The set the filters have left, totalled. It moves when the filters move,
+   so the filters answer a question instead of only hiding rows. */
+function runFiltered(){
   const B=(RUND.buckets||[]).find(b=>b.lo===RF.band);
   let rows=(RUND.runs||[]).filter(r=>
     (!B || (r.mi>=B.lo && r.mi<B.hi)) && (!RF.paced || r.secs!=null));
-  rows = rows.slice().sort((a,b)=> RF.sort==="mi" ? b.mi-a.mi : (a.d<b.d?1:a.d>b.d?-1:b.mi-a.mi));
+  const key = RF.sort==="mi" ? (a,b)=>b.mi-a.mi
+            : RF.sort==="pace" ? (a,b)=>(a.pace_s??1e9)-(b.pace_s??1e9)
+            : RF.sort==="time" ? (a,b)=>(b.secs??-1)-(a.secs??-1)
+            : (a,b)=>(a.d<b.d?1:a.d>b.d?-1:b.mi-a.mi);
+  return rows.slice().sort(key);
+}
+function runSummary(rows){
+  const mi=rows.reduce((a,r)=>a+(Number(r.mi)||0),0);
+  const paced=rows.filter(r=>r.pace_s!=null);
+  const pm=paced.reduce((a,r)=>a+r.pace_s*r.mi,0)/Math.max(1,paced.reduce((a,r)=>a+r.mi,0));
+  const longest=rows.reduce((a,r)=>Math.max(a,Number(r.mi)||0),0);
+  return `<span><b>${rows.length}</b> showing</span>
+    <span><b>${n1(mi)}</b> miles</span>
+    <span>longest <b>${n1(longest)}</b></span>
+    ${paced.length?`<span>average <b>${mmss(pm)}</b> a mile over ${n1(paced.reduce((a,r)=>a+r.mi,0))} of them</span>`:""}`;
+}
+function sortBtn(k,label){
+  return `<span data-sort="${k}" style="cursor:pointer;${RF.sort===k?"color:var(--brass)":""}"
+    title="Sort by ${esc(label.toLowerCase())}">${esc(label)}${RF.sort===k?" \u2193":""}</span>`;
+}
+function runRows(){
+  const rows=runFiltered();
   const total=rows.length, shown=rows.slice(0,RF.limit);
   const mx=Math.max(1,...(RUND.runs||[]).map(r=>r.mi));
-  return `<div class="rtab"><div class="hd"><span>Date</span><span>Distance</span><span>Time</span>
-      <span>Pace</span><span class="bar"></span></div>
+  const KCOL={run:"var(--m-run)",hike:"var(--m-work)",ruck:"var(--m-rec)"};
+  return `<div class="rtab"><div class="hd">${sortBtn("d","Date")}${sortBtn("mi","Distance")}${
+      sortBtn("time","Time")}${sortBtn("pace","Pace")}<span class="bar"></span></div>
     ${shown.map(r=>`<div class="r">
       <span class="dt">${esc(fmt(r.d,{weekday:"short",day:"numeric",month:"short"}))}${
         r.kind && r.kind!=="run" ? `<em style="font-style:normal;display:block;margin-top:3px;
@@ -2548,16 +2607,20 @@ function runRows(){
       <span class="mi">${n1(r.mi)}<u style="text-decoration:none;font-size:10px;color:var(--ink3)"> mi</u></span>
       <span class="tm">${hms(r.secs)}</span>
       <span class="pc">${r.pace_s?mmss(r.pace_s):"--"}${r.pace_s&&r.pace_derived?`<em>est</em>`:""}</span>
-      <span class="bar"><i style="width:${(r.mi/mx*100).toFixed(1)}%"></i></span></div>`).join("")
+      <span class="bar"><i style="width:${(r.mi/mx*100).toFixed(1)}%;
+        background:${KCOL[r.kind]||"var(--m-run)"}"></i></span></div>`).join("")
       || `<div class="r"><span class="dt" style="color:var(--ink3)">Nothing matches that filter.</span></div>`}</div>
     ${total>shown.length?`<button class="rmore" id="rmore">Show ${
       Math.min(60,total-shown.length)} more of ${total}</button>`:""}`;
 }
 function paintRuns(){
-  const f=$("rfilters"), t=$("rtab");
+  const f=$("rfilters"), t=$("rtab"), sm=$("rsum");
   if(!f||!t) return;
   f.innerHTML=runFilters();
   t.innerHTML=runRows();
+  if(sm) sm.innerHTML=runSummary(runFiltered());
+  t.querySelectorAll("[data-sort]").forEach(b=>b.onclick=()=>{
+    RF.sort=b.dataset.sort; RF.limit=40; paintRuns(); });
   f.querySelectorAll("[data-rf]").forEach(b=>b.onclick=()=>{
     const v=b.dataset.rf;
     if(v==="all"){ RF.band=null; }
@@ -2613,29 +2676,94 @@ const ROLE_NAME={H2F:"US Army, H2F",NSCA:"NSCA",HS:"HyperSpeed",VASA:"VASA Fitne
 
 /* ── who they are ───────────────────────────────────────── */
 function paneBio(PR, M){
+  const PF = PROF || {};
   const ht = PR.height_in ? Math.floor(PR.height_in/12)+"' "+(PR.height_in%12)+'"' : null;
-  const cells=[
-    ["Age", PR.age?PR.age+" years":null, IC.user],
+  /* Name, tag and jobs already live in the masthead. This page is the record
+     behind them, not a second copy of them. */
+  const bio=[
+    ["Age", PR.age?PR.age+"<small>years</small>":null, IC.user],
     ["Bracket", PR.bracket, IC.bolt],
     ["Height", ht, IC.user],
-    ["Weight", PR.weight_lb?n0(PR.weight_lb)+" lb":null, IC.user],
+    ["Weight", PR.weight_lb?n0(PR.weight_lb)+"<small>lb</small>":null, IC.user],
     ["Device", PR.device, IC.device],
-    ["Based", M.place, IC.pin],
-    ["On the record since", PR.joined?fmt(PR.joined,{day:"numeric",month:"long",year:"numeric"}):null, IC.cal],
-    ["Industry", PR.occupation, IC.work]
+    ["Based", M.place?`<button id="biopl">${esc(M.place)}</button>`:null, IC.pin],
+    ["Industry", PR.occupation, IC.work],
+    ["On the record", PR.joined?fmt(PR.joined,{day:"numeric",month:"short",year:"numeric"}):null, IC.cal]
   ].filter(x=>x[1]);
-  return `<section class="step"><div class="ey">Profile</div><h2>${esc(PR.name||"The subject")}</h2>
-    <p>${esc(PR.code||"")}</p></section>
-  <div class="pgrid">${cells.map(([k,v,ic])=>
-    `<div class="pcell"><div class="k">${ic||""}${esc(k)}</div><div class="v">${esc(v)}</div></div>`).join("")}</div>
 
-  <section class="step"><div class="ey">Work</div><h2>Jobs and employers</h2>
-    <p>Each one files its own hours. The clock and the log page both write here.</p></section>
-  <div class="jobwrap">${(PR.roles||[]).map(r=>
-    `<div class="jobcard"><span class="tagc">${esc(r.code)}</span>
-      <span class="b"><b>${esc(r.title||r.code)}</b><span>${esc(r.employer||"")}</span></span>
-      <span class="h">${r.hours_per_week?n0(r.hours_per_week)+" h/wk":"—"}</span></div>`).join("")
-    || `<div class="jobcard"><span class="b"><b>No roles on file.</b></span></div>`}</div>
+  const AT = PF.activity_totals||{}, ACT = PF.activities||[];
+  const W = PF.whoop||{}, WS = PF.whoop_span||{};
+  const stale = W.stale_days!=null && W.stale_days > 3;
+  const MS = PF.measurements||[], TS = PF.tests||[];
+
+  const whoopCells = [
+    ["Recovery", W.recovery, "", "Average of the device's own daily score"],
+    ["Resting heart rate", W.resting_hr, "bpm", "Lower is usually better rested"],
+    ["Heart rate variability", W.hrv, "ms", "Higher usually means more recovered"],
+    ["Sleep", W.sleep_hrs!=null?hm(W.sleep_hrs):null, "", "Hours actually asleep"],
+    ["Sleep efficiency", W.sleep_eff, "%", "Of the time in bed, how much was sleep"],
+    ["Sleep consistency", W.sleep_consistency, "%", "How close together the nights were"],
+    ["Deep sleep", W.deep_min, "min", "A night's average"],
+    ["REM sleep", W.rem_min, "min", "A night's average"],
+    ["Respiratory rate", W.resp_rate, "/min", "Breaths a minute asleep"],
+    ["Blood oxygen", W.spo2, "%", "Overnight average"],
+    ["Skin temperature", W.skin_temp_c, "°C", "Overnight average"],
+    ["Strain", W.strain, "", "The device's own load score"]
+  ].filter(x=>x[1]!=null);
+
+  return `<section class="step"><div class="ey">The record behind the name</div>
+    <h2>Who the engine thinks you are</h2>
+    <p>Everything here is what the model reads before it decides anything.</p></section>
+  <div class="bioline">${bio.map(([k,v,ic])=>
+    `<div><div class="k">${ic||""}${esc(k)}</div><div class="v">${v}</div></div>`).join("")}</div>
+
+  <section class="step"><div class="ey">${PF.year||""}</div><h2>Everything you did this year</h2>
+    <p>${AT.sessions?`<b>${AT.sessions}</b> sessions across <b>${AT.kinds}</b> kinds of thing,
+        on <b>${AT.days}</b> separate days. <b>${n1(AT.hours)}</b> hours and
+        <b>${n1(AT.miles)}</b> miles in total.`
+      :"Nothing logged yet this year."}</p></section>
+  <div class="actgrid">${ACT.map(a=>`<div class="acard">
+      <div class="t"><span class="ic">${actIcon(a.kind, a.kind)}</span><b>${esc(a.kind)}</b></div>
+      <div class="n">${a.count}<u>${a.count===1?"session":"sessions"}</u></div>
+      <div class="e">${[a.hours?n1(a.hours)+" h":"", a.miles?n1(a.miles)+" mi":""].filter(Boolean).join(" · ")
+        || "no duration on file"}<br>
+        ${esc(fmt(a.first,{day:"numeric",month:"short"}))} to ${esc(fmt(a.last,{day:"numeric",month:"short"}))}</div>
+    </div>`).join("") || `<div class="acard"><div class="e">Nothing logged yet.</div></div>`}</div>
+
+  <section class="step"><div class="ey">Biometrics</div><h2>What the device has measured</h2>
+    <p>${W.rows
+      ? `Averaged over the last ${W.rows} nights the device sent, ${esc(fmt(W.from,{day:"numeric",month:"short"}))}
+         to ${esc(fmt(W.to,{day:"numeric",month:"long"}))}. The feed holds ${WS.rows} nights in all,
+         from ${esc(fmt(WS.first,{day:"numeric",month:"long"}))}.`
+      : "No device data on the record yet."}</p></section>
+  ${stale?`<div class="stale">${IC.warn}<p><b>This feed stopped ${W.stale_days} days ago.</b>
+    The last night the ${esc(W.device||"device")} sent was ${esc(fmt(W.to,{day:"numeric",month:"long"}))}.
+    Daily recovery has been arriving by voice since, so the numbers below are the most recent
+    the device itself wrote, not the most recent you have.</p></div>`:""}
+  ${whoopCells.length?`<div class="cells">${whoopCells.map(([k,v,u,why])=>
+    `<div class="c"><div class="k" title="${esc(why)}">${esc(k)}</div>
+      <div class="v">${esc(String(v))}${u?`<u>${u}</u>`:""}</div>
+      <div class="e">${esc(why)}</div></div>`).join("")}</div>`:""}
+
+  <section class="step"><div class="ey">Testing</div><h2>Measured, not reported</h2>
+    <p>Anything taken in a room with a tape, a scale or a protocol, as opposed to
+      worn or typed. This is where a vertical jump, a body composition, a VO2 or a
+      lift number goes.</p></section>
+  ${(MS.length||TS.length)?`<div class="jobs2">${
+    TS.map(t=>`<div class="r"><span class="tagc" style="background:var(--m-plan)">${esc(t.code)}</span>
+      <span class="b"><b>${esc(t.value||"--")}</b><span>${esc(t.facility||"No facility on file")}${
+        t.by?" &middot; "+esc(t.by):""}</span></span>
+      <span class="h" style="font-size:14px">${esc(fmt(t.on,{day:"numeric",month:"short",year:"numeric"}))}</span>
+      <span class="n">${t.verified?"verified":"unverified"}</span></div>`).join("")}${
+    MS.map(m=>`<div class="r"><span class="tagc" style="background:var(--m-rec)">${esc(String(m.metric).slice(0,4))}</span>
+      <span class="b"><b>${esc(m.value||"--")}${m.unit?" "+esc(m.unit):""}</b>
+        <span>${esc(m.metric)}${m.facility?" &middot; "+esc(m.facility):""}</span></span>
+      <span class="h" style="font-size:14px">${esc(fmt(m.on,{day:"numeric",month:"short",year:"numeric"}))}</span>
+      <span class="n">${m.verified?"verified":"unverified"}</span></div>`).join("")}</div>`
+   :`<div class="card pad"><p><b>Nothing tested yet.</b> The tables are built and empty.
+      Height and weight above are stated, not measured, which is why they sit in the
+      record rather than here. The first real entry should probably be a body
+      composition and a vertical, since both are cheap and both move.</p></div>`}
 
   <section class="step"><div class="ey">History</div><h2>Conditions, in order</h2>
     <p>What the engine reads when it decides whether a session is an automatic yes.
@@ -2647,6 +2775,12 @@ function paneBio(PR, M){
       <div class="when">${esc(c.code)}</div>
       ${c.note?`<p>${esc(c.note)}</p>`:""}</div>`).join("")
     || `<div class="tev"><div class="t"><b>Nothing on file.</b></div></div>`}</div>`;
+}
+/* The place on the profile opens the history, same as the header and the day bar. */
+function wireBio(){
+  const b=$("biopl");
+  if(b) b.onclick=()=>{ showTab("today");
+    const h=$("lochist"); if(h){ h.classList.add("on"); h.scrollIntoView({behavior:"smooth",block:"center"}); } };
 }
 /* A mark per condition, read off the code first and the words second. */
 function condIcon(label, code){
@@ -2878,6 +3012,7 @@ async function boot(){
   const rn  =call("runs",{});
   const wk  =call("work",{p_year:null});
   const rd  =call("runs_detail",{});
+  const pf  =call("profile",{p_year:null});
 
   const [cc,mt]=await Promise.all([core,meta]);
   if(!cc){gate("The record did not answer",
@@ -2903,7 +3038,12 @@ async function boot(){
 
   render();                                   // first real paint
 
-  const [sv,rv,cv,wv,dv]=await Promise.all([ser,rn,cal,wk,rd]);
+  const [sv,rv,cv,wv,dv,pv]=await Promise.all([ser,rn,cal,wk,rd,pf]);
+  if(pv&&pv.ok){
+    PROF=pv;
+    const b=$("p-bio");
+    if(b && TD.profile){ b.innerHTML=paneBio(TD.profile, META); wireBio(); }
+  }
   if(wv&&wv.totals){ WORK=wv; const s=$("workslot"); if(s) s.innerHTML=paneWorkTop(WORK); }
   else { const s=$("workslot"); if(s) s.innerHTML=""; }
   if(dv&&dv.buckets){
