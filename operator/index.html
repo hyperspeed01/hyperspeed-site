@@ -948,6 +948,42 @@ footer{text-align:center;padding:44px 0 8px;color:var(--ink3);
 }
 .whohd .code{font-size:10.5px;letter-spacing:.16em;cursor:help}
 
+/* What a place cost, read against the fortnight before it. */
+.lrow{grid-template-columns:118px 1fr auto}
+.lrow .fx{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:9px;
+  font:600 11px/1 ui-monospace,monospace;color:var(--ink3)}
+.lrow .fx b{font-weight:700}
+.lrow .fx .dn{color:var(--sig)} .lrow .fx .up{color:var(--good)}
+.lnote{padding:15px 17px;background:var(--g1);border-top:1px solid var(--edge);
+  font-size:12.5px;line-height:1.6;color:var(--ink3)}
+.lnote b{color:var(--ink2)}
+
+/* An average under a total, so a total never stands alone. */
+.vit .sub{display:block;margin-top:5px;font:600 10.5px/1 ui-monospace,monospace;color:var(--ink3)}
+
+/* The day report: panels with heads, not sections of stacked text. */
+.sbody .sec{margin-top:12px;padding:18px 20px;border-top:0;
+  border:1px solid var(--edge);border-radius:16px;background:var(--g2)}
+.sbody .sec > .k{margin:-18px -20px 15px;padding:12px 20px;
+  border-bottom:1px solid var(--edge);border-radius:15px 15px 0 0;
+  background:color-mix(in srgb,var(--brass) 4%,transparent);
+  display:flex;align-items:center;gap:9px;letter-spacing:.16em}
+.sbody .sec > .k .dot{flex:none;width:8px;height:8px;border-radius:50%}
+.sbody .sec p{margin:0;font-size:13.5px;line-height:1.65;color:var(--ink2)}
+.sbody .vs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:620px){.sbody .vs{grid-template-columns:1fr}}
+.sbody .vs > div{background:var(--g1);border:1px solid var(--edge);border-radius:13px;padding:14px 16px}
+.sbody .vs .l{font:700 8.5px/1 ui-monospace,monospace;letter-spacing:.15em;
+  text-transform:uppercase;margin-bottom:11px}
+.drow{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-top:1px solid var(--edge)}
+.drow:first-of-type{border-top:0;padding-top:0}
+.drow .ic{flex:none;width:26px;height:26px;border-radius:9px;display:grid;place-items:center;
+  background:var(--g2);border:1px solid var(--edge);color:var(--brass)}
+.drow .ic svg{width:14px;height:14px}
+.drow .tx b{display:block;font-size:14px;font-weight:600;line-height:1.35}
+.drow .tx span{display:block;font-size:11px;color:var(--ink3);margin-top:3px}
+.drow.non .tx b{color:var(--ink3);font-weight:500}
+
 /* The bio reads as one line, not eight loose boxes. */
 .bioline{display:flex;flex-wrap:wrap;align-items:stretch;gap:0;margin-top:10px;
   border:1px solid var(--edge);border-radius:16px;overflow:hidden;background:var(--g2)}
@@ -1503,54 +1539,99 @@ async function openDay(key){
   if(!r||r.ok===false){
     sh.querySelector(".sbody").innerHTML=`<div class="fail"><p>Could not read that day.</p></div>`;return;}
   const pr=r.prescribed||{}, lo=r.loc||{};
-  const done=[];
-  (r.runs||[]).forEach(x=>done.push(`Ran <b>${n1(x.mi)} mi</b>${x.pace?" at "+esc(x.pace):""}${x.elev?", "+n0(x.elev)+" ft":""}`));
-  (r.acts||[]).forEach(x=>{if(x.kind!=="run")done.push(
-    `${esc(x.label||x.kind)}${x.mi?` <b>${n1(x.mi)} mi</b>`:""}${x.min?", "+n0(x.min)+" min":""}`)});
+  /* Rows with a mark each, the same language the Today flow uses, instead of
+     two columns of stacked text. */
+  const dRow=(ic,b,sub,cls)=>`<div class="drow${cls?" "+cls:""}"><span class="ic">${ic}</span>
+    <span class="tx"><b>${b}</b>${sub?`<span>${sub}</span>`:""}</span></div>`;
   const writ=[];
-  if(pr.run)writ.push("Run "+esc(pr.run)); if(pr.lift)writ.push(esc(pr.lift));
-  if(pr.session)writ.push(esc(pr.session)); if(pr.build)writ.push("Build "+esc(pr.build));
-  let work=null;
-  if(r.clock&&r.clock.length){const a={};r.clock.forEach(c=>a[c.role]=(a[c.role]||0)+(+c.hours||0));
-    work=Object.entries(a).map(([k,v])=>`${esc(k)} <b>${n1(v)} h</b>`).join(" &middot; ");}
-  else if(r.work) work=Object.entries(r.work).map(([k,v])=>`${esc(k)} <b>${n1(v)} h</b>`).join(" &middot; ");
+  if(pr.run)     writ.push(dRow(IC.run,  esc(pr.run),  "Run"));
+  if(pr.lift)    writ.push(dRow(IC.lift, esc(pr.lift), "Lift"));
+  if(pr.session) writ.push(dRow(IC.ball, esc(pr.session),"Session"));
+  if(pr.build)   writ.push(dRow(IC.work, esc(pr.build),"Build"));
+  if(pr.rest)    writ.push(dRow(IC.ok,   "Rest day",   "Nothing written on purpose"));
+  const done=[];
+  (r.runs||[]).forEach(x=>done.push(dRow(IC.run, n1(x.mi)+" mi",
+    [x.pace?esc(x.pace)+" a mile":"", x.elev?n0(x.elev)+" ft":""].filter(Boolean).join(" · ")||"Run")));
+  (r.acts||[]).forEach(x=>{ if(x.kind!=="run") done.push(dRow(actIcon(x.label,x.kind),
+    esc(x.label||x.kind),
+    [x.mi?n1(x.mi)+" mi":"", x.min?n0(x.min)+" min":""].filter(Boolean).join(" · ")||x.kind)); });
+
+  let work=null, workRoles={};
+  if(r.clock&&r.clock.length){ r.clock.forEach(c=>workRoles[c.role]=(workRoles[c.role]||0)+(+c.hours||0)); }
+  else if(r.work) workRoles=r.work;
+  const wTot=Object.values(workRoles).reduce((a,b)=>a+Number(b||0),0);
+  if(wTot>0) work=Object.keys(workRoles).sort((a,b)=>workRoles[b]-workRoles[a]);
   const f=r.flags||{};
+
+  /* Only the readings that exist. An empty "State" cell was telling you nothing
+     and taking a sixth of the row to do it. */
+  const head=[["Battery", r.battery!=null?n0(r.battery):null, battC(r.battery)],
+    ["Readiness", (r.rec_own!=null?r.rec_own:r.rec_device)!=null?n0(r.rec_own!=null?r.rec_own:r.rec_device):null, null],
+    ["Slept", r.sleep!=null?hm(r.sleep):null, "var(--m-sleep)"],
+    ["Worked", r.hours!=null?n1(r.hours)+" h":null, "var(--m-work)"],
+    ["Ran", r.run_mi?n1(r.run_mi)+" mi":null, "var(--m-run)"],
+    ["Day type", r.rest||null, null],
+    ["State", tagTxt(r.state)||null, tagVar(r.state)]].filter(x=>x[1]!=null);
+
+  const panel=(name,col,inner)=>`<div class="sec">
+    <div class="k"><span class="dot" style="background:${col}"></span>${name}</div>${inner}</div>`;
 
   sh.innerHTML=`<div class="shd">
     <div><h3>${fmt(r.d,{weekday:"long",day:"numeric",month:"long"})}</h3>
-      <div class="lab s">Day ${r.prog_day} · ${esc(lo.place||"")}${lo.away?" · away":""}${r.mark?" · "+esc(r.mark):""}</div></div>
+      <div class="lab s">Day ${r.prog_day} &middot; ${esc(lo.place||"")}${lo.away?" &middot; away":""}${
+        r.mark?" &middot; "+esc(r.mark):""}</div></div>
     <button id="xs">Close</button></div>
   <div class="sbody">
-    <div class="sg">
-      ${[["Battery",n0(r.battery),battC(r.battery),0],
-         ["Readiness",n0(r.rec_own!=null?r.rec_own:r.rec_device),null,0],
-         ["Slept",hm(r.sleep),null,0],["Worked",n1(r.hours),null,0],
-         ["State",tagTxt(r.state)||"--",tagVar(r.state),1],["Day type",r.rest||"--",null,1]]
-        .map(([k,v,c,sm])=>`<div class="sc inner"><div class="lab">${k}</div>
-          <div class="v${sm?" sm":""}"${c?` style="color:${c}"`:""}>${esc(String(v))}</div></div>`).join("")}
-    </div>
-    ${(writ.length||done.length)?`<div class="sec"><div class="k">Written against done</div>
-      <div class="vs">
-        <div class="inner"><div class="l" style="color:var(--ink3)">Written</div>
-          <div class="t">${writ.length?writ.join("<br>"):"Nothing written"}</div></div>
-        <div class="inner"><div class="l" style="color:var(--brass)">Done</div>
-          <div class="t">${done.length?done.join("<br>"):"Nothing logged"}</div></div></div>
-      ${pr.note?`<p style="margin-top:12px;font-size:12.5px">${esc(pr.note)}</p>`:""}</div>`:""}
-    ${work?`<div class="sec"><div class="k">Where the hours went</div><p>${work}</p></div>`:""}
-    ${(r.rec_device!=null&&r.rec_own!=null&&r.rec_device!==r.rec_own)?`<div class="sec">
-      <div class="k">Device against you</div><p>The strap read <b>${n0(r.rec_device)}</b>.
-      You read <b>${n0(r.rec_own)}</b>. A ${Math.abs(r.rec_own-r.rec_device)} point gap,
-      kept as two readings rather than one average.</p></div>`:""}
-    ${r.note?`<div class="sec"><div class="k">The record</div><p>${esc(r.note)}</p></div>`:""}
-    ${(r.fuel||r.hydration)?`<div class="sec"><div class="k">Fuel and water</div>
-      <p>${esc(r.fuel||"not stated")} &middot; ${esc(r.hydration||"not stated")}</p></div>`:""}
-    ${Object.keys(f).length?`<div class="sec"><div class="k">Context that week</div><p>${
+    <div class="cells">${head.map(([k,v,c])=>`<div class="c"><div class="k">${esc(k)}</div>
+      <div class="v"${c?` style="color:${c}"`:""}>${esc(String(v))}</div></div>`).join("")}</div>
+
+    ${(writ.length||done.length)?panel("Written against done","var(--m-plan)",
+      `<div class="vs">
+        <div><div class="l" style="color:var(--ink3)">Written</div>
+          ${writ.join("")||dRow(IC.ok,"Nothing written","",`non`)}</div>
+        <div><div class="l" style="color:var(--brass)">Done</div>
+          ${done.join("")||dRow(IC.ok,"Nothing logged","",`non`)}</div></div>
+      ${pr.note?`<div class="coachnote" style="margin:15px -20px -18px"><b>Note on the session</b>${
+        esc(pr.note)}</div>`:""}`):""}
+
+    ${work?panel("Where the hours went","var(--m-work)",
+      `<div class="stack"><div class="srow"><span class="k">${n1(wTot)} h</span>
+        <span class="t">${work.map(k=>`<i title="${esc(k)} ${n1(workRoles[k])} h"
+          style="width:${(Number(workRoles[k])/wTot*100).toFixed(1)}%;
+          background:${ROLE_COL[k]||"var(--brass)"}"></i>`).join("")}</span>
+        <span class="v">${work.length} job${work.length===1?"":"s"}</span></div></div>
+      <div class="legend" style="margin-top:12px;padding-top:0;border-top:0">${work.map(k=>
+        `<span><i style="background:${ROLE_COL[k]||"var(--brass)"}"></i>${esc(ROLE_NAME[k]||k)} ${
+          n1(workRoles[k])} h</span>`).join("")}</div>`):""}
+
+    ${(r.rec_device!=null&&r.rec_own!=null&&r.rec_device!==r.rec_own)?panel(
+      "Device against you","var(--m-rec)",
+      `<div class="vs">
+        <div><div class="l" style="color:var(--ink3)">The strap</div>
+          <div style="font:800 28px/1 -apple-system,sans-serif">${n0(r.rec_device)}</div></div>
+        <div><div class="l" style="color:var(--brass)">You</div>
+          <div style="font:800 28px/1 -apple-system,sans-serif">${n0(r.rec_own)}</div></div>
+      </div>
+      <p style="margin-top:13px">A <b>${Math.abs(r.rec_own-r.rec_device)}</b> point gap, kept as two
+        readings rather than one average.</p>`):""}
+
+    ${(r.fuel||r.hydration)?panel("Fuel and water","var(--m-batt)",
+      `<div class="vs">
+        <div><div class="l" style="color:var(--ink3)">Fuel</div>
+          <div style="font-size:16px;font-weight:600">${esc(r.fuel||"not stated")}</div></div>
+        <div><div class="l" style="color:var(--ink3)">Water</div>
+          <div style="font-size:16px;font-weight:600">${esc(r.hydration||"not stated")}</div></div>
+      </div>`):""}
+
+    ${r.note?panel("The record","var(--brass)",`<p>${esc(r.note)}</p>`):""}
+
+    ${Object.keys(f).length?panel("Context that week","var(--ink3)",`<p>${
       [f.work_7d!=null?`<b>${n1(f.work_7d)} h</b> worked across seven days.`:"",
        f.sleep_7d!=null?`Sleeping <b>${n1(f.sleep_7d)} h</b> a night.`:"",
        f.work_streak?`Day <b>${f.work_streak}</b> of an unbroken work run.`:"",
        f.acwr!=null?`Training volume at <b>${n1(f.acwr)}×</b> your usual.`:
         (f.feed_ok===false?"Training volume not known for this day.":"")].filter(Boolean).join(" ")
-    }</p></div>`:""}
+    }</p>`):""}
     <div class="sec" id="dnote"></div>
   </div>`;
   $("xs").onclick=closeDay;
@@ -1962,16 +2043,47 @@ function dayLine(M, TR){
     <span class="date">${esc(fmt(TODAY,{day:"numeric",month:"long",year:"numeric"}))}</span>
     <span class="meta">${bits}</span>
   </div>
-  <div class="lochist" id="lochist" style="margin-top:10px"><div class="lwrap">${
-    locs.length ? locs.map(l=>{
-      const span = l.to_d
-        ? `${fmt(l.from_d,{day:"numeric",month:"short"})} to ${fmt(l.to_d,{day:"numeric",month:"short",year:"numeric"})}`
-        : `${fmt(l.from_d,{day:"numeric",month:"short",year:"numeric"})} to now`;
-      return `<div class="lrow${l.kind==="Trip"?" trip":""}${l.current?" now":""}">
-        <span class="w">${esc(l.kind)}${l.future?" &middot; ahead":""}</span>
-        <span class="p"><b>${esc(l.place)}</b><span>${esc(l.region||"")} &middot; ${esc(span)}</span></span>
-        <span class="n">${l.days} day${l.days===1?"":"s"}</span></div>`;}).join("")
-    : `<div class="lrow"><span class="p"><b>No history on file.</b></span></div>`}</div></div>`;
+  <div class="lochist" id="lochist" style="margin-top:10px">${locHist(TR)}</div>`;
+}
+/* Where he has been, and what each place actually cost. A trip is scored
+   against the fortnight at home immediately before it, so season and fitness
+   are held roughly still and what is left is the place. */
+function locHist(TR){
+  const FX = (TR&&TR.location_effect)||[];
+  const locs = (TR&&TR.locations)||[];
+  if(!FX.length && !locs.length)
+    return `<div class="lwrap"><div class="lrow"><span class="p"><b>No history on file.</b></span></div></div>`;
+  const dlt=(v,unit,invert)=>{
+    if(v==null) return "";
+    const good = invert ? v<0 : v>0;
+    return `<span class="${v===0?"":good?"up":"dn"}">${v>0?"+":""}${
+      unit==="h"?n1(v):n1(v)}${unit==="h"?" h":unit}</span>`;
+  };
+  const rows = (FX.length?FX:locs).map(l=>{
+    const span = l.to_d
+      ? `${fmt(l.from_d,{day:"numeric",month:"short"})} to ${fmt(l.to_d,{day:"numeric",month:"short",year:"numeric"})}`
+      : `${fmt(l.from_d,{day:"numeric",month:"short",year:"numeric"})} to now`;
+    const d=l.delta;
+    return `<div class="lrow${l.kind==="Trip"?" trip":""}${
+        (l.to_d===TODAY||l.current)?" now":""}">
+      <span class="w">${esc(l.kind||"")}</span>
+      <span class="p"><b>${esc(l.place)}</b><span>${esc(l.region||"")} &middot; ${esc(span)}</span>
+        ${(l.battery!=null)?`<span class="fx">
+          <span>battery <b>${n1(l.battery)}</b>${d?" "+dlt(d.battery,"",false):""}</span>
+          <span>slept <b>${l.sleep!=null?hm(l.sleep):"--"}</b>${d?" "+dlt(d.sleep,"h",false):""}</span>
+          <span>work <b>${n1(l.work_day)} h</b> a day${d?" "+dlt(d.work_day,"h",true):""}</span>
+          <span>on foot <b>${n1(l.miles_day)} mi</b> a day${d?" "+dlt(d.miles_day,"",false):""}</span>
+        </span>`:""}</span>
+      <span class="n">${l.days} day${l.days===1?"":"s"}</span></div>`;}).join("");
+  const trips=FX.filter(x=>x.kind==="Trip" && x.delta);
+  const avg = trips.length
+    ? trips.reduce((a,t)=>a+Number(t.delta.battery||0),0)/trips.length : null;
+  return `<div class="lwrap">${rows}${trips.length?`<div class="lnote">
+    A trip is measured against the fourteen days at home right before it, so the
+    comparison is not against the whole year. Across ${trips.length} trip${trips.length===1?"":"s"}
+    the battery averaged <b>${n1(avg)}</b> points a day against home, and sleep went
+    <b>${trips.map(t=>n1(t.delta.sleep)).join(" and ")}</b> hours, even though the working
+    day was <b>shorter</b> every time.</div>`:""}</div>`;
 }
 
 /* ── small charts, hand drawn in SVG ────────────────────────
@@ -2225,11 +2337,16 @@ function paneToday(TD, RD, RDon, firing, heading, fl){
   <section class="step"><div class="ey">Seven days</div><h2>Where the week stands</h2>
     <p>This week started ${esc(fmt((TR.this_week||{}).from,{weekday:"long",day:"numeric",month:"long"}))}.</p></section>
   <div class="vitals">
-    ${vitRow(IC.sleep, L7.sleep_avg!=null?hm(L7.sleep_avg):"--","Sleep, average","sleep")}
-    ${vitRow(IC.run,   L7.miles!=null?n1(L7.miles)+" mi":"0 mi","On foot, 7 days","run")}
-    ${vitRow(IC.work,  TW.work_h!=null?n1(TW.work_h)+" h":"0 h","Work, this week","work")}
-    ${vitRow(IC.device,L7.recovery_avg!=null?n0(L7.recovery_avg):"--","Recovery, average","rec")}
-    ${vitRow(IC.ok,    L7.rest_days!=null?n0(L7.rest_days):"--","Rest days, 7","ok")}
+    ${vitRow(IC.sleep, L7.sleep_avg!=null?hm(L7.sleep_avg):"--","Sleep, average","sleep",
+      L7.sleep_avg!=null?n1(L7.sleep_avg*7)+" h over seven nights":null)}
+    ${vitRow(IC.run,   L7.miles!=null?n1(L7.miles)+" mi":"0 mi","On foot, 7 days","run",
+      L7.miles!=null?n1(L7.miles/7)+" mi a day":null)}
+    ${vitRow(IC.work,  TW.work_h!=null?n1(TW.work_h)+" h":"0 h","Work, this week","work",
+      (TW.work_h!=null&&TW.from)?n1(TW.work_h/Math.max(1,Math.round((Date.parse(TODAY)-Date.parse(TW.from))/864e5)+1))+" h a day so far":null)}
+    ${vitRow(IC.device,L7.recovery_avg!=null?n0(L7.recovery_avg):"--","Recovery, average","rec",
+      "across seven days")}
+    ${vitRow(IC.ok,    L7.rest_days!=null?n0(L7.rest_days):"--","Rest days, 7","ok",
+      L7.rest_days!=null?n0(7-L7.rest_days)+" days trained":null)}
   </div>
 
   <section class="step"><div class="ey">Trends</div><h2>Week by week</h2>
@@ -2305,9 +2422,10 @@ function paneToday(TD, RD, RDon, firing, heading, fl){
 }
 let PR_DEVICE=null;
 
-function vitRow(icon,v,k,col){
+function vitRow(icon,v,k,col,sub){
   return `<div class="vit"><span class="ic${col?" c-"+col:""}">${icon}</span>
-    <span class="tx"><span class="v">${esc(v)}</span><span class="k">${esc(k)}</span></span></div>`;
+    <span class="tx"><span class="v">${esc(v)}</span><span class="k">${esc(k)}</span>${
+      sub?`<span class="sub">${esc(sub)}</span>`:""}</span></div>`;
 }
 /* The plan, read as rows with a mark each, not a paragraph. */
 function flowWritten(w){
