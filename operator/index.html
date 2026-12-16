@@ -948,6 +948,38 @@ footer{text-align:center;padding:44px 0 8px;color:var(--ink3);
 }
 .whohd .code{font-size:10.5px;letter-spacing:.16em;cursor:help}
 
+/* A stacked week: one bar, every employer inside it. */
+.stack{display:grid;gap:9px;margin-top:10px}
+.srow{display:grid;grid-template-columns:72px 1fr 92px;gap:13px;align-items:center}
+.srow .k{font:700 9.5px/1 ui-monospace,monospace;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--ink3)}
+.srow.now .k{color:var(--brass)}
+.srow .t{display:flex;height:24px;border-radius:6px;overflow:hidden;
+  background:var(--g1);border:1px solid var(--edge)}
+.srow .t i{display:block;height:100%}
+.srow .t i+i{border-left:1px solid var(--bg)}
+.srow .v{text-align:right;font:700 14px/1 ui-monospace,monospace}
+.srow .v u{text-decoration:none;font-size:10px;color:var(--ink3);margin-left:3px}
+
+/* Jobs, named, with what each one actually took. */
+.jobs2{border:1px solid var(--edge);border-radius:15px;overflow:hidden;margin-top:10px}
+.jobs2 .r{display:grid;grid-template-columns:46px 1fr 110px 120px;gap:14px;align-items:center;
+  background:var(--g2);padding:15px 18px;border-top:1px solid var(--edge)}
+.jobs2 .r:first-child{border-top:0}
+.jobs2 .r.off{opacity:.5}
+.jobs2 .tagc{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;
+  font:700 9px/1 ui-monospace,monospace;letter-spacing:.06em;color:#0c0d10}
+.jobs2 .b b{display:block;font-size:15.5px;font-weight:600}
+.jobs2 .b span{display:block;font-size:12.5px;color:var(--ink3);margin-top:4px}
+.jobs2 .h{text-align:right;font:800 19px/1 -apple-system,sans-serif;letter-spacing:-.03em}
+.jobs2 .h u{text-decoration:none;font:500 10px/1 ui-monospace,monospace;color:var(--ink3);margin-left:3px}
+.jobs2 .n{text-align:right;font-size:11.5px;color:var(--ink3);line-height:1.5}
+@media(max-width:720px){
+  .jobs2 .r{grid-template-columns:40px 1fr 82px}
+  .jobs2 .n{display:none}
+  .srow{grid-template-columns:52px 1fr 76px;gap:10px}
+}
+
 </style>
 </head>
 <body>
@@ -2317,18 +2349,73 @@ function barRows(rows){
 }
 function paneWorkTop(W){
   if(!W || !W.totals) return `<div class="card sk" style="height:260px"></div>`;
-  const T=W.totals, MO=W.by_month||[], DW=W.by_dow||[], BR=W.by_role||{}, L7=W.last7||[];
+  const T=W.totals, MO=W.by_month||[], DW=W.by_dow||[], L7=W.last7||[],
+        RW=W.role_weeks||[], JB=W.jobs||[];
   const thisMo=(W.today||"").slice(0,7);
-  const roleRows=Object.keys(BR).sort((a,b)=>BR[b]-BR[a]).map(k=>({
-    k, v:BR[k], col:ROLE_COL[k]||"var(--brass)", wide:true,
-    lab:n1(BR[k])+" h",
-    sub:ROLE_NAME[k]||(k==="UNSPLIT"?"Filed without a role":"")}));
+  const thisWk=RW.length?RW[RW.length-1]:null;
+  const mxWk=Math.max(1,...RW.map(x=>Number(x.total)||0));
   const mxDay=Math.max(1,...L7.map(x=>Number(x.hours)||0));
-  const roleKeys=[...new Set(L7.flatMap(x=>Object.keys(x.by_role||{})))];
+  const roleKeys=[...new Set(RW.flatMap(x=>Object.keys(x.roles||{})))];
+  const col=k=>ROLE_COL[k]||"var(--brass)";
 
-  return `<section class="step"><div class="ey">${W.year}</div><h2>The year on the clock</h2>
+  /* One bar a week, every employer inside it. This is "who the hours belong to",
+     asked week by week rather than once for the year. */
+  const stack = RW.map(x=>{
+    const rs=x.roles||{}, keys=Object.keys(rs).sort((a,b)=>rs[b]-rs[a]);
+    const tot=Number(x.total)||0;
+    const now = x===thisWk;
+    return `<div class="srow${now?" now":""}">
+      <span class="k">${esc(fmt(x.week_of,{day:"numeric",month:"short"}))}</span>
+      <span class="t">${keys.map(k=>`<i title="${esc(k)} ${n1(rs[k])} h"
+        style="width:${(Number(rs[k])/Math.max(tot,0.01)*(tot/mxWk)*100).toFixed(1)}%;
+        background:${col(k)}"></i>`).join("")}</span>
+      <span class="v">${tot?n1(tot):"0"}<u>h</u></span></div>`;}).join("");
+
+  return `<section class="step"><div class="ey">This week</div>
+    <h2>Who the hours belong to</h2>
+    <p>Twelve weeks, one bar each, split by employer. The week that started
+      ${esc(fmt((thisWk||{}).week_of,{weekday:"long",day:"numeric",month:"long"}))} is at the bottom
+      and is still filling.</p></section>
+  <div class="stack">${stack}</div>
+  <div class="legend">${roleKeys.map(k=>`<span><i style="background:${col(k)}"></i>${
+    esc(ROLE_NAME[k]||k)}</span>`).join("")}</div>
+
+  <section class="step"><div class="ey">Last seven days</div><h2>Day by day, broken out</h2>
+    <p>Each bar is one day, to the same scale, split the same way.</p></section>
+  <div class="d7">${L7.map(x=>{
+    const br=x.by_role||{}, keys=Object.keys(br);
+    const h=Number(x.hours)||0;
+    const seg=keys.length
+      ? keys.sort((a,b)=>br[b]-br[a]).map(k=>`<i title="${esc(k)} ${n1(br[k])} h"
+          style="width:${(Number(br[k])/Math.max(h,0.01)*(h/mxDay)*100).toFixed(1)}%;
+          background:${col(k)}"></i>`).join("")
+      : (h?`<i style="width:${(h/mxDay*100).toFixed(1)}%;background:var(--ink3)"></i>`:"");
+    return `<div class="r${x.d===TODAY?" now":""}">
+      <span class="dt"><b>${esc(fmt(x.d,{weekday:"short"}))}</b>${esc(fmt(x.d,{day:"numeric",month:"short"}))}</span>
+      <span class="seg">${seg}</span>
+      <span class="h">${h?n1(h)+" h":"off"}<span>${keys.length
+        ? keys.map(k=>k+" "+n1(br[k])).join(" &middot; ")
+        : (h?"no split filed":"&nbsp;")}</span></span></div>`;}).join("")}</div>
+
+  <section class="step"><div class="ey">Every job</div><h2>What each one has taken</h2>
+    <p>${W.role_map_from
+        ? `Hours carry a job from ${esc(fmt(W.role_map_from,{day:"numeric",month:"long"}))}, when the log
+           began asking which one. ${n1(W.role_hours)} of the year's ${n1(T.hours)} hours are split this way;
+           the rest were filed before the question existed.`
+        : "No job split on the record yet."}</p></section>
+  <div class="jobs2">${JB.map(j=>`<div class="r${j.status!=="ACTIVE"?" off":""}">
+      <span class="tagc" style="background:${col(j.code)}">${esc(j.code)}</span>
+      <span class="b"><b>${esc(j.title||j.code)}</b>
+        <span>${esc(j.employer||"No employer on file")}${
+          j.status!=="ACTIVE"?" &middot; "+esc(String(j.status).toLowerCase()):""}</span></span>
+      <span class="h">${n1(j.year_hours)}<u>h</u></span>
+      <span class="n">${j.days?`across ${j.days} day${j.days===1?"":"s"}`:"nothing filed"}${
+        j.per_week?`<br>${n0(j.per_week)} h a week on file`:""}</span>
+    </div>`).join("") || `<div class="r"><span class="b"><b>No jobs on file.</b></span></div>`}</div>
+
+  <section class="step"><div class="ey">${W.year}</div><h2>The year on the clock</h2>
     <p>Every hour the record holds for ${W.year}, from ${esc(fmt(W.from,{day:"numeric",month:"long"}))}
-      to ${esc(fmt(W.to,{day:"numeric",month:"long"}))}.</p></section>
+      to ${esc(fmt(W.to,{day:"numeric",month:"long"}))}. Paid and unpaid, every job together.</p></section>
   <div class="hero">
     <div class="n">${n1(T.hours)}<u>hours</u></div>
     <div class="s">Across <b>${T.days_worked}</b> working days out of <b>${T.days_logged}</b> on the record.
@@ -2352,41 +2439,18 @@ function paneWorkTop(W){
       <div class="e">Long days, not yet extreme</div></div>
   </div>
 
-  <section class="step"><div class="ey">Month by month</div><h2>Where the year went</h2></section>
-  ${barRows(MO.map(m=>({k:m.label, v:m.hours, now:m.mo===thisMo,
-      lab:n1(m.hours)+" h", sub:m.days?m.days+" days":"no days"})))}
-
-  <section class="step"><div class="ey">Shape of the week</div><h2>Which days carry it</h2>
-    <p>Every ${W.year} day of the week, totalled. The average counts the days off as zero,
-      so it is what a given weekday is really worth.</p></section>
-  ${barRows(DW.map(w=>({k:w.label, v:w.hours,
-      lab:n1(w.hours)+" h", sub:n1(w.avg)+" h average"})))}
-
-  <section class="step"><div class="ey">By employer</div><h2>Who the hours belong to</h2>
-    <p>${W.role_map_from
-        ? `The role split starts ${esc(fmt(W.role_map_from,{day:"numeric",month:"long"}))}, when the log
-           began asking which job. ${n1(W.role_hours)} of the year's ${n1(T.hours)} hours carry a role.`
-        : "No role split on the record yet."}</p></section>
-  ${roleRows.length?barRows(roleRows):`<div class="card pad"><p>Nothing split by role yet.</p></div>`}
-
-  <section class="step"><div class="ey">Last seven days</div><h2>Day by day, broken out</h2>
-    <p>Each bar is one day, split by who the hours went to.</p></section>
-  <div class="d7">${L7.map(x=>{
-    const br=x.by_role||{}, keys=Object.keys(br);
-    const h=Number(x.hours)||0;
-    const seg=keys.length
-      ? keys.sort((a,b)=>br[b]-br[a]).map(k=>`<i title="${esc(k)} ${n1(br[k])} h"
-          style="width:${(Number(br[k])/Math.max(h,0.01)*(h/mxDay)*100).toFixed(1)}%;
-          background:${ROLE_COL[k]||"var(--brass)"}"></i>`).join("")
-      : (h?`<i style="width:${(h/mxDay*100).toFixed(1)}%;background:var(--ink3)"></i>`:"");
-    return `<div class="r${x.d===TODAY?" now":""}">
-      <span class="dt"><b>${esc(fmt(x.d,{weekday:"short"}))}</b>${esc(fmt(x.d,{day:"numeric",month:"short"}))}</span>
-      <span class="seg">${seg}</span>
-      <span class="h">${h?n1(h)+" h":"off"}<span>${keys.length
-        ? keys.map(k=>k+" "+n1(br[k])).join(" &middot; ")
-        : (h?"no split filed":"&nbsp;")}</span></span></div>`;}).join("")}</div>
-  <div class="legend">${roleKeys.map(k=>`<span><i style="background:${ROLE_COL[k]||"var(--brass)"}"></i>${
-    esc(ROLE_NAME[k]||k)}</span>`).join("")}</div>`;
+  <section class="step"><div class="ey">The year, two ways</div><h2>When the hours fell</h2>
+    <p>Across the months on the left, across the days of the week on the right.
+      The weekday average counts the days off as zero, so it is what a given
+      weekday is really worth.</p></section>
+  <div class="trends">
+    ${tcard("Hours by month","var(--m-work)", n1(T.hours)+" h total",
+      barRows(MO.map(m=>({k:m.label, v:m.hours, now:m.mo===thisMo, col:"var(--m-work)",
+        lab:n1(m.hours)+" h", sub:m.days?m.days+" days":"no days"}))))}
+    ${tcard("Hours by day of the week","var(--m-rec)", n1(T.avg_week)+" h a week",
+      barRows(DW.map(w=>({k:w.label, v:w.hours, col:"var(--m-rec)",
+        lab:n1(w.hours)+" h", sub:n1(w.avg)+" h avg"}))))}
+  </div>`;
 }
 
 /* ── running, with the record opened up ─────────────────────
