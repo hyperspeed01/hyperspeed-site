@@ -643,6 +643,7 @@ footer{text-align:center;padding:44px 0 8px;color:var(--ink3);
 .trends{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}
 @media(max-width:760px){.trends{grid-template-columns:1fr}}
 .tcard{background:var(--g2);border:1px solid var(--edge);border-radius:15px;padding:16px 18px}
+.tcard .hd{margin:-16px -18px 14px;padding:12px 18px;border-radius:14px 14px 0 0}
 .tcard .th{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
 .tcard .th b{font:700 8.5px/1 ui-monospace,monospace;letter-spacing:.15em;text-transform:uppercase;
   color:var(--ink3)}
@@ -664,7 +665,7 @@ footer{text-align:center;padding:44px 0 8px;color:var(--ink3);
 .partsum b{color:var(--ink);font-weight:700}
 
 /* ═══ the five axes ════════════════════════════════════════ */
-.radarbox{display:grid;grid-template-columns:minmax(190px,230px) 1fr;gap:18px;align-items:center}
+.radarbox{display:grid;grid-template-columns:minmax(250px,320px) 1fr;gap:24px;align-items:center}
 @media(max-width:620px){.radarbox{grid-template-columns:1fr}}
 .radar{width:100%;height:auto;display:block}
 .axlist{display:grid;gap:8px}
@@ -817,6 +818,136 @@ footer{text-align:center;padding:44px 0 8px;color:var(--ink3);
   .rtab .hd .bar,.rtab .r .bar{display:none}
   .d7 .r{grid-template-columns:78px 1fr 96px}
 }
+
+/* ═══════════════════════════════════════════════════════════
+   THE DESIGN SYSTEM
+   Everything below is the vocabulary, not a one-off. A section
+   opens with an accent, a card has a head, a chart has axes, a
+   metric has a colour. Six tabs, one language.
+   ═══════════════════════════════════════════════════════════ */
+:root{
+  --band:color-mix(in srgb,var(--brass) 6%,var(--g2));
+  --m-batt:var(--good); --m-run:var(--run);  --m-work:var(--work);
+  --m-sleep:var(--sleep); --m-plan:var(--brass); --m-rec:var(--mid);
+}
+
+/* A section starts. It does not merely continue. */
+.step{position:relative;padding-left:17px}
+.step:before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:3px;
+  border-radius:2px;background:var(--brass);opacity:.5}
+
+/* The header band reads as chrome, not as page. */
+.mast{background:color-mix(in srgb,var(--band) 86%,transparent)}
+.mast.stuck{border-bottom-color:var(--edge2)}
+.tabs{border-bottom-width:1px;border-bottom-color:var(--edge2);
+  box-shadow:0 1px 0 color-mix(in srgb,var(--ink) 6%,transparent)}
+.chips button,.chips .lk{border-radius:999px}
+.chips .pl{display:inline-flex;align-items:center;gap:6px;background:none;border:0;
+  padding:0;cursor:pointer;font:inherit;color:var(--brass)}
+.chips .pl svg{width:11px;height:11px}
+.chips .pl:hover{text-decoration:underline}
+.chips .th{display:inline-flex;align-items:center;gap:7px}
+.chips .th svg{width:12px;height:12px}
+
+/* A card has a head. */
+.hd{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin:-18px -20px 15px;padding:13px 20px;border-bottom:1px solid var(--edge);
+  background:color-mix(in srgb,var(--brass) 4%,transparent);
+  border-radius:16px 16px 0 0}
+.hd b{font:700 9px/1 ui-monospace,monospace;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--ink3)}
+.hd i{font-style:normal;font:800 16px/1 -apple-system,sans-serif;letter-spacing:-.03em}
+.hd .dot{display:inline-block;vertical-align:middle;flex:none;width:8px;height:8px;
+  border-radius:50%;margin-right:9px;margin-top:-2px}
+
+/* Anything coded says what it means on hover. */
+.hint{border-bottom:1px dotted var(--edge2);cursor:help}
+
+/* What to watch: cards, not bars running the width of the page. */
+.watch{display:grid;grid-template-columns:repeat(auto-fit,minmax(272px,1fr));
+  gap:10px;margin-top:12px}
+.wcard{display:flex;align-items:flex-start;gap:12px;padding:16px 18px;
+  border-radius:15px;border:1px solid var(--edge);background:var(--g2)}
+.wcard .ic{flex:none;width:30px;height:30px;border-radius:10px;display:grid;
+  place-items:center;background:var(--g1);border:1px solid var(--edge)}
+.wcard .ic svg{width:15px;height:15px}
+.wcard .tx{min-width:0}
+.wcard .tx b{display:block;font-size:14.5px;font-weight:600;line-height:1.4}
+.wcard .tx em{display:block;font-style:normal;margin-top:6px;
+  font:700 8.5px/1 ui-monospace,monospace;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ink3)}
+.wcard.hi{border-color:color-mix(in srgb,var(--sig) 45%,transparent);
+  background:color-mix(in srgb,var(--sig) 7%,var(--g2))}
+.wcard.hi .ic{color:var(--sig)}
+.wcard.md{border-color:color-mix(in srgb,var(--mid) 45%,transparent);
+  background:color-mix(in srgb,var(--mid) 7%,var(--g2))}
+.wcard.md .ic{color:var(--mid)}
+.wcard.ok .ic{color:var(--good)}
+
+/* Charts carry axes. A chart without them is decoration. */
+.chartwrap{margin-top:4px}
+.chart{width:100%;height:auto;display:block;overflow:visible}
+.chart .ax{font:600 8.5px/1 ui-monospace,monospace;fill:var(--ink3);letter-spacing:.06em}
+.chart .grid{stroke:var(--edge);stroke-width:1}
+.chart .zero{stroke:var(--edge2);stroke-width:1}
+.chart .hit{fill:transparent;cursor:crosshair}
+.chart .hit:hover ~ .cursorline{opacity:1}
+.chartread{display:flex;align-items:baseline;gap:9px;margin-top:9px;min-height:17px;
+  font:600 11.5px/1 ui-monospace,monospace;color:var(--ink3)}
+.chartread b{font-size:14px;color:var(--ink);letter-spacing:-.01em}
+
+/* The battery parts, defined. Bare numbers mean nothing. */
+.prow .k{cursor:help}
+.pdef{margin-top:14px;padding-top:14px;border-top:1px solid var(--edge);
+  display:grid;gap:9px}
+.pdef div{display:grid;grid-template-columns:78px 1fr;gap:12px;font-size:12px;
+  line-height:1.55;color:var(--ink3)}
+.pdef b{font:700 8.5px/1.5 ui-monospace,monospace;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--ink2)}
+
+/* Metric colour reaches the icon. */
+.vit .ic.c-sleep{color:var(--m-sleep)} .vit .ic.c-run{color:var(--m-run)}
+.vit .ic.c-work{color:var(--m-work)}  .vit .ic.c-rec{color:var(--m-rec)}
+.vit .ic.c-ok{color:var(--m-batt)}
+
+/* The plan flow, as panels. */
+.fbox{position:relative;padding-top:0}
+.fbox h4{margin:0 -20px 15px;padding:13px 20px;border-bottom:1px solid var(--edge);
+  background:color-mix(in srgb,var(--brass) 4%,transparent);border-radius:15px 15px 0 0;
+  display:flex;align-items:center;gap:9px}
+.fbox h4 .dot{flex:none;width:8px;height:8px;border-radius:50%}
+.fitem .ic{width:32px;height:32px;border-radius:10px}
+.fitem .ic svg{width:17px;height:17px}
+.fitem .tx b{font-size:16px}
+.coachnote{margin:14px -20px -18px;padding:14px 20px;border-top:1px solid var(--edge);
+  background:color-mix(in srgb,var(--brass) 5%,transparent);border-radius:0 0 15px 15px;
+  font-size:12.5px;line-height:1.6;color:var(--ink2)}
+.coachnote b{display:block;margin-bottom:5px;font:700 8.5px/1 ui-monospace,monospace;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--brass)}
+
+/* The day, anchored. The date is the heading, the rest flows beside it. */
+.daybar{display:flex;align-items:center;justify-content:space-between;gap:20px;
+  flex-wrap:wrap;margin-top:20px;padding:17px 20px;border-radius:16px;
+  border:1px solid var(--edge);background:var(--band)}
+.daybar .date{font:800 clamp(20px,2.4vw,26px)/1 -apple-system,BlinkMacSystemFont,sans-serif;
+  letter-spacing:-.035em}
+.daybar .meta{display:flex;align-items:center;gap:0;flex-wrap:wrap;
+  font-size:13px;color:var(--ink3)}
+.daybar .meta > *{padding:0 15px;border-left:1px solid var(--edge2);line-height:1.5}
+.daybar .meta > *:first-child{border-left:0;padding-left:0}
+.daybar .meta b{color:var(--ink);font-weight:700;font-size:15px}
+.daybar .meta button{background:none;border:0;padding:0 0 0 15px;cursor:pointer;
+  font:inherit;font-size:13px;color:var(--brass);display:inline-flex;align-items:center;gap:6px}
+.daybar .meta button svg{width:12px;height:12px}
+.daybar .meta button:hover{text-decoration:underline}
+@media(max-width:720px){
+  .daybar{flex-direction:column;align-items:flex-start;gap:12px}
+  .daybar .meta > *{padding:0 11px 0 0;border-left:0;border-right:1px solid var(--edge2)}
+  .daybar .meta > *:last-child{border-right:0}
+  .daybar .meta button{padding-left:0}
+}
+.whohd .code{font-size:10.5px;letter-spacing:.16em;cursor:help}
+
 </style>
 </head>
 <body>
@@ -829,7 +960,7 @@ footer{text-align:center;padding:44px 0 8px;color:var(--ink3);
         <span class="mk"><img id="logo" src="/img/hs-mark-w.png" alt=""></span>
         <span class="lock"><span class="wm">HyperSpeed</span><span class="sb">Command System</span></span>
       </div>
-      <nav class="chips" id="chips"><span class="mono">Loading</span><button id="th">Theme</button></nav>
+      <nav class="chips" id="chips"><span class="mono">Loading</span></nav>
     </div>
   </header>
   <nav class="tabs" id="tabs" hidden><div class="tabs-in"></div></nav>
@@ -1438,14 +1569,18 @@ function chips(){
   $("chips").innerHTML=
     picker+
     (META.prog_day?`<span>Day <b>${META.prog_day}</b></span>`:"")+
-    (META.place?`<span><b>${esc(META.place)}</b></span>`:"")+
+    (META.place?`<button class="pl" id="plc" title="Where you have been">${IC.pin}<b>${esc(META.place)}</b></button>`:"")+
     (OPS?`<a class="lk" href="/roster">Roster</a>`:"")+
     /* Only on your own record. An operator never logs a day as somebody else. */
     ((SESSION && (!SUBJ || SUBJ===OPME))?`<button id="lgt">Log today</button>`:"")+
-    `<button id="th">Theme</button>`+
+    `<button class="th" id="th">${themeBtn()}</button>`+
     (SESSION?`<button id="so">Sign out</button>`:"");
   $("th").onclick=toggleTheme;
   const so=$("so"); if(so) so.onclick=signOut;
+  /* The place in the header opens the same history the day bar does. */
+  const plc=$("plc");
+  if(plc) plc.onclick=()=>{ showTab("today");
+    const h=$("lochist"); if(h){ h.classList.add("on"); h.scrollIntoView({behavior:"smooth",block:"center"}); } };
   /* The log link carries a credential, so it is fetched on the click and never
      printed on the page or kept in the markup. */
   const lg=$("lgt");
@@ -1463,11 +1598,17 @@ function chips(){
     boot();
   };
 }
+/* The button says the mode it will put you in, not the word "theme". */
+function themeBtn(){
+  const light=document.documentElement.getAttribute("data-t")==="light";
+  return (light?IC.moon:IC.sun)+(light?"Dark":"Light");
+}
 function toggleTheme(){
   const light=document.documentElement.getAttribute("data-t")==="light";
   const next=light?"dark":"light";
   document.documentElement.setAttribute("data-t",next);
   try{localStorage.setItem("hs-theme",next)}catch(e){}
+  const b=$("th"); if(b) b.innerHTML=themeBtn();
   paintLogo();
 }
 function paintLogo(){
@@ -1476,6 +1617,9 @@ function paintLogo(){
     ? "/img/hs-mark-d.png" : "/img/hs-mark-w.png";
 }
 
+const TAG_WHY="ADULT: the band you are coached in. A3: your age bracket. "
+  +"ACT-HIGH: the activity tier your record puts you in. FB-D2: the sport and level "
+  +"the demand model is drawn from. GOAL-TOTAL: total capacity, not a single quality.";
 function render(){
   const t=P.today_data||{}, r=P.readiness||{}, w=P.week||{}, s=P.subject||{},
         dm=s.demand||{}, fl=P.flags||[], M=META;
@@ -1506,12 +1650,11 @@ function render(){
   /* "Loaded" was the engine's own filing word and meant nothing to a reader.
      The heading now counts what is actually firing, which is the only thing
      the section underneath is about. */
-  const NUM=["No","One","Two","Three","Four","Five"];
+  const NUM=["Nothing","One thing","Two things","Three things","Four things","Five things"];
   const heading = t.battery == null && !fl.length
                     ? (isToday ? "No reading yet" : "Nothing logged that day")
-                : fl.length === 0 ? "Nothing flagged"
-                : (NUM[fl.length] || String(fl.length)) +
-                  (fl.length === 1 ? " flag open" : " flags open");
+                : fl.length === 0 ? "Nothing to watch"
+                : (NUM[fl.length] || fl.length + " things") + " to watch";
 
   /* prog_day and days_on_record are the same number counted twice, so only one
      of them is printed. "17 left" meant seventeen days left in December, which
@@ -1554,10 +1697,23 @@ function render(){
 
   /* A flag is the engine speaking. It gets its own band and its own colour,
      and the rule code sits at the edge where it belongs. */
+  /* Cards, not bars running the width of the page, and each one says where it
+     came from rather than showing a bare code. */
+  const WATCH_WHY={
+    "SLP-LW":"Sleep has run short across the week, so the engine discounts what the device says.",
+    "WK-EXC":"The last seven days of work are heavier than your own normal.",
+    "WK-CSQ":"Long days have run back to back without a break.",
+    "LOAD-SPK":"Seven day mileage has jumped against the four week average.",
+    "PAIN-LIM":"Pain was reported high enough to constrain what is safe today."};
   const firing=fl.length
-    ? `<div class="firing">${fl.map(f=>`<div class="al ${sevCls(f.severity)}">${IC.warn}
-        <span class="tx">${esc(f.label)}</span>${f.code?`<em>${esc(f.code)}</em>`:""}</div>`).join("")}</div>`
-    : `<div class="firing"><div class="ok">${IC.ok}<span>Nothing flagged today.</span></div></div>`;
+    ? `<div class="watch">${fl.map(f=>`<div class="wcard ${sevCls(f.severity)}">
+        <span class="ic">${IC.warn}</span>
+        <span class="tx"><b>${esc(f.label)}</b>
+        ${f.code?`<em title="${esc(WATCH_WHY[f.code]||"A rule in the registry.")}">${esc(f.code)}</em>`:""}</span>
+      </div>`).join("")}</div>`
+    : `<div class="watch"><div class="wcard ok"><span class="ic">${IC.ok}</span>
+        <span class="tx"><b>Nothing to watch today.</b>
+        <em>Every rule in the registry is quiet.</em></span></div></div>`;
 
   const vit=(icon,v,k)=>`<div class="vit"><span class="ic">${icon}</span>
     <span class="tx"><span class="v">${v}</span><span class="k">${k}</span></span></div>`;
@@ -1587,7 +1743,7 @@ function render(){
       PR.photo?`<img data-photo="me" alt="">`:""}</span>
     <span class="nm">
       <h1>${esc(PR.name||S.first_name||"The record")}</h1>
-      ${PR.code?`<span class="code">${esc(PR.code)}</span>`:""}
+      ${PR.code?`<span class="code" title="${esc(TAG_WHY)}">${esc(PR.code)}</span>`:""}
       <span class="jobs">${(PR.roles||[]).map(r=>
         `<span><b>${esc(r.title||r.code)}</b><i>${esc(r.employer||r.code)}</i></span>`).join("")}</span>
     </span>
@@ -1599,6 +1755,18 @@ function render(){
   </div>
 
   <div class="pane" id="p-cal">
+  <section class="step"><div class="ey">Ahead</div><h2>The week written</h2>
+      <p>What the program says for the next seven days. Today is marked.</p></section>
+  <div class="qgrid">${(TD.week_ahead||[]).map(x=>{
+    const r=x.rx||{};
+    const bits=[r.run?`<p>Run <b>${esc(r.run)}</b></p>`:"",
+                r.lift?`<p>${esc(r.lift)}</p>`:"",
+                r.session?`<p>${esc(r.session)}</p>`:"",
+                r.build?`<p>Build <b>${esc(r.build)}</b></p>`:""].filter(Boolean).join("");
+    return `<div class="qd${x.d===TODAY?" now":""}">
+      <div class="h"><b>${esc(fmt(x.d,{weekday:"short"}))}</b><i>${Number(String(x.d).slice(-2))}</i></div>
+      ${bits||`<span class="non">Nothing written</span>`}</div>`;}).join("")}</div>
+
     <section class="step"><div class="ey">The record</div><h2>Every day, written and lived</h2>
       <p>The program runs to <b>22 January</b>, day 365. Solid cells happened, dashed cells are
         written. <b>Tap any day</b> for the whole report.</p></section>
@@ -1717,14 +1885,17 @@ function spectrum(icon, label, lvl, words, lo, hi, grad){
 function dayLine(M, TR){
   const trip=M.next_trip||{};
   const locs=(TR&&TR.locations)||[];
-  return `<div class="dayline">
-    <span class="big">${esc(fmt(TODAY,{day:"numeric",month:"long",year:"numeric"}))}</span>
-    <span class="x">Day <b>${M.prog_day||"--"}</b> of ${M.prog_total||365}</span>
-    ${M.block_left!=null?`<span class="x"><b>${M.block_left}</b> days left in ${esc(M.block_label||"the month")}</span>`:""}
-    ${M.place?`<button id="locbtn">${IC.pin}<b>${M.days_here||"--"}</b>&nbsp;days in ${esc(M.place)}</button>`:""}
-    ${trip.place?`<span class="x"><b>${trip.in_days}</b> days until ${esc(trip.place)}</span>`:""}
+  const bits=[
+    `<span>Day <b>${M.prog_day||"--"}</b> of ${M.prog_total||365}</span>`,
+    M.block_left!=null?`<span><b>${M.block_left}</b> days left in ${esc(M.block_label||"the month")}</span>`:"",
+    M.place?`<button id="locbtn">${IC.pin}<b>${M.days_here||"--"}</b>&nbsp;days in ${esc(M.place)}</button>`:"",
+    trip.place?`<span><b>${trip.in_days}</b> days until ${esc(trip.place)}</span>`:""
+  ].filter(Boolean).join("");
+  return `<div class="daybar">
+    <span class="date">${esc(fmt(TODAY,{day:"numeric",month:"long",year:"numeric"}))}</span>
+    <span class="meta">${bits}</span>
   </div>
-  <div class="lochist" id="lochist"><div class="lwrap">${
+  <div class="lochist" id="lochist" style="margin-top:10px"><div class="lwrap">${
     locs.length ? locs.map(l=>{
       const span = l.to_d
         ? `${fmt(l.from_d,{day:"numeric",month:"short"})} to ${fmt(l.to_d,{day:"numeric",month:"short",year:"numeric"})}`
@@ -1740,43 +1911,92 @@ function dayLine(M, TR){
    No library. Each one is a week per mark, read straight off the record. */
 /* The week in progress can be empty for a metric, so the headline reads the
    last week that actually carried one. */
+/* A chart carries axes. Without them it is decoration, not a reading.
+   One renderer, two modes, so every chart on every tab reads the same way. */
+function axTick(v, unit){
+  if(v==null) return "";
+  if(unit==="h" && v>=1) return n1(v);
+  return Math.abs(v)>=100 ? n0(v) : n1(v);
+}
+function chartSvg(rows, key, col, unit, mode){
+  const vals = rows.map(r => r[key]==null ? null : Number(r[key]));
+  const ok = vals.filter(v => v!=null);
+  if(!ok.length) return '<div class="bsub">Nothing recorded yet.</div>';
+  const W=360, H=124, L=36, R=358, T=10, B=92;
+  const lo = mode==="line" ? Math.min(...ok) : 0;
+  const hi = Math.max(...ok, lo+1);
+  const pad = mode==="line" ? (hi-lo)*0.12 || 1 : 0;
+  const y0 = lo - pad, y1 = hi + pad;
+  const Y = v => B - ((v - y0)/((y1-y0)||1)) * (B-T);
+  const n = Math.max(1, rows.length);
+  const step = (R-L)/n;
+  const cx = i => L + step*i + step/2;
+  const lab = d => esc(fmt(d, {day:"numeric", month:"short"}));
+
+  /* three gridlines, each with its value on the left */
+  const ticks = [y1, (y0+y1)/2, y0].map(v =>
+    `<line class="grid" x1="${L}" y1="${Y(v).toFixed(1)}" x2="${R}" y2="${Y(v).toFixed(1)}"/>` +
+    `<text class="ax" x="${L-7}" y="${(Y(v)+3).toFixed(1)}" text-anchor="end">${axTick(v,unit)}</text>`
+  ).join("");
+
+  let marks = "";
+  if(mode==="line"){
+    const pts = [];
+    vals.forEach((v,i)=>{ if(v!=null) pts.push([cx(i), Y(v)]); });
+    marks = `<path d="${pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ")}"
+        fill="none" stroke="${col}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`
+      + pts.map((p,i)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}"
+          r="${i===pts.length-1?3.8:2.4}" fill="${col}"/>`).join("");
+  } else {
+    const bw = Math.max(3, step*0.66);
+    marks = rows.map((r,i)=>{
+      const v = Number(r[key])||0, y = Y(v);
+      return `<rect x="${(cx(i)-bw/2).toFixed(1)}" y="${y.toFixed(1)}"
+        width="${bw.toFixed(1)}" height="${Math.max(1,B-y).toFixed(1)}" rx="2.5"
+        fill="${col}" opacity="${i===rows.length-1?1:.62}"/>`;}).join("");
+  }
+
+  /* one hover target a column, so any week can be read */
+  const hits = rows.map((r,i)=>{
+    const v = r[key]==null ? null : Number(r[key]);
+    return `<rect class="hit" x="${(L+step*i).toFixed(1)}" y="${T}" width="${step.toFixed(1)}"
+      height="${B-T}"><title>${lab(r.week_of||r.d)}: ${v==null?"nothing":axTick(v,unit)+" "+unit}</title></rect>`;
+  }).join("");
+
+  /* first, middle and last on the x axis: enough to place any mark */
+  const xi = rows.length>2 ? [0, Math.floor((rows.length-1)/2), rows.length-1] : rows.map((_,i)=>i);
+  const xlabs = xi.map(i=>`<text class="ax" x="${cx(i).toFixed(1)}" y="${B+16}"
+    text-anchor="${i===0?"start":i===rows.length-1?"end":"middle"}">${lab(rows[i].week_of||rows[i].d)}</text>`).join("");
+
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img"
+      aria-label="${esc(key)} over ${rows.length} weeks, ${unit}">
+    ${ticks}
+    <line class="zero" x1="${L}" y1="${B}" x2="${R}" y2="${B}"/>
+    <line class="zero" x1="${L}" y1="${T}" x2="${L}" y2="${B}"/>
+    ${marks}${xlabs}${hits}
+  </svg>`;
+}
+/* Every chart gets the same head: a colour that belongs to the metric, the name,
+   and the latest reading. Two charts are never the same colour. */
+function tcard(name, col, head, svg){
+  return `<div class="tcard"><div class="hd">
+      <b><span class="dot" style="background:${col}"></span>${esc(name)}</b>
+      <i>${esc(head)}</i></div>${svg}</div>`;
+}
+function sparkBars(rows, key, col, unit){ return chartSvg(rows, key, col, unit, "bars"); }
+function sparkLine(rows, key, col, unit){ return chartSvg(rows, key, col, unit, "line"); }
+/* The week in progress can be empty for a metric, so the headline reads the
+   last week that actually carried one. */
 function lastVal(rows, key){
   for(let i=rows.length-1;i>=0;i--) if(rows[i][key]!=null) return rows[i][key];
   return null;
-}
-function sparkBars(rows, key, col, unit){
-  const vals = rows.map(r=>Number(r[key])||0);
-  const max = Math.max(1, ...vals);
-  const W=320, H=78, gap=3, bw=(W-gap*(rows.length-1))/Math.max(1,rows.length);
-  return `<svg class="tchart" viewBox="0 0 ${W} ${H+14}" preserveAspectRatio="none">
-    ${rows.map((r,i)=>{
-      const h=Math.max(1,(Number(r[key])||0)/max*H);
-      return `<rect x="${(bw+gap)*i}" y="${H-h}" width="${bw}" height="${h}" rx="2" fill="${col}"
-        opacity="${i===rows.length-1?1:.55}"><title>${esc(fmt(r.week_of,{day:"numeric",month:"short"}))}: ${
-        n1(r[key])} ${unit}</title></rect>`;}).join("")}
-  </svg>`;
-}
-function sparkLine(rows, key, col, unit){
-  const vals=rows.map(r=>r[key]==null?null:Number(r[key]));
-  const ok=vals.filter(v=>v!=null);
-  if(!ok.length) return `<div class="bsub">Nothing recorded yet.</div>`;
-  const lo=Math.min(...ok), hi=Math.max(...ok), span=(hi-lo)||1;
-  const W=320,H=78;
-  const pt=(v,i)=>[(W/Math.max(1,rows.length-1))*i, H-((v-lo)/span)*(H-10)-5];
-  const pts=[]; vals.forEach((v,i)=>{ if(v!=null) pts.push(pt(v,i)); });
-  const d=pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ");
-  return `<svg class="tchart" viewBox="0 0 ${W} ${H+14}" preserveAspectRatio="none">
-    <path d="${d}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-    ${pts.map((p,i)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i===pts.length-1?3.6:2.2}"
-       fill="${col}"/>`).join("")}
-  </svg>`;
 }
 /* Five axes, each standing on its own. This is the shape of where he is, not a
    decomposition of the battery: the battery is a base plus adjustments and is
    drawn as those, underneath. */
 function radar(ax){
   const keys=[["sleep","Sleep"],["recovery","Recovery"],["load","Load"],["work","Work"],["rest","Rest"]];
-  const C=110, R=84, n=keys.length;
+  const C=110, R=90, n=keys.length;
   const at=(i,r)=>{const a=(Math.PI*2*i/n)-Math.PI/2; return [C+Math.cos(a)*r, C+Math.sin(a)*r];};
   const ring=r=>keys.map((_,i)=>at(i,r).map(v=>v.toFixed(1)).join(",")).join(" ");
   const pts=keys.map(([k],i)=>at(i, R*Math.max(0,Math.min(100,Number(ax[k])||0))/100)
@@ -1789,8 +2009,14 @@ function radar(ax){
        y2="${p[1].toFixed(1)}" stroke="var(--edge)" stroke-width="1"/>`;}).join("")}
     <polygon points="${pts}" fill="color-mix(in srgb,var(--brass) 26%,transparent)"
       stroke="var(--brass)" stroke-width="2" stroke-linejoin="round"/>
-    ${keys.map(([k],i)=>{const p=at(i,R*Math.max(0,Math.min(100,Number(ax[k])||0))/100);
-      return `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3" fill="var(--brass)"/>`;}).join("")}
+    ${keys.map(([k],i)=>{const v=Math.max(0,Math.min(100,Number(ax[k])||0));
+      const p=at(i,R*v/100), q=at(i,R*v/100+(v>58?-19:17));
+      return `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.6" fill="var(--brass)">
+          <title>${esc(keys[i][1])}: ${ax[k]!=null?n0(ax[k]):"--"} out of 100</title></circle>
+        <text x="${q[0].toFixed(1)}" y="${(q[1]+4).toFixed(1)}" text-anchor="middle"
+          font-size="12" font-weight="800" letter-spacing="-.4"
+          fill="var(--ink)" font-family="-apple-system,sans-serif"
+          >${ax[k]!=null?n0(ax[k]):"--"}</text>`;}).join("")}
     ${keys.map(([,label],i)=>{const p=at(i,R+16);
       return `<text x="${p[0].toFixed(1)}" y="${(p[1]+3).toFixed(1)}" text-anchor="middle"
         font-size="9" font-weight="700" letter-spacing="1.4"
@@ -1825,6 +2051,16 @@ function partsRows(P2){
         Number(P2.rest)?"rest <b>+"+n1(P2.rest)+"</b>":"",
         Number(P2.streak)?"streak <b>"+n1(P2.streak)+"</b>":""].filter(Boolean).join(", ")}
       &rarr; <b>${n1(P2.battery)}</b>. The parts add up to the number, nothing is hidden.</div>
+    <div class="pdef">
+      <div><b>Base</b><span>The recovery you woke with, carried forward from where
+        yesterday left the tank. It is the starting point, not a score.</span></div>
+      <div><b>Sleep</b><span>What last night cost against the hours your record says
+        you need. Negative means short.</span></div>
+      <div><b>Rest</b><span>What a day without training gave back. In your own record a
+        rest day is worth about three to five points the next morning.</span></div>
+      <div><b>Streak</b><span>What an unbroken run of working days took off. Zero means
+        the run has not yet been long enough to cost you anything.</span></div>
+    </div>
   </div>`;
 }
 
@@ -1850,6 +2086,8 @@ function actIcon(label, kind){
 }
 IC.arrow = SV('<path d="M4 12h15M13 6l6 6-6 6"/>',2.2);
 IC.pin   = SV('<path d="M12 21s-7-5.2-7-10a7 7 0 0 1 14 0c0 4.8-7 10-7 10z"/><circle cx="12" cy="10.6" r="2.4"/>');
+IC.sun   = SV('<circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/>');
+IC.moon  = SV('<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>');
 
 /* ── the Today screen ───────────────────────────────────────
    Who, the battery, the two readiness answers kept apart, the day's state,
@@ -1893,7 +2131,9 @@ function paneToday(TD, RD, RDon, firing, heading, fl){
     </div>
   </div>
 
-  <section class="step"><div class="ey">Flags</div><h2>${esc(heading)}</h2></section>
+  <section class="step"><div class="ey">What to watch</div><h2>${esc(heading)}</h2>
+    <p>What the engine has noticed about you right now. These are what the
+      verdict below is reasoning from.</p></section>
   ${firing}
 
   <section class="step"><div class="ey">The battery</div><h2>What it is made of</h2>
@@ -1918,35 +2158,35 @@ function paneToday(TD, RD, RDon, firing, heading, fl){
   <section class="step"><div class="ey">Seven days</div><h2>Where the week stands</h2>
     <p>This week started ${esc(fmt((TR.this_week||{}).from,{weekday:"long",day:"numeric",month:"long"}))}.</p></section>
   <div class="vitals">
-    ${vitRow(IC.sleep, L7.sleep_avg!=null?hm(L7.sleep_avg):"--","Sleep, average")}
-    ${vitRow(IC.run,   L7.miles!=null?n1(L7.miles)+" mi":"0 mi","Miles, 7 days")}
-    ${vitRow(IC.work,  TW.work_h!=null?n1(TW.work_h)+" h":"0 h","Work, this week")}
-    ${vitRow(IC.device,L7.recovery_avg!=null?n0(L7.recovery_avg):"--","Recovery, average")}
-    ${vitRow(IC.ok,    L7.rest_days!=null?n0(L7.rest_days):"--","Rest days, 7")}
+    ${vitRow(IC.sleep, L7.sleep_avg!=null?hm(L7.sleep_avg):"--","Sleep, average","sleep")}
+    ${vitRow(IC.run,   L7.miles!=null?n1(L7.miles)+" mi":"0 mi","On foot, 7 days","run")}
+    ${vitRow(IC.work,  TW.work_h!=null?n1(TW.work_h)+" h":"0 h","Work, this week","work")}
+    ${vitRow(IC.device,L7.recovery_avg!=null?n0(L7.recovery_avg):"--","Recovery, average","rec")}
+    ${vitRow(IC.ok,    L7.rest_days!=null?n0(L7.rest_days):"--","Rest days, 7","ok")}
   </div>
 
   <section class="step"><div class="ey">Trends</div><h2>Week by week</h2>
     <p>Each mark is one week. The last one is this week, still filling.</p></section>
   <div class="trends">
-    <div class="tcard"><div class="th"><b>Battery, weekly average</b>
-      <i>${lastVal(WK,"battery")!=null?n1(lastVal(WK,"battery")):"--"}</i></div>
-      ${sparkLine(WK,"battery","var(--good)","battery")}</div>
-    <div class="tcard"><div class="th"><b>Miles a week</b>
-      <i>${lastVal(WK,"miles")!=null?n1(lastVal(WK,"miles")):"0"}</i></div>
-      ${sparkBars(WK,"miles","var(--run)","mi")}</div>
-    <div class="tcard"><div class="th"><b>Work hours a week</b>
-      <i>${lastVal(WK,"work_h")!=null?n1(lastVal(WK,"work_h")):"0"}</i></div>
-      ${sparkBars(WK,"work_h","var(--work)","h")}</div>
-    <div class="tcard"><div class="th"><b>Sleep, weekly average</b>
-      <i>${lastVal(WK,"sleep_h")!=null?hm(lastVal(WK,"sleep_h")):"--"}</i></div>
-      ${sparkLine(WK,"sleep_h","var(--sleep)","h")}</div>
+    ${tcard("Battery, weekly average","var(--m-batt)",
+      lastVal(WK,"battery")!=null?n1(lastVal(WK,"battery")):"--",
+      sparkLine(WK,"battery","var(--m-batt)","battery"))}
+    ${tcard("Miles a week","var(--m-run)",
+      lastVal(WK,"miles")!=null?n1(lastVal(WK,"miles"))+" mi":"0",
+      sparkBars(WK,"miles","var(--m-run)","mi"))}
+    ${tcard("Work hours a week","var(--m-work)",
+      lastVal(WK,"work_h")!=null?n1(lastVal(WK,"work_h"))+" h":"0",
+      sparkBars(WK,"work_h","var(--m-work)","h"))}
+    ${tcard("Sleep, weekly average","var(--m-sleep)",
+      lastVal(WK,"sleep_h")!=null?hm(lastVal(WK,"sleep_h")):"--",
+      sparkLine(WK,"sleep_h","var(--m-sleep)","h"))}
   </div>
 
   <section class="step"><div class="ey">Today</div><h2>The plan, against the record</h2></section>
   <div class="flow">
-    <div class="fbox"><h4>Written for today</h4>${flowWritten(PL.written)}</div>
+    <div class="fbox"><h4><span class="dot" style="background:var(--m-plan)"></span>Written for today</h4>${flowWritten(PL.written)}</div>
     <div class="arrow">${IC.arrow}</div>
-    <div class="fbox"><h4>What the record says</h4>${flowRecord(PL.read)}</div>
+    <div class="fbox"><h4><span class="dot" style="background:var(--m-rec)"></span>What the record says</h4>${flowRecord(PL.read)}</div>
   </div>
   <div class="flow" style="margin-top:10px;grid-template-columns:1fr">
     <div class="fbox out">
@@ -1976,26 +2216,17 @@ function paneToday(TD, RD, RDon, firing, heading, fl){
       <div class="v">${SL.total_h!=null?n0(SL.total_h):"--"}<u>h</u></div>
       <div class="n">Across the same four weeks.</div></div>
   </div>
-  ${(VR.weeks||[]).filter(x=>x.score!=null).length?`<div class="trends" style="grid-template-columns:1fr">
-    <div class="tcard"><div class="th"><b>Done against written, by week</b>
-      <i>${VS.adherence_pct!=null?n0(VS.adherence_pct)+"%":"--"}</i></div>
-      ${sparkBars((VR.weeks||[]).filter(x=>x.score!=null),"score","var(--brass)","%")}
-      <div class="bsub" style="text-align:left;margin-top:8px">${
-        (VR.weeks||[]).filter(x=>x.score!=null).map(x=>
-          `${esc(fmt(x.week_of,{day:"numeric",month:"short"}))} &middot; <b>${x.score}%</b> (${x.met} of ${x.scored})`
-        ).join(" &nbsp; ")}</div></div>
-  </div>`:""}
-
-  <section class="step"><div class="ey">Ahead</div><h2>The week written</h2></section>
-  <div class="qgrid">${(TD.week_ahead||[]).map(x=>{
-    const r=x.rx||{};
-    const bits=[r.run?`<p>Run <b>${esc(r.run)}</b></p>`:"",
-                r.lift?`<p>${esc(r.lift)}</p>`:"",
-                r.session?`<p>${esc(r.session)}</p>`:"",
-                r.build?`<p>Build <b>${esc(r.build)}</b></p>`:""].filter(Boolean).join("");
-    return `<div class="qd${x.d===TODAY?" now":""}">
-      <div class="h"><b>${esc(fmt(x.d,{weekday:"short"}))}</b><i>${Number(String(x.d).slice(-2))}</i></div>
-      ${bits||`<span class="non">Nothing written</span>`}</div>`;}).join("")}</div>
+  ${(()=>{ const ws=(VR.weeks||[]).filter(x=>x.score!=null);
+    if(!ws.length) return `<div class="card pad" style="margin-top:10px"><p>No week has been
+      graded yet. A week is graded once there is a written session on a day you authored.</p></div>`;
+    return `<div class="trends" style="grid-template-columns:1fr">
+      ${tcard("Sessions done against written, by week","var(--m-plan)",
+        VS.adherence_pct!=null?n0(VS.adherence_pct)+"%":"--",
+        sparkBars(ws,"score","var(--m-plan)","%") +
+        `<div class="chartread">${ws.map(x=>
+          `<span>${esc(fmt(x.week_of,{day:"numeric",month:"short"}))} <b>${x.score}%</b>
+            <span style="opacity:.75">${x.met} of ${x.scored}</span></span>`).join("")}</div>`)}
+    </div>`; })()}
 
   <section class="step"><div class="ey">Lately</div><h2>Last activities</h2></section>
   <div class="acts2">${(TD.activities||[]).map(a=>`<div class="ar">
@@ -2007,8 +2238,8 @@ function paneToday(TD, RD, RDon, firing, heading, fl){
 }
 let PR_DEVICE=null;
 
-function vitRow(icon,v,k){
-  return `<div class="vit"><span class="ic">${icon}</span>
+function vitRow(icon,v,k,col){
+  return `<div class="vit"><span class="ic${col?" c-"+col:""}">${icon}</span>
     <span class="tx"><span class="v">${esc(v)}</span><span class="k">${esc(k)}</span></span></div>`;
 }
 /* The plan, read as rows with a mark each, not a paragraph. */
@@ -2022,7 +2253,7 @@ function flowWritten(w){
   if(!rows.length) rows.push([IC.ok,"Nothing prescribed","—"]);
   return rows.map(([ic,v,k])=>`<div class="fitem"><span class="ic">${ic}</span>
     <span class="tx"><b>${esc(v)}</b><span>${esc(k)}</span></span></div>`).join("")
-    + (w.note?`<div class="because">${esc(w.note)}</div>`:"");
+    + (w.note?`<div class="coachnote"><b>Note on today's session</b>${esc(w.note)}</div>`:"");
 }
 function flowRecord(r){
   if(!r) return `<div class="fitem"><span class="tx"><b style="color:var(--ink3)">Nothing logged yet.</b></span></div>`;
@@ -2469,13 +2700,13 @@ addEventListener("scroll",()=>$("mast").classList.toggle("stuck",scrollY>8),{pas
 
 function gate(h,p){
   $("main").innerHTML=`<div class="card gate"><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`;
-  $("chips").innerHTML='<span class="mono">—</span><button id="th">Theme</button>';
+  $("chips").innerHTML='<span class="mono">—</span><button class="th" id="th">'+themeBtn()+'</button>';
   $("th").onclick=toggleTheme; paintLogo();
 }
 
 /* ── sign in ────────────────────────────────────────────── */
 function signInScreen(msg){
-  $("chips").innerHTML='<span class="mono">Signed out</span><button id="th">Theme</button>';
+  $("chips").innerHTML='<span class="mono">Signed out</span><button class="th" id="th">'+themeBtn()+'</button>';
   $("th").onclick=toggleTheme; paintLogo();
   $("main").innerHTML=`
     <div class="card gate" style="max-width:520px;margin-left:auto;margin-right:auto">
@@ -2529,7 +2760,7 @@ function signInScreen(msg){
       gate("No record for that address",
            "You are signed in, but there is no subject record matching this email yet. "+
            "If you have just joined, the record is created when your intake is processed.");
-      $("chips").innerHTML='<button id="so">Sign out</button><button id="th">Theme</button>';
+      $("chips").innerHTML='<button id="so">Sign out</button><button class="th" id="th">'+themeBtn()+'</button>';
       $("so").onclick=signOut; $("th").onclick=toggleTheme; paintLogo();
       return;
     }
