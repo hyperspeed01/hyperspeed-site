@@ -950,8 +950,11 @@ footer{text-align:center;padding:44px 0 8px;color:var(--ink3);
 
 /* What a place cost, read against the fortnight before it. */
 .lrow{grid-template-columns:118px 1fr auto}
-.lrow .fx{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:9px;
-  font:600 11px/1 ui-monospace,monospace;color:var(--ink3)}
+.lrow .fx{display:flex;flex-wrap:wrap;gap:7px 16px;margin-top:10px;
+  font:600 11px/1.5 ui-monospace,monospace;color:var(--ink3)}
+/* The place list made every span a block. The readout needs them inline. */
+.lrow .fx, .lrow .fx span{display:inline}
+.lrow .fx{display:flex}
 .lrow .fx b{font-weight:700}
 .lrow .fx .dn{color:var(--sig)} .lrow .fx .up{color:var(--good)}
 .lnote{padding:15px 17px;background:var(--g1);border-top:1px solid var(--edge);
