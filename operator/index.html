@@ -761,6 +761,25 @@ footer{text-align:center;padding:44px 0 8px;color:var(--ink3);
 .cells .c .v u{text-decoration:none;font:500 11px/1 ui-monospace,monospace;color:var(--ink3);margin-left:3px}
 .cells .c .e{margin-top:6px;font-size:11px;color:var(--ink3);line-height:1.45}
 
+/* ═══ where the blocks are ═══ */
+.wgrid{display:grid;gap:1px;background:var(--edge);border:1px solid var(--edge);
+  border-radius:15px;overflow:hidden;margin-top:10px}
+.wrow{display:grid;grid-template-columns:72px 46px 86px 1fr;gap:14px;align-items:center;
+  background:var(--g2);padding:13px 17px;border-left:3px solid var(--z)}
+.wrow.nil{opacity:.52}
+.wrow .dt b{display:block;font:700 13px/1.2 -apple-system,sans-serif}
+.wrow .dt u{display:block;text-decoration:none;margin-top:3px;
+  font:500 10.5px/1 ui-monospace,monospace;color:var(--ink3)}
+.wrow .pips{display:flex;gap:4px}
+.wrow .pips i{width:11px;height:11px;border-radius:3px;background:var(--g1);
+  border:1px solid var(--edge)}
+.wrow .pips i.on{background:var(--z);border-color:transparent}
+.wrow .pips u{text-decoration:none;font:500 10px/1 ui-monospace,monospace;color:var(--ink3)}
+.wrow .gr{font:700 8.5px/1.3 ui-monospace,monospace;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--z)}
+.wrow .de{font-size:11.5px;line-height:1.5;color:var(--ink3);min-width:0}
+.wrow .de b{color:var(--ink2);font-weight:600}
+
 /* ═══ a reading placed against its reference band ═══ */
 .zkey{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
 .zkey span{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border-radius:999px;
@@ -1964,6 +1983,8 @@ function render(){
   </div>
 
   <div class="pane" id="p-cal">
+  ${paneWindows(TRENDS.windows)}
+
   <section class="step"><div class="ey">Ahead</div><h2>The week written</h2>
       <p>What the program says for the next seven days. Today is marked.</p></section>
   <div class="qgrid">${(TD.week_ahead||[]).map(x=>{
@@ -2155,6 +2176,7 @@ function locHist(TR){
    One renderer, two modes, so every chart on every tab reads the same way. */
 function axTick(v, unit){
   if(v==null) return "";
+  if(unit==="/mi") return mmss(v);
   if(unit==="h" && v>=1) return n1(v);
   return Math.abs(v)>=100 ? n0(v) : n1(v);
 }
@@ -2854,6 +2876,68 @@ const ROLE_ORDER=["H2F","NSCA","HS","VASA"];
 const ROLE_NAME={H2F:"US Army, H2F",NSCA:"NSCA",HS:"HyperSpeed",VASA:"VASA Fitness"};
 
 /* ── who they are ───────────────────────────────────────── */
+/* ── the windows ────────────────────────────────────────────────────
+   Where the blocks are, read off the weekday pattern in the record
+   rather than off a calendar. Room in the day is not the same as
+   attention, and the panel says so rather than implying a promise. */
+function paneWindows(W){
+  if(!W || !W.ok) return "";
+  const D = W.days_out||[], S = W.summary||{};
+  if(!D.length) return "";
+  const pips = n => n==null ? `<u>thin</u>`
+    : [0,1,2].map(i=>`<i class="${i<n?"on":""}"></i>`).join("");
+  return `<section class="step"><div class="ey">Capacity</div><h2>Where the blocks are</h2>
+    <p><b>${S.blocks}</b> blocks of room across the next ${W.days} days,
+      ${S.empty_days===1?"one day":"<b>"+S.empty_days+"</b> days"} with none.
+      The best of them is <b>${esc(S.best_day||"none")}</b>.
+      ${esc(W.caveat||"")}</p></section>
+  <div class="wgrid">${D.map(x=>{
+    const col = x.blocks>=3 ? "var(--z0)" : x.blocks===2 ? "var(--good)"
+              : x.blocks===1 ? "var(--mid)" : "var(--ink3)";
+    const rx = [x.run?`Run ${esc(x.run)}`:"", x.lift?esc(x.lift):""].filter(Boolean).join(" &middot; ");
+    return `<div class="wrow${x.blocks?"":" nil"}" style="--z:${col}">
+      <span class="dt"><b>${esc(x.dow)}</b><u>${esc(fmt(x.d,{day:"numeric",month:"short"}))}</u></span>
+      <span class="pips" title="One block is three hours">${pips(x.blocks)}</span>
+      <span class="gr">${esc(x.grade)}</span>
+      <span class="de">${x.room_h!=null?`<b>${n1(x.room_h)} h</b> room`:""}${
+        x.work_h!=null?` &middot; ${n1(x.work_h)} h work`:""}${
+        x.charge!=null?` &middot; charge ${n1(x.charge)}`:""}${rx?`<br>${rx}`:""}</span>
+    </div>`;}).join("")}</div>
+  <p class="bsub">${esc(W.basis||"")}</p>`;
+}
+
+/* ── exercise trends ────────────────────────────────────────────────
+   Pace is read off runs only and weighted by distance, so a hike or a
+   one-mile shakeout cannot move the line. Months where few runs carry
+   a pace say so, because an average of three is not a month. */
+function paneExTrends(E){
+  if(!E || !(E.months||[]).length) return "";
+  const M = E.months.map(m=>Object.assign({d:m.month}, m));
+  const T = E.totals||{}, K = E.by_kind||{};
+  const thin = M.filter(m=>m.runs>=4 && (m.paced||0) < m.runs/2).length;
+  const last = M[M.length-1]||{};
+  return `<section class="step"><div class="ey">Trends</div><h2>How the running has moved</h2>
+    <p><b>${T.runs}</b> entries and <b>${n1(T.miles)}</b> miles on foot since
+      ${esc(fmt(T.first,{day:"numeric",month:"long"}))}.
+      ${Object.keys(K).map(k=>`<b>${K[k].n}</b> ${esc(k)}${K[k].n===1?"":"s"}`).join(", ")}.
+      Pace averages <b>${mmss(T.pace_s)}</b> a mile across the
+      <b>${T.paced}</b> runs that carry one.</p></section>
+  <div class="trends">
+    ${tcard("Miles a month","var(--m-run)", n1(last.miles)+" mi",
+            sparkBars(M,"miles","var(--m-run)","mi"))}
+    ${tcard("Pace a month","var(--m-plan)", mmss(last.pace_s)+"/mi",
+            sparkLine(M,"pace_s","var(--m-plan)","/mi"))}
+    ${tcard("Runs a month","var(--m-batt)", (last.runs||0)+" runs",
+            sparkBars(M,"runs","var(--m-batt)","runs"))}
+    ${tcard("Longest a month","var(--m-work)", n1(last.longest)+" mi",
+            sparkBars(M,"longest","var(--m-work)","mi"))}
+  </div>
+  ${thin?`<div class="stale">${IC.warn}<p><b>${thin} month${thin===1?"":"s"} carry a pace
+    from under half their runs.</b> October has three paced runs out of twenty-two.
+    The line is drawn from what exists, so read those points as a sample rather than
+    as the month. Lower is faster.</p></div>`:""}`;
+}
+
 /* ── the colour code ────────────────────────────────────────────────
    Risk 0 sits above the longevity line, 3 is the clearest target and 4
    means a doctor, not a programme. No risk on file means no band, which
@@ -2993,6 +3077,8 @@ function paneBio(PR, M){
         || "no duration on file"}<br>
         ${esc(fmt(a.first,{day:"numeric",month:"short"}))} to ${esc(fmt(a.last,{day:"numeric",month:"short"}))}</div>
     </div>`).join("") || `<div class="acard"><div class="e">Nothing logged yet.</div></div>`}</div>
+
+  ${paneExTrends((TRENDS||{}).exercise)}
 
   ${vitalCards?`<section class="step"><div class="ey">Where you stand</div>
     <h2>Every live number, against its reference</h2>
