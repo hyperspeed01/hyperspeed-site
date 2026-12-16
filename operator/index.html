@@ -1624,8 +1624,8 @@ function render(){
 
   <div class="pane" id="p-run">
     <section class="step"><div class="ey">Running</div>
-      <h2 id="runhead">${RUNS.total?esc(n1(RUNS.total.miles)+" miles, "+RUNS.total.runs+" runs"):"Running"}</h2>
-      <p>Every run the record holds, from ${esc(fmt(RUNS.total&&RUNS.total.first,{day:"numeric",month:"long",year:"numeric"})||"the beginning")}.</p></section>
+      <h2 id="runhead">${RUNS.total?esc(n1(RUNS.total.miles)+" miles on foot, "+RUNS.total.runs+" outings"):"Running"}</h2>
+      <p>Every mile on foot the record holds, runs, hikes and rucks, from ${esc(fmt(RUNS.total&&RUNS.total.first,{day:"numeric",month:"long",year:"numeric"})||"the beginning")}.</p></section>
     <div id="rundslot">${RUND.buckets?paneRunTop(RUND,RUNS.total):'<div class="card sk" style="height:300px"></div>'}</div>
     <section class="step"><div class="ey">Month by month</div><h2>The year in runs</h2></section>
     <div id="runslot">${RUNS.by_month?runs():'<div class="card sk" style="height:260px"></div>'}</div>
@@ -1915,14 +1915,6 @@ function paneToday(TD, RD, RDon, firing, heading, fl){
     </div>
   </div>
 
-  <section class="step"><div class="ey">Today</div><h2>What you tapped in</h2></section>
-  <div class="vitals">
-    ${vitRow(IC.sleep, RD.sleep_hours!=null?hm(RD.sleep_hours):"--","Slept")}
-    ${vitRow(IC.work,  RD.hours!=null?n1(RD.hours)+" h":"--","Worked")}
-    ${vitRow(IC.run,   RD.miles!=null?n1(RD.miles)+" mi":"none","Ran")}
-    ${vitRow(IC.user,  RD.readiness_own!=null?n0(RD.readiness_own):"--","You said")}
-  </div>
-
   <section class="step"><div class="ey">Seven days</div><h2>Where the week stands</h2>
     <p>This week started ${esc(fmt((TR.this_week||{}).from,{weekday:"long",day:"numeric",month:"long"}))}.</p></section>
   <div class="vitals">
@@ -2038,6 +2030,15 @@ function flowRecord(r){
   if(r.battery!=null) rows.push([IC.bolt, n1(r.battery)+" battery",
     r.battery_on && r.battery_on!==TODAY ? "Last reading, "+fmt(r.battery_on,{day:"numeric",month:"short"}) : "Today"]);
   if(r.sleep_hours!=null) rows.push([IC.sleep, hm(r.sleep_hours), "Slept"]);
+  /* What yesterday actually cost, not just what it is called. */
+  rows.push([IC.run,
+    r.ran_yesterday ? n1(r.ran_yesterday)+" mi" : "No miles",
+    "On foot yesterday"]);
+  if(r.moved_yesterday_min){
+    const did=(r.did_yesterday||[]).filter(a=>a.minutes).map(a=>
+      esc(a.label||a.kind)+" "+n0(a.minutes)+" min").join(", ");
+    rows.push([IC.bolt, hm(r.moved_yesterday_min/60), "Training time yesterday"+(did?" · "+did:"")]);
+  }
   if(r.work_yesterday!=null) rows.push([IC.work, n1(r.work_yesterday)+" h", "Worked yesterday"]);
   if(r.pain!=null) rows.push([IC.warn, n0(r.pain)+" of 10"+(r.pain_site?", "+r.pain_site:""), "Pain"]);
   if(r.acwr!=null) rows.push([IC.run, n1(r.acwr), "Seven days against four weeks"]);
@@ -2167,9 +2168,14 @@ function paneRunTop(R, T){
   const fast=T&&T.fastest;
   return `<div class="hero">
     <div class="n">${n1(C.miles)}<u>miles</u></div>
-    <div class="s"><b>${C.runs}</b> runs on the record.
+    <div class="s"><b>${C.only_runs!=null?C.only_runs:C.runs}</b> runs${
+      (R.by_kind&&(R.by_kind.hike||R.by_kind.ruck))
+        ? ", plus "+[R.by_kind.hike?R.by_kind.hike.n+" hike"+(R.by_kind.hike.n===1?"":"s"):"",
+             R.by_kind.ruck?R.by_kind.ruck.n+" ruck"+(R.by_kind.ruck.n===1?"":"s"):""]
+            .filter(Boolean).join(" and ")+". Every mile on foot counts."
+        : " on the record."}
       ${T?`<b>${n1(T.per_week)}</b> miles a week, <b>${n1(T.per_month)}</b> a month,
-        averaging <b>${n1(T.avg)}</b> miles a run. Longest <b>${n1(T.longest)}</b>.`:""}
+        averaging <b>${n1(T.avg)}</b> miles an outing. Longest <b>${n1(T.longest)}</b>.`:""}
       ${fast?`Fastest <b>${mmss(fast.pace_s)}</b> a mile over ${n1(fast.mi)} on
         ${esc(fmt(fast.d,{day:"numeric",month:"long"}))}.`:""}</div>
   </div>
@@ -2184,7 +2190,7 @@ function paneRunTop(R, T){
       the shape of it is right here.</p></section>
   ${barRows(B.map(b=>({k:b.band.replace(/ mi.*/,"").replace("Under ","<").replace(" and up","+"),
       v:b.miles, col:"var(--run)", wide:true,
-      lab:n1(b.miles)+" mi", sub:b.runs+" runs"+(b.pace_s?" &middot; "+mmss(b.pace_s)+"/mi":"")})))}
+      lab:n1(b.miles)+" mi", sub:b.runs+" outings"+(b.pace_s?" &middot; "+mmss(b.pace_s)+"/mi":"")})))}
 
   <section class="step"><div class="ey">Trends</div><h2>Mileage and pace</h2>
     <p>Twenty six weeks of mileage, and pace month by month over the
@@ -2240,7 +2246,10 @@ function runRows(){
   return `<div class="rtab"><div class="hd"><span>Date</span><span>Distance</span><span>Time</span>
       <span>Pace</span><span class="bar"></span></div>
     ${shown.map(r=>`<div class="r">
-      <span class="dt">${esc(fmt(r.d,{weekday:"short",day:"numeric",month:"short"}))}</span>
+      <span class="dt">${esc(fmt(r.d,{weekday:"short",day:"numeric",month:"short"}))}${
+        r.kind && r.kind!=="run" ? `<em style="font-style:normal;display:block;margin-top:3px;
+          font:700 8px/1 ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;
+          color:var(--brass)">${esc(r.kind)}</em>` : ""}</span>
       <span class="mi">${n1(r.mi)}<u style="text-decoration:none;font-size:10px;color:var(--ink3)"> mi</u></span>
       <span class="tm">${hms(r.secs)}</span>
       <span class="pc">${r.pace_s?mmss(r.pace_s):"--"}${r.pace_s&&r.pace_derived?`<em>est</em>`:""}</span>
@@ -2613,7 +2622,7 @@ async function boot(){
   if(rv&&rv.by_month){
     RUNS=rv; $("runslot").innerHTML=runs();
     const rh=$("runhead");
-    if(rh&&RUNS.total) rh.textContent=n1(RUNS.total.miles)+" miles, "+RUNS.total.runs+" runs";
+    if(rh&&RUNS.total) rh.textContent=n1(RUNS.total.miles)+" miles on foot, "+RUNS.total.runs+" outings";
   } else $("runslot").innerHTML="";
   if(cv&&cv.days){CAL=cv; $("calslot").innerHTML=calendar(); paintPlan();}
   else $("calslot").innerHTML=`<div class="card fail"><p>The calendar did not load.</p>
