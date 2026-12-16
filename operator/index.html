@@ -761,6 +761,62 @@ footer{text-align:center;padding:44px 0 8px;color:var(--ink3);
 .cells .c .v u{text-decoration:none;font:500 11px/1 ui-monospace,monospace;color:var(--ink3);margin-left:3px}
 .cells .c .e{margin-top:6px;font-size:11px;color:var(--ink3);line-height:1.45}
 
+/* ═══ a reading placed against its reference band ═══ */
+.zkey{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.zkey span{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border-radius:999px;
+  background:var(--g2);border:1px solid var(--edge);
+  font:600 11px/1 -apple-system,sans-serif;color:var(--ink2)}
+.zkey i{width:8px;height:8px;border-radius:50%;flex:none}
+
+.zgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin-top:10px}
+.zc{position:relative;padding:16px 18px 15px;border-radius:16px;background:var(--glass2);
+  border:1px solid var(--edge);backdrop-filter:var(--blur);overflow:hidden}
+.zc:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--z)}
+.zc .k{font:700 8.5px/1 ui-monospace,monospace;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ink3)}
+.zc .v{margin-top:11px;font:800 25px/1 -apple-system,sans-serif;letter-spacing:-.04em}
+.zc .v u{text-decoration:none;font:500 11.5px/1 ui-monospace,monospace;
+  color:var(--ink3);margin-left:4px}
+.zc .cat{margin-top:10px;display:inline-flex;align-items:center;gap:7px;
+  font:700 12.5px/1.3 -apple-system,sans-serif;color:var(--z)}
+.zc .cat i{width:8px;height:8px;border-radius:50%;background:var(--z);flex:none}
+.zc .meter{margin-top:13px;height:7px;border-radius:4px;background:var(--g1);
+  border:1px solid var(--edge);position:relative}
+.zc .meter i{position:absolute;top:0;bottom:0;left:0;right:0;border-radius:3px;
+  background:var(--z);opacity:.45}
+.zc .meter b{position:absolute;top:-4px;width:2px;height:15px;border-radius:1px;
+  background:var(--ink);box-shadow:0 0 0 2px var(--bg2)}
+.zc .rng{margin-top:8px;display:flex;justify-content:space-between;gap:10px;
+  font:500 10.5px/1.4 ui-monospace,monospace;color:var(--ink3)}
+.zc .e{margin-top:10px;font-size:11.5px;line-height:1.55;color:var(--ink3)}
+.zc .e b{color:var(--ink2);font-weight:600}
+.zc .warn{margin-top:9px;font:600 11px/1.5 -apple-system,sans-serif;color:var(--mid)}
+
+.zhead{display:flex;align-items:center;gap:10px;margin:20px 0 0;
+  font:700 9px/1 ui-monospace,monospace;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--ink3)}
+.zhead:after{content:"";flex:1;height:1px;background:var(--edge)}
+.ztest{display:grid;gap:1px;background:var(--edge);border:1px solid var(--edge);
+  border-radius:15px;overflow:hidden;margin-top:10px}
+.ztest .r{display:grid;grid-template-columns:9px 1fr auto;gap:13px;align-items:center;
+  background:var(--g2);padding:14px 17px}
+.ztest .r.sup{opacity:.48}
+.ztest .dotz{width:9px;height:9px;border-radius:50%;background:var(--z)}
+.ztest .b{min-width:0}
+.ztest .b strong{display:block;font:700 14px/1.35 -apple-system,sans-serif}
+.ztest .b strong u{text-decoration:none;font:500 11px/1 ui-monospace,monospace;
+  color:var(--ink3);margin-left:4px}
+.ztest .b > span{display:block;margin-top:5px;font-size:11.5px;color:var(--ink3);line-height:1.5}
+.ztest .b em{font-style:normal;color:var(--z);font-weight:600}
+.ztest .rt{text-align:right;white-space:nowrap}
+.ztest .rt .d{font:600 12px/1 ui-monospace,monospace;color:var(--ink2)}
+.ztest .rt .g{margin-top:6px;font:500 10px/1 ui-monospace,monospace;color:var(--ink3)}
+.chip{display:inline-block;padding:3px 7px;border-radius:5px;margin-left:6px;
+  font:700 8.5px/1.4 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;
+  background:var(--g1);border:1px solid var(--edge);color:var(--ink3);vertical-align:1px}
+.chip.ok{color:var(--good);border-color:color-mix(in srgb,var(--good) 38%,transparent)}
+.chip.no{color:var(--mid);border-color:color-mix(in srgb,var(--mid) 38%,transparent)}
+
 /* ═══ a labelled bar row, used for months, days and bands ══ */
 .barset{display:grid;gap:7px;margin-top:10px}
 .brow{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center}
@@ -829,6 +885,8 @@ footer{text-align:center;padding:44px 0 8px;color:var(--ink3);
   --band:color-mix(in srgb,var(--brass) 6%,var(--g2));
   --m-batt:var(--good); --m-run:var(--run);  --m-work:var(--work);
   --m-sleep:var(--sleep); --m-plan:var(--brass); --m-rec:var(--mid);
+  /* the band colour code: 0 above the line, 3 the clearest target, 4 clearance */
+  --z0:#5e90b5; --z1:var(--good); --z2:var(--mid); --z3:var(--sig); --z4:#9b7ec4;
 }
 
 /* A section starts. It does not merely continue. */
@@ -2796,6 +2854,40 @@ const ROLE_ORDER=["H2F","NSCA","HS","VASA"];
 const ROLE_NAME={H2F:"US Army, H2F",NSCA:"NSCA",HS:"HyperSpeed",VASA:"VASA Fitness"};
 
 /* ── who they are ───────────────────────────────────────── */
+/* ── the colour code ────────────────────────────────────────────────
+   Risk 0 sits above the longevity line, 3 is the clearest target and 4
+   means a doctor, not a programme. No risk on file means no band, which
+   is a different thing from a good one. */
+const ZCOL=["var(--z0)","var(--z1)","var(--z2)","var(--z3)","var(--z4)"];
+const ZLAB=["Above the line","Strong","Building","Act on this","Needs clearance"];
+function zcol(r){ return (r==null) ? "var(--ink3)" : ZCOL[Math.max(0,Math.min(4,r))]; }
+/* Numbers in a band are printed as written, not rounded into agreement. */
+function zn(v){
+  if(v==null) return "";
+  const x=Number(v); if(!isFinite(x)) return esc(String(v));
+  return (Math.abs(x)>=1000) ? n0(x) : (Math.round(x*100)/100).toString();
+}
+/* The reading placed inside its own band, with the band's edges named.
+   An open-topped band has no right edge to measure against, so the mark
+   sits near the end rather than pretending to a position. */
+function zmeter(v, lo, hi){
+  if(v==null || lo==null) return "";
+  const open = (hi==null), span = open ? 0 : (Number(hi)-Number(lo));
+  let p = open ? 88 : (span>0 ? ((Number(v)-Number(lo))/span)*100 : 50);
+  p = Math.max(3, Math.min(97, p));
+  return `<div class="meter"><i></i><b style="left:calc(${p.toFixed(1)}% - 1px)"></b></div>
+    <div class="rng"><span>${zn(lo)}</span><span>${open?"and up":zn(hi)}</span></div>`;
+}
+/* How old a reading is, said plainly. */
+function zage(d){
+  if(d==null) return "";
+  if(d<=1) return "today";
+  if(d<45) return d+" days ago";
+  if(d<400) return Math.round(d/30.4)+" months ago";
+  return (Math.round(d/36.5)/10)+" years ago";
+}
+const ZORD=["Aerobic","Cardiac","Body comp","Strength","Function","Movement","Foot","Field","Pace","Other"];
+
 function paneBio(PR, M){
   const PF = PROF || {};
   const ht = PR.height_in ? Math.floor(PR.height_in/12)+"' "+(PR.height_in%12)+'"' : null;
@@ -2816,6 +2908,57 @@ function paneBio(PR, M){
   const W = PF.whoop||{}, WS = PF.whoop_span||{};
   const stale = W.stale_days!=null && W.stale_days > 3;
   const MS = PF.measurements||[], TS = PF.tests||[];
+  const VT = PF.vitals||[], ZK = PF.zones||[], TSP = PF.test_span||{};
+
+  /* One card per live reading, each against the band for this age and sex. */
+  const vitalCards = VT.map(v=>{
+    const b=v.band||{}, col=zcol(b.risk), st=(v.stale_days!=null && v.stale_days>7);
+    return `<div class="zc" style="--z:${col}">
+      <div class="k">${esc(v.name)}</div>
+      <div class="v">${zn(v.value)}${v.unit?`<u>${esc(v.unit)}</u>`:""}</div>
+      ${b.category?`<div class="cat"><i></i>${esc(b.category)}</div>`:""}
+      ${zmeter(v.value, b.lo, b.hi)}
+      <div class="e">${esc(v.window||"")}${v.source?` &middot; <b>${esc(v.source)}</b>`:""}${
+        b.basis?`<br>Band from ${esc(b.basis)}`:""}</div>
+      ${v.note?`<div class="e">${esc(v.note)}</div>`:""}
+      ${st?`<div class="warn">This reading was last updated ${esc(zage(v.stale_days))}</div>`:""}
+    </div>`;
+  }).join("");
+
+  /* Tests, grouped by the station they were taken at. */
+  const byStation={};
+  TS.forEach(t=>{ const s=t.station||"Other"; (byStation[s]=byStation[s]||[]).push(t); });
+  const stationOrder=Object.keys(byStation).sort((a,b)=>{
+    const ia=ZORD.indexOf(a), ib=ZORD.indexOf(b);
+    return (ia<0?99:ia)-(ib<0?99:ib) || a.localeCompare(b); });
+  const testBlocks=stationOrder.map(s=>`<div class="zhead">${esc(s)}</div>
+    <div class="ztest">${byStation[s].map(t=>{
+      const col=zcol(t.risk);
+      const bits=[];
+      if(t.category) bits.push(`<em>${esc(t.category)}</em>`);
+      if(t.lo!=null) bits.push(`band ${zn(t.lo)}${t.hi!=null?" to "+zn(t.hi):" and up"}`);
+      if(t.device) bits.push(esc(t.device));
+      else if(t.facility) bits.push(esc(t.facility));
+      const dis = t.disagrees
+        ? `<br>${esc(t.facility||"The facility")} called this ${esc(t.source_zone||"a different zone")}.
+           Against our band it reads ${esc(t.category)}.`
+        : "";
+      return `<div class="r${t.superseded?" sup":""}" style="--z:${col}">
+        <span class="dotz"></span>
+        <span class="b"><strong>${esc(t.name||t.code)}${
+            t.value!=null?`<u>${esc(String(t.value))}${t.unit?" "+esc(t.unit):""}</u>`:""}${
+            t.superseded?`<span class="chip">superseded</span>`:""}${
+            t.verified?`<span class="chip ok">verified</span>`:`<span class="chip no">unverified</span>`}</strong>
+          <span>${bits.join(" &middot; ")}${dis}${t.note?`<br>${esc(t.note)}`:""}</span></span>
+        <span class="rt"><span class="d">${esc(fmt(t.on,{day:"numeric",month:"short",year:"numeric"}))}</span>
+          <span class="g">${esc(zage(t.age_days))}</span></span>
+      </div>`;
+    }).join("")}</div>`).join("");
+
+  const zoneKey = ZK.length
+    ? `<div class="zkey">${ZK.map(z=>`<span title="${esc(z.meaning||"")}">
+        <i style="background:${zcol(z.risk)}"></i>${esc(ZLAB[z.risk]||z.code)}</span>`).join("")}</div>`
+    : "";
 
   const whoopCells = [
     ["Recovery", W.recovery, "", "Average of the device's own daily score"],
@@ -2851,6 +2994,15 @@ function paneBio(PR, M){
         ${esc(fmt(a.first,{day:"numeric",month:"short"}))} to ${esc(fmt(a.last,{day:"numeric",month:"short"}))}</div>
     </div>`).join("") || `<div class="acard"><div class="e">Nothing logged yet.</div></div>`}</div>
 
+  ${vitalCards?`<section class="step"><div class="ey">Where you stand</div>
+    <h2>Every live number, against its reference</h2>
+    <p>Each reading below is placed inside the band published for a ${esc(String(PR.sex||"male").toLowerCase())}
+      of ${PR.age||"this age"}. The colour is the risk that band carries, not a grade. The mark on the
+      bar is where the reading sits inside its own band, and the two numbers under it are the band's edges.</p>
+    </section>
+  <div class="zgrid">${vitalCards}</div>
+  ${zoneKey}`:""}
+
   <section class="step"><div class="ey">Biometrics</div><h2>What the device has measured</h2>
     <p>${W.rows
       ? `Averaged over the last ${W.rows} nights the device sent, ${esc(fmt(W.from,{day:"numeric",month:"short"}))}
@@ -2867,24 +3019,30 @@ function paneBio(PR, M){
       <div class="e">${esc(why)}</div></div>`).join("")}</div>`:""}
 
   <section class="step"><div class="ey">Testing</div><h2>Measured, not reported</h2>
-    <p>Anything taken in a room with a tape, a scale or a protocol, as opposed to
-      worn or typed. This is where a vertical jump, a body composition, a VO2 or a
-      lift number goes.</p></section>
-  ${(MS.length||TS.length)?`<div class="jobs2">${
-    TS.map(t=>`<div class="r"><span class="tagc" style="background:var(--m-plan)">${esc(t.code)}</span>
-      <span class="b"><b>${esc(t.value||"--")}</b><span>${esc(t.facility||"No facility on file")}${
-        t.by?" &middot; "+esc(t.by):""}</span></span>
-      <span class="h" style="font-size:14px">${esc(fmt(t.on,{day:"numeric",month:"short",year:"numeric"}))}</span>
-      <span class="n">${t.verified?"verified":"unverified"}</span></div>`).join("")}${
-    MS.map(m=>`<div class="r"><span class="tagc" style="background:var(--m-rec)">${esc(String(m.metric).slice(0,4))}</span>
+    <p>${TSP.rows
+      ? `<b>${TSP.rows}</b> results on file across <b>${TSP.stations}</b> stations,
+         ${esc(fmt(TSP.first,{day:"numeric",month:"short",year:"numeric"}))} to
+         ${esc(fmt(TSP.last,{day:"numeric",month:"short",year:"numeric"}))}.
+         <b>${TSP.banded}</b> of them have a reference band to be read against. The rest are
+         context: a number worth holding that no published band covers.`
+      : "Anything taken in a room with a tape, a scale or a protocol, as opposed to worn or typed."}</p>
+    </section>
+  ${TS.length?`${testBlocks}
+    <div class="stale">${IC.warn}<p><b>Two devices are never trended together.</b>
+      The body composition of record is the InBody of 10 October. The ShapeScale read of
+      14 August is kept because it happened, marked superseded, and is not drawn on any
+      line next to it. The Sisu battery is unverified by design: it fires no flag and sets
+      no band of record.</p></div>`
+   :`<div class="card pad"><p><b>Nothing tested yet.</b> The tables are built and empty.
+      Height and weight above are stated, not measured, which is why they sit in the
+      record rather than here.</p></div>`}
+  ${MS.length?`<div class="zhead">Also on the record</div>
+    <div class="jobs2">${MS.map(m=>`<div class="r">
+      <span class="tagc" style="background:var(--m-rec)">${esc(String(m.metric).slice(0,4))}</span>
       <span class="b"><b>${esc(m.value||"--")}${m.unit?" "+esc(m.unit):""}</b>
         <span>${esc(m.metric)}${m.facility?" &middot; "+esc(m.facility):""}</span></span>
       <span class="h" style="font-size:14px">${esc(fmt(m.on,{day:"numeric",month:"short",year:"numeric"}))}</span>
-      <span class="n">${m.verified?"verified":"unverified"}</span></div>`).join("")}</div>`
-   :`<div class="card pad"><p><b>Nothing tested yet.</b> The tables are built and empty.
-      Height and weight above are stated, not measured, which is why they sit in the
-      record rather than here. The first real entry should probably be a body
-      composition and a vertical, since both are cheap and both move.</p></div>`}
+      <span class="n">${m.verified?"verified":"unverified"}</span></div>`).join("")}</div>`:""}
 
   <section class="step"><div class="ey">History</div><h2>Conditions, in order</h2>
     <p>What the engine reads when it decides whether a session is an automatic yes.
