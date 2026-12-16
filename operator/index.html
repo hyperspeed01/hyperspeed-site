@@ -745,6 +745,78 @@ footer{text-align:center;padding:44px 0 8px;color:var(--ink3);
 .tev p{margin:9px 0 0 36px;font-size:12.5px;line-height:1.6;color:var(--ink3)}
 .tev .when{margin:5px 0 0 36px;font:700 9px/1 ui-monospace,monospace;letter-spacing:.12em;
   text-transform:uppercase;color:var(--ink3)}
+
+/* ═══ the big number, and the cells under it ═══════════════ */
+.hero{background:var(--g2);border:1px solid var(--edge);border-radius:18px;padding:22px 24px;margin-top:10px}
+.hero .n{font:800 46px/1 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:-.045em}
+.hero .n u{text-decoration:none;font:600 17px/1 ui-monospace,monospace;color:var(--ink3);margin-left:6px}
+.hero .s{margin-top:9px;font-size:13.5px;color:var(--ink3);line-height:1.6}
+.hero .s b{color:var(--ink2);font-weight:600}
+.cells{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:1px;
+  background:var(--edge);border:1px solid var(--edge);border-radius:15px;overflow:hidden;margin-top:10px}
+.cells .c{background:var(--g2);padding:14px 16px}
+.cells .c .k{font:700 8.5px/1 ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+.cells .c .v{margin-top:9px;font:800 21px/1 -apple-system,sans-serif;letter-spacing:-.035em}
+.cells .c .v u{text-decoration:none;font:500 11px/1 ui-monospace,monospace;color:var(--ink3);margin-left:3px}
+.cells .c .e{margin-top:6px;font-size:11px;color:var(--ink3);line-height:1.45}
+
+/* ═══ a labelled bar row, used for months, days and bands ══ */
+.barset{display:grid;gap:7px;margin-top:10px}
+.brow{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center}
+.brow .k{font:700 9.5px/1 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+.brow .t{height:19px;border-radius:5px;background:var(--g1);border:1px solid var(--edge);overflow:hidden}
+.brow .t i{display:block;height:100%;border-radius:4px}
+.brow .v{font:700 12.5px/1 ui-monospace,monospace;color:var(--ink2);white-space:nowrap;text-align:right}
+.brow .v span{color:var(--ink3);font-weight:500;margin-left:7px}
+.brow.now .k{color:var(--brass)}
+.brow.wide{grid-template-columns:108px 1fr auto}
+
+/* ═══ the last seven days, each one opened up ══════════════ */
+.d7{border:1px solid var(--edge);border-radius:15px;overflow:hidden;margin-top:10px}
+.d7 .r{display:grid;grid-template-columns:96px 1fr 140px;gap:14px;align-items:center;
+  background:var(--g2);padding:13px 17px;border-top:1px solid var(--edge)}
+.d7 .r:first-child{border-top:0}
+.d7 .r.now{background:color-mix(in srgb,var(--brass) 7%,var(--g2))}
+.d7 .r .dt{font:700 11px/1.5 ui-monospace,monospace;letter-spacing:.06em;color:var(--ink3)}
+.d7 .r .dt b{display:block;color:var(--ink);font-size:13px;letter-spacing:-.01em}
+.d7 .seg{display:flex;height:22px;border-radius:6px;overflow:hidden;background:var(--g1);
+  border:1px solid var(--edge)}
+.d7 .seg i{display:block;height:100%}
+.d7 .seg i+i{border-left:1px solid var(--bg)}
+.d7 .r .h{text-align:right;font:700 15px/1 ui-monospace,monospace}
+.d7 .r .h span{display:block;margin-top:5px;font:500 10.5px/1.5 ui-monospace,monospace;color:var(--ink3)}
+.legend{display:flex;flex-wrap:wrap;gap:7px 16px;margin-top:11px;font-size:11.5px;color:var(--ink3)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+/* ═══ the run table, with its filters ══════════════════════ */
+.filters{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.filters button{background:var(--g2);border:1px solid var(--edge);color:var(--ink2);
+  border-radius:999px;padding:8px 14px;cursor:pointer;
+  font:700 9.5px/1 ui-monospace,monospace;letter-spacing:.11em;text-transform:uppercase}
+.filters button:hover{border-color:var(--edge2);color:var(--ink)}
+.filters button.on{background:color-mix(in srgb,var(--brass) 16%,transparent);
+  border-color:color-mix(in srgb,var(--brass) 50%,transparent);color:var(--brass)}
+.rtab{border:1px solid var(--edge);border-radius:15px;overflow:hidden;margin-top:10px}
+.rtab .hd,.rtab .r{display:grid;grid-template-columns:116px 78px 84px 88px 1fr;gap:12px;
+  align-items:center;padding:12px 17px}
+.rtab .hd{background:var(--g1);font:700 8.5px/1 ui-monospace,monospace;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ink3)}
+.rtab .r{background:var(--g2);border-top:1px solid var(--edge)}
+.rtab .r .dt{font:600 13px/1 -apple-system,sans-serif}
+.rtab .r .mi{font:700 14px/1 ui-monospace,monospace}
+.rtab .r .tm,.rtab .r .pc{font:500 13px/1 ui-monospace,monospace;color:var(--ink2)}
+.rtab .r .pc em{font-style:normal;color:var(--ink3);font-size:10.5px;margin-left:5px}
+.rtab .r .bar{height:8px;border-radius:999px;background:var(--g1);border:1px solid var(--edge);overflow:hidden}
+.rtab .r .bar i{display:block;height:100%;border-radius:999px;background:var(--run)}
+.rmore{width:100%;margin-top:10px;background:var(--g2);border:1px solid var(--edge);
+  color:var(--ink2);border-radius:13px;padding:14px;cursor:pointer;
+  font:700 9.5px/1 ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
+.rmore:hover{border-color:var(--edge2);color:var(--ink)}
+@media(max-width:760px){
+  .rtab .hd,.rtab .r{grid-template-columns:1fr 62px 70px 74px}
+  .rtab .hd .bar,.rtab .r .bar{display:none}
+  .d7 .r{grid-template-columns:78px 1fr 96px}
+}
 </style>
 </head>
 <body>
@@ -772,7 +844,7 @@ footer{text-align:center;padding:44px 0 8px;color:var(--ink3);
 const SB="https://lhjiczwpffxrfsscwtqx.supabase.co",
       KEY="sb_publishable_O8nIVHcxss0kmE3U0rnN1A_FSBHOSha",
       TOK=new URLSearchParams(location.search).get("k");
-let P={},SER={},RUNS={},CAL={},META={},MO=null,TD={},TRENDS={};
+let P={},SER={},RUNS={},CAL={},META={},MO=null,TD={},TRENDS={},WORK={},RUND={};
 /* The real calendar date. The record's most recent row is a different thing
    and the two must never be confused: before you log, they are a day apart. */
 const TODAY=(()=>{const d=new Date();
@@ -1534,7 +1606,9 @@ function render(){
   </div>
 
   <div class="pane" id="p-work">
-    <section class="step"><div class="ey">Work</div><h2>Where the hours went</h2>
+    <div id="workslot">${WORK.totals?paneWorkTop(WORK):'<div class="card sk" style="height:300px"></div>'}</div>
+
+    <section class="step"><div class="ey">Last seven days</div><h2>Where the hours went</h2>
       <p>The last seven days averaged <b>${avgWorkDay!=null?n1(avgWorkDay):"--"} hours a day</b>,
         ${n1(w.work_hours)} in total.
         ${dm.ideal_lo?`Your occupational band is ${n0(dm.ideal_lo)} to ${n0(dm.ideal_hi)} hours a week,
@@ -1552,6 +1626,8 @@ function render(){
     <section class="step"><div class="ey">Running</div>
       <h2 id="runhead">${RUNS.total?esc(n1(RUNS.total.miles)+" miles, "+RUNS.total.runs+" runs"):"Running"}</h2>
       <p>Every run the record holds, from ${esc(fmt(RUNS.total&&RUNS.total.first,{day:"numeric",month:"long",year:"numeric"})||"the beginning")}.</p></section>
+    <div id="rundslot">${RUND.buckets?paneRunTop(RUND,RUNS.total):'<div class="card sk" style="height:300px"></div>'}</div>
+    <section class="step"><div class="ey">Month by month</div><h2>The year in runs</h2></section>
     <div id="runslot">${RUNS.by_month?runs():'<div class="card sk" style="height:260px"></div>'}</div>
   </div>
 
@@ -1987,6 +2063,209 @@ function recordTxt(r){
   return bits.join("<br>")||"Nothing logged yet.";
 }
 
+/* ── work, the whole year ───────────────────────────────────
+   The seven day view was the only thing here. The year was in the database the
+   whole time and never on the page. */
+const ROLE_COL={H2F:"var(--work)",NSCA:"var(--mid)",HS:"var(--sleep)",
+                VASA:"var(--sig)",UNSPLIT:"var(--ink3)"};
+function mmss(s){ if(s==null) return "--"; s=Math.round(s);
+  return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); }
+function hms(s){ if(s==null) return "--"; s=Math.round(s);
+  const h=Math.floor(s/3600), m=Math.floor((s%3600)/60), x=s%60;
+  return h ? h+":"+String(m).padStart(2,"0")+":"+String(x).padStart(2,"0")
+           : m+":"+String(x).padStart(2,"0"); }
+/* One bar per row, all scaled to the same maximum so the eye can compare them. */
+function barRows(rows){
+  const mx=Math.max(1,...rows.map(r=>Number(r.v)||0));
+  return `<div class="barset">${rows.map(r=>`<div class="brow${r.now?" now":""}${r.wide?" wide":""}">
+    <span class="k">${esc(r.k)}</span>
+    <span class="t"><i style="width:${((Number(r.v)||0)/mx*100).toFixed(1)}%;
+      background:${r.col||"var(--work)"};opacity:${r.now?1:.78}"></i></span>
+    <span class="v">${esc(r.lab)}${r.sub?`<span>${esc(r.sub)}</span>`:""}</span></div>`).join("")}</div>`;
+}
+function paneWorkTop(W){
+  if(!W || !W.totals) return `<div class="card sk" style="height:260px"></div>`;
+  const T=W.totals, MO=W.by_month||[], DW=W.by_dow||[], BR=W.by_role||{}, L7=W.last7||[];
+  const thisMo=(W.today||"").slice(0,7);
+  const roleRows=Object.keys(BR).sort((a,b)=>BR[b]-BR[a]).map(k=>({
+    k, v:BR[k], col:ROLE_COL[k]||"var(--brass)", wide:true,
+    lab:n1(BR[k])+" h",
+    sub:ROLE_NAME[k]||(k==="UNSPLIT"?"Filed without a role":"")}));
+  const mxDay=Math.max(1,...L7.map(x=>Number(x.hours)||0));
+  const roleKeys=[...new Set(L7.flatMap(x=>Object.keys(x.by_role||{})))];
+
+  return `<section class="step"><div class="ey">${W.year}</div><h2>The year on the clock</h2>
+    <p>Every hour the record holds for ${W.year}, from ${esc(fmt(W.from,{day:"numeric",month:"long"}))}
+      to ${esc(fmt(W.to,{day:"numeric",month:"long"}))}.</p></section>
+  <div class="hero">
+    <div class="n">${n1(T.hours)}<u>hours</u></div>
+    <div class="s">Across <b>${T.days_worked}</b> working days out of <b>${T.days_logged}</b> on the record.
+      That is <b>${n1(T.avg_working_day)} hours</b> on a day you worked, and <b>${n1(T.avg_week)} hours</b>
+      a week averaged over the whole year including the days off.</div>
+  </div>
+  <div class="cells">
+    <div class="c"><div class="k">Working days</div><div class="v">${T.days_worked}</div>
+      <div class="e">Days with an hour or more filed</div></div>
+    <div class="c"><div class="k">Days off</div><div class="v">${T.days_off}</div>
+      <div class="e">Nothing filed, paid or unpaid</div></div>
+    <div class="c"><div class="k">Average day</div><div class="v">${n1(T.avg_working_day)}<u>h</u></div>
+      <div class="e">On the days you worked</div></div>
+    <div class="c"><div class="k">Average week</div><div class="v">${n1(T.avg_week)}<u>h</u></div>
+      <div class="e">Over ${n1(T.weeks)} weeks</div></div>
+    <div class="c"><div class="k">Longest day</div><div class="v">${n1(T.longest_day)}<u>h</u></div>
+      <div class="e">The heaviest single day filed</div></div>
+    <div class="c"><div class="k">Sixteen and over</div><div class="v">${T.days_16_plus}</div>
+      <div class="e">The band that costs the next battery</div></div>
+    <div class="c"><div class="k">Twelve and over</div><div class="v">${T.days_12_plus}</div>
+      <div class="e">Long days, not yet extreme</div></div>
+  </div>
+
+  <section class="step"><div class="ey">Month by month</div><h2>Where the year went</h2></section>
+  ${barRows(MO.map(m=>({k:m.label, v:m.hours, now:m.mo===thisMo,
+      lab:n1(m.hours)+" h", sub:m.days?m.days+" days":"no days"})))}
+
+  <section class="step"><div class="ey">Shape of the week</div><h2>Which days carry it</h2>
+    <p>Every ${W.year} day of the week, totalled. The average counts the days off as zero,
+      so it is what a given weekday is really worth.</p></section>
+  ${barRows(DW.map(w=>({k:w.label, v:w.hours,
+      lab:n1(w.hours)+" h", sub:n1(w.avg)+" h average"})))}
+
+  <section class="step"><div class="ey">By employer</div><h2>Who the hours belong to</h2>
+    <p>${W.role_map_from
+        ? `The role split starts ${esc(fmt(W.role_map_from,{day:"numeric",month:"long"}))}, when the log
+           began asking which job. ${n1(W.role_hours)} of the year's ${n1(T.hours)} hours carry a role.`
+        : "No role split on the record yet."}</p></section>
+  ${roleRows.length?barRows(roleRows):`<div class="card pad"><p>Nothing split by role yet.</p></div>`}
+
+  <section class="step"><div class="ey">Last seven days</div><h2>Day by day, broken out</h2>
+    <p>Each bar is one day, split by who the hours went to.</p></section>
+  <div class="d7">${L7.map(x=>{
+    const br=x.by_role||{}, keys=Object.keys(br);
+    const h=Number(x.hours)||0;
+    const seg=keys.length
+      ? keys.sort((a,b)=>br[b]-br[a]).map(k=>`<i title="${esc(k)} ${n1(br[k])} h"
+          style="width:${(Number(br[k])/Math.max(h,0.01)*(h/mxDay)*100).toFixed(1)}%;
+          background:${ROLE_COL[k]||"var(--brass)"}"></i>`).join("")
+      : (h?`<i style="width:${(h/mxDay*100).toFixed(1)}%;background:var(--ink3)"></i>`:"");
+    return `<div class="r${x.d===TODAY?" now":""}">
+      <span class="dt"><b>${esc(fmt(x.d,{weekday:"short"}))}</b>${esc(fmt(x.d,{day:"numeric",month:"short"}))}</span>
+      <span class="seg">${seg}</span>
+      <span class="h">${h?n1(h)+" h":"off"}<span>${keys.length
+        ? keys.map(k=>k+" "+n1(br[k])).join(" &middot; ")
+        : (h?"no split filed":"&nbsp;")}</span></span></div>`;}).join("")}</div>
+  <div class="legend">${roleKeys.map(k=>`<span><i style="background:${ROLE_COL[k]||"var(--brass)"}"></i>${
+    esc(ROLE_NAME[k]||k)}</span>`).join("")}</div>`;
+}
+
+/* ── running, with the record opened up ─────────────────────
+   Totals first, then the shape of it by distance, then every run with filters.
+   There are no per-mile splits in the feed, so the page does not pretend. */
+let RF={band:null, paced:false, sort:"d", limit:40};
+function paneRunTop(R, T){
+  if(!R || !R.buckets) return `<div class="card sk" style="height:260px"></div>`;
+  const C=R.coverage||{}, B=R.buckets||[], WK=R.by_week||[], PM=R.pace_by_month||[];
+  const fast=T&&T.fastest;
+  return `<div class="hero">
+    <div class="n">${n1(C.miles)}<u>miles</u></div>
+    <div class="s"><b>${C.runs}</b> runs on the record.
+      ${T?`<b>${n1(T.per_week)}</b> miles a week, <b>${n1(T.per_month)}</b> a month,
+        averaging <b>${n1(T.avg)}</b> miles a run. Longest <b>${n1(T.longest)}</b>.`:""}
+      ${fast?`Fastest <b>${mmss(fast.pace_s)}</b> a mile over ${n1(fast.mi)} on
+        ${esc(fmt(fast.d,{day:"numeric",month:"long"}))}.`:""}</div>
+  </div>
+  <div class="cells">
+    ${B.map(b=>`<div class="c"><div class="k">${esc(b.band)}</div>
+      <div class="v">${b.runs}</div>
+      <div class="e">${n1(b.miles)} miles${b.pace_s?` &middot; ${mmss(b.pace_s)} a mile`:""}</div></div>`).join("")}
+  </div>
+
+  <section class="step"><div class="ey">By distance</div><h2>What the runs actually are</h2>
+    <p>Miles in each band, and what pace they were run at. Short and fast, long and slow,
+      the shape of it is right here.</p></section>
+  ${barRows(B.map(b=>({k:b.band.replace(/ mi.*/,"").replace("Under ","<").replace(" and up","+"),
+      v:b.miles, col:"var(--run)", wide:true,
+      lab:n1(b.miles)+" mi", sub:b.runs+" runs"+(b.pace_s?" &middot; "+mmss(b.pace_s)+"/mi":"")})))}
+
+  <section class="step"><div class="ey">Trends</div><h2>Mileage and pace</h2>
+    <p>Twenty six weeks of mileage, and pace month by month over the
+      ${n1(C.paced_miles)} miles that carry one.</p></section>
+  <div class="trends">
+    <div class="tcard"><div class="th"><b>Miles a week, 26 weeks</b>
+      <i>${WK.length?n1(WK[WK.length-1].miles):"0"}</i></div>
+      ${sparkBars(WK,"miles","var(--run)","mi")}</div>
+    <div class="tcard"><div class="th"><b>Pace a mile, by month</b>
+      <i>${PM.length?mmss(PM[PM.length-1].pace_s):"--"}</i></div>
+      ${paceChart(PM)}</div>
+  </div>
+
+  <section class="step"><div class="ey">Every run</div><h2>The whole record</h2>
+    <p>${C.with_duration} of ${C.runs} runs came with a time. The rest are worked out from
+      distance and pace and marked. The feed has never sent per-mile splits,
+      so there are none to show.</p></section>
+  <div class="filters" id="rfilters"></div>
+  <div id="rtab"></div>`;
+}
+/* Pace reads better upside down: a lower number is a faster mile. */
+function paceChart(rows){
+  if(!rows.length) return `<div class="bsub">No pace on the record yet.</div>`;
+  const v=rows.map(r=>Number(r.pace_s));
+  const lo=Math.min(...v), hi=Math.max(...v), span=(hi-lo)||1, W=320, H=78;
+  const pt=(x,i)=>[(W/Math.max(1,rows.length-1))*i, 5+((x-lo)/span)*(H-10)];
+  const pts=v.map(pt);
+  return `<svg class="tchart" viewBox="0 0 ${W} ${H+14}" preserveAspectRatio="none">
+    <path d="${pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ")}"
+      fill="none" stroke="var(--brass)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    ${pts.map((p,i)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}"
+      r="${i===pts.length-1?3.6:2.2}" fill="var(--brass)"><title>${esc(rows[i].label)}: ${
+      mmss(rows[i].pace_s)} a mile over ${n1(rows[i].miles)} mi</title></circle>`).join("")}
+  </svg>`;
+}
+function runFilters(){
+  const B=(RUND.buckets||[]);
+  const bits=[`<button data-rf="all" class="${RF.band==null?"on":""}">All ${(RUND.coverage||{}).runs||""}</button>`]
+    .concat(B.filter(b=>b.runs).map(b=>
+      `<button data-rf="${b.lo}" class="${RF.band===b.lo?"on":""}">${esc(b.band)} (${b.runs})</button>`))
+    .concat([`<button data-rf="paced" class="${RF.paced?"on":""}">Timed only</button>`,
+             `<button data-rf="sort" class="${RF.sort==="mi"?"on":""}">${
+               RF.sort==="mi"?"Longest first":"Newest first"}</button>`]);
+  return bits.join("");
+}
+function runRows(){
+  const B=(RUND.buckets||[]).find(b=>b.lo===RF.band);
+  let rows=(RUND.runs||[]).filter(r=>
+    (!B || (r.mi>=B.lo && r.mi<B.hi)) && (!RF.paced || r.secs!=null));
+  rows = rows.slice().sort((a,b)=> RF.sort==="mi" ? b.mi-a.mi : (a.d<b.d?1:a.d>b.d?-1:b.mi-a.mi));
+  const total=rows.length, shown=rows.slice(0,RF.limit);
+  const mx=Math.max(1,...(RUND.runs||[]).map(r=>r.mi));
+  return `<div class="rtab"><div class="hd"><span>Date</span><span>Distance</span><span>Time</span>
+      <span>Pace</span><span class="bar"></span></div>
+    ${shown.map(r=>`<div class="r">
+      <span class="dt">${esc(fmt(r.d,{weekday:"short",day:"numeric",month:"short"}))}</span>
+      <span class="mi">${n1(r.mi)}<u style="text-decoration:none;font-size:10px;color:var(--ink3)"> mi</u></span>
+      <span class="tm">${hms(r.secs)}</span>
+      <span class="pc">${r.pace_s?mmss(r.pace_s):"--"}${r.pace_s&&r.pace_derived?`<em>est</em>`:""}</span>
+      <span class="bar"><i style="width:${(r.mi/mx*100).toFixed(1)}%"></i></span></div>`).join("")
+      || `<div class="r"><span class="dt" style="color:var(--ink3)">Nothing matches that filter.</span></div>`}</div>
+    ${total>shown.length?`<button class="rmore" id="rmore">Show ${
+      Math.min(60,total-shown.length)} more of ${total}</button>`:""}`;
+}
+function paintRuns(){
+  const f=$("rfilters"), t=$("rtab");
+  if(!f||!t) return;
+  f.innerHTML=runFilters();
+  t.innerHTML=runRows();
+  f.querySelectorAll("[data-rf]").forEach(b=>b.onclick=()=>{
+    const v=b.dataset.rf;
+    if(v==="all"){ RF.band=null; }
+    else if(v==="paced"){ RF.paced=!RF.paced; }
+    else if(v==="sort"){ RF.sort = RF.sort==="mi" ? "d" : "mi"; }
+    else { RF.band = RF.band===Number(v) ? null : Number(v); }
+    RF.limit=40; paintRuns();
+  });
+  const m=$("rmore");
+  if(m) m.onclick=()=>{ RF.limit+=60; paintRuns(); };
+}
+
 /* ── the clock ──────────────────────────────────────────── */
 function paneClock(TD){
   const C=TD.clock||{};
@@ -2293,6 +2572,8 @@ async function boot(){
   const meta=call("meta",{p_asof:TODAY});
   const ser =call("series",{});
   const rn  =call("runs",{});
+  const wk  =call("work",{p_year:null});
+  const rd  =call("runs_detail",{});
 
   const [cc,mt]=await Promise.all([core,meta]);
   if(!cc){gate("The record did not answer",
@@ -2318,7 +2599,14 @@ async function boot(){
 
   render();                                   // first real paint
 
-  const [sv,rv,cv]=await Promise.all([ser,rn,cal]);
+  const [sv,rv,cv,wv,dv]=await Promise.all([ser,rn,cal,wk,rd]);
+  if(wv&&wv.totals){ WORK=wv; const s=$("workslot"); if(s) s.innerHTML=paneWorkTop(WORK); }
+  else { const s=$("workslot"); if(s) s.innerHTML=""; }
+  if(dv&&dv.buckets){
+    RUND=dv;
+    const s=$("rundslot");
+    if(s){ s.innerHTML=paneRunTop(RUND, (rv&&rv.total)||RUNS.total); paintRuns(); }
+  } else { const s=$("rundslot"); if(s) s.innerHTML=""; }
   if(sv&&sv.d){SER=sv; $("wvslot").innerHTML=weave(); wireWeave();}
   else $("wvslot").innerHTML=`<div class="card fail"><p>The year timeline did not load.</p>
     <button onclick="location.reload()">Try again</button></div>`;
