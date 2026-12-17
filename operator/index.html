@@ -1300,8 +1300,43 @@ const SB="https://lhjiczwpffxrfsscwtqx.supabase.co",
       KEY="sb_publishable_O8nIVHcxss0kmE3U0rnN1A_FSBHOSha",
       TOK=new URLSearchParams(location.search).get("k");
 let P={},SER={},RUNS={},CAL={},META={},MO=null,TD={},TRENDS={},WORK={},RUND={},PROF={};
+
+/* ── who is looking, and what this record is ──────────────────
+   Everybody arrives on the default product. The advanced pathway is a switch
+   the operator throws, and it is the record that carries it, not the viewer.
+   This is the one place that answer is worked out. Three places working it
+   out separately would be three places to get it wrong, and the one that got
+   it wrong would be the one showing somebody a tab full of nothing. */
+const VIEW={operator:false,advanced:false,programme:false,
+            running:false,clock:false,blocks:false,written:false};
+function setView(){
+  const v=(META&&META.view)||{};
+  VIEW.operator  = !!(OPS && OPS.length);
+  VIEW.advanced  = !!v.advanced;
+  VIEW.programme = !!v.programme;
+  /* The two advanced tabs. The operator sees them on anybody, because he is
+     the one deciding who moves onto that pathway and he cannot decide blind.
+     A default subject never sees them at all. */
+  VIEW.running = VIEW.operator || VIEW.advanced;
+  VIEW.clock   = VIEW.operator || VIEW.advanced;
+  /* Where the blocks are is his instrument for planning somebody's week. It
+     is not something a person is shown about themselves. */
+  VIEW.blocks  = VIEW.operator;
+  /* Nothing on this page may call a day "written" until something writes one. */
+  VIEW.written = VIEW.programme;
+}
 /* The real calendar date. The record's most recent row is a different thing
    and the two must never be confused: before you log, they are a day apart. */
+/* The last day of a 365-day record, counted from that subject's own first
+   day. It used to be the string "22 January", which is day 365 of exactly one
+   person's record and wrong for everybody else's. */
+function progEnd(M){
+  const first=M&&M.first_day;
+  if(!first) return "";
+  const d=new Date(first+"T00:00:00");
+  d.setDate(d.getDate()+((M.prog_total||365)-1));
+  return d.toLocaleDateString("en-US",{month:"long",day:"numeric"});
+}
 const TODAY=(()=>{const d=new Date();
   return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");})();
 
@@ -2129,12 +2164,17 @@ function render(){
   </div>
 
   <div class="pane" id="p-cal">
-    <section class="step"><div class="ey">The record</div><h2>Every day, written and lived</h2>
-      <p>The program runs to <b>22 January</b>, day 365. Solid cells happened, dashed cells are
-        written. <b>Tap any day</b> for the whole report.</p></section>
+    <section class="step"><div class="ey">The record</div>
+      <h2>${VIEW.written?"Every day, written and lived":"Every day you have logged"}</h2>
+      <p>${VIEW.written
+            ? `The program runs to <b>${esc(progEnd(M))}</b>, day ${M.prog_total||365}.
+               Solid cells happened, dashed cells are written.`
+            : `Every day on the record since ${esc(fmt(M.first_day,{day:"numeric",month:"long"})||"you began")}.
+               Nothing here is a plan: it is what happened.`}
+        <b>Tap any day</b> for the whole report.</p></section>
     <div id="calslot">${CAL.days?calendar():'<div class="card sk" style="height:420px"></div>'}</div>
 
-  ${paneWindows(TRENDS.windows)}
+  ${VIEW.blocks?paneWindows(TRENDS.windows):""}
   </div>
 
   <div class="pane" id="p-work">
@@ -2154,6 +2194,7 @@ function render(){
     <div id="wvslot">${SER.d?weave():'<div class="card sk" style="height:300px"></div>'}</div>
   </div>
 
+  ${!VIEW.running?"":`
   <div class="pane" id="p-run">
     <section class="step"><div class="ey">Running</div>
       <h2 id="runhead">${RUNS.total?esc(n1(RUNS.total.miles)+" miles on foot, "+RUNS.total.runs+" outings"):"Running"}</h2>
@@ -2161,9 +2202,9 @@ function render(){
     <div id="rundslot">${RUND.buckets?paneRunTop(RUND,RUNS.total):'<div class="card sk" style="height:300px"></div>'}</div>
     <section class="step"><div class="ey">Month by month</div><h2>The year in runs</h2></section>
     <div id="runslot">${RUNS.by_month?runs():'<div class="card sk" style="height:260px"></div>'}</div>
-  </div>
+  </div>`}
 
-  <div class="pane" id="p-clock">${paneClock(TD)}</div>
+  ${VIEW.clock?`<div class="pane" id="p-clock">${paneClock(TD)}</div>`:""}
   <div class="pane" id="p-bio">${paneBio(PR, M)}</div>
 
   <div class="acts">
@@ -3415,7 +3456,7 @@ function condIcon(label, code){
 /* ── the tab bar ────────────────────────────────────────────
    Six screens instead of one scroll. The tab lives in the URL hash so a
    reload, or a link sent to yourself, lands where you left off. */
-const TABS=[
+const ALL_TABS=[
   ["today","Today",  IC.bolt],
   ["cal",  "Calendar", IC.cal],
   ["work", "Work",   IC.work],
@@ -3423,17 +3464,26 @@ const TABS=[
   ["clock","Clock",  IC.clock],
   ["bio",  "Profile",IC.user]
 ];
+/* Running and the clock belong to the advanced pathway. Everything else is
+   the product everybody gets. VIEW decides, and it decides in one place. */
+function tabsFor(){
+  return ALL_TABS.filter(([k]) =>
+    k === "run"   ? VIEW.running :
+    k === "clock" ? VIEW.clock   : true);
+}
 let TAB=(location.hash||"#today").slice(1);
 function paintTabs(){
   const bar=$("tabs"); if(!bar) return;
   bar.hidden=false;
-  bar.querySelector(".tabs-in").innerHTML=TABS.map(([k,label,icon])=>
+  bar.querySelector(".tabs-in").innerHTML=tabsFor().map(([k,label,icon])=>
     `<button data-tab="${k}" class="${k===TAB?"on":""}">${icon}${label}</button>`).join("");
   bar.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
   showTab(TAB, true);
 }
 function showTab(k, quiet){
-  if(!TABS.some(t=>t[0]===k)) k="today";
+  /* A link or a stale hash can name a tab this record does not have. It lands
+     on Today rather than on an empty pane. */
+  if(!tabsFor().some(t=>t[0]===k)) k="today";
   TAB=k;
   try{ history.replaceState(null,"","#"+k); }catch(e){}
   document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("on", p.id==="p-"+k));
@@ -3641,6 +3691,7 @@ async function boot(){
     "Use the link from your most recent email. If it still refuses, the key has changed.");return}
 
   P=cc; META=mt||{};
+  setView();
   P.today_data=P.today||{};
   P.today=(P.today&&P.today.d)||P.asof||META.asof;
 
@@ -3674,11 +3725,13 @@ async function boot(){
   if(sv&&sv.d){SER=sv; $("wvslot").innerHTML=weave(); wireWeave();}
   else $("wvslot").innerHTML=`<div class="card fail"><p>The year timeline did not load.</p>
     <button onclick="location.reload()">Try again</button></div>`;
+  /* The running pane is not on the page at all for a default record, so every
+     one of these has to cope with not finding its slot. */
   if(rv&&rv.by_month){
-    RUNS=rv; $("runslot").innerHTML=runs();
+    RUNS=rv; const s=$("runslot"); if(s) s.innerHTML=runs();
     const rh=$("runhead");
     if(rh&&RUNS.total) rh.textContent=n1(RUNS.total.miles)+" miles on foot, "+RUNS.total.runs+" outings";
-  } else $("runslot").innerHTML="";
+  } else { const s=$("runslot"); if(s) s.innerHTML=""; }
   if(cv&&cv.days){CAL=cv; $("calslot").innerHTML=calendar(); paintPlan();}
   else $("calslot").innerHTML=`<div class="card fail"><p>The calendar did not load.</p>
     <button onclick="location.reload()">Try again</button></div>`;
