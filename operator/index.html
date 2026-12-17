@@ -270,6 +270,45 @@ h1,h2,h3{font-weight:700;letter-spacing:-.028em;line-height:1.14}
 .cl div{font-size:8.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink2)}
 .cl b{color:var(--ink);font-weight:650}
 .cl .pr{color:var(--ink3)}
+/* An expectation, not a record. Quieter than anything that actually happened,
+   so a glance at the month never mistakes next Tuesday for last Tuesday. */
+.cl .fc{color:var(--ink3);opacity:.72}
+.cl .fc.pri{color:var(--brass);opacity:.82}
+/* What is left of the day. The only number here that answers whether a thing
+   can actually be done, so it reads first and the tooltip shows its working. */
+.cl .free{margin-top:2px;color:var(--ink2);opacity:.9;cursor:help}
+.cl .free b{color:var(--good);font-weight:700}
+.cl .free.tight b{color:var(--sig)}
+/* ── everything else the week is holding ── */
+#pricard{display:grid;gap:9px}
+.prow{display:flex;align-items:center;gap:12px;padding:9px 11px;border-radius:10px;
+  background:var(--g2);border:1px solid var(--edge)}
+.prow .pl{flex:1 1 auto;min-width:0;font-size:14px}
+.prow .pl u{text-decoration:none;font:600 10.5px/1 ui-monospace,monospace;color:var(--ink3);
+  margin-left:7px;letter-spacing:.04em}
+.pd{display:flex;gap:3px;flex:0 0 auto}
+.pd i{font:700 9px/1 ui-monospace,monospace;font-style:normal;width:19px;height:19px;
+  display:grid;place-items:center;border-radius:5px;border:1px solid var(--edge);
+  color:var(--ink3);text-transform:uppercase}
+.pd i.on{background:color-mix(in srgb,var(--brass) 22%,transparent);
+  border-color:color-mix(in srgb,var(--brass) 46%,transparent);color:var(--brass)}
+.pd.pick i{cursor:pointer}
+.pd.pick i:hover{border-color:var(--edge2);color:var(--ink2)}
+.prow .px{flex:0 0 auto;background:none;border:0;color:var(--ink3);font-size:17px;
+  line-height:1;cursor:pointer;padding:2px 5px;border-radius:6px}
+.prow .px:hover{color:var(--sig)}
+.pnone{margin:0;font-size:13px;color:var(--ink3)}
+.padd{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding-top:11px;
+  border-top:1px solid var(--edge)}
+.padd input{font:inherit;font-size:13.5px;background:var(--g2);color:var(--ink);
+  border:1px solid var(--edge);border-radius:9px;padding:8px 11px}
+.padd #pname{flex:1 1 180px;min-width:0}
+.padd #phrs{width:62px}
+.padd input:focus{outline:none;border-color:var(--edge2)}
+.padd #padd{font:700 10px/1 ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;
+  padding:10px 15px;border-radius:9px;border:1px solid var(--edge2);background:none;
+  color:var(--ink2);cursor:pointer}
+.padd #padd:hover{border-color:var(--brass);color:var(--brass)}
 .cf{display:flex;align-items:center;justify-content:space-between;gap:6px;
   margin:5px -9px 0;padding:6px 9px;border-top:1px solid var(--edge)}
 .cf b{font:700 12px/1 -apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;letter-spacing:-.02em}
@@ -1314,11 +1353,12 @@ function setView(){
   VIEW.operator  = !!(OPS && OPS.length);
   VIEW.advanced  = !!v.advanced;
   VIEW.programme = !!v.programme;
-  /* The two advanced tabs. The operator sees them on anybody, because he is
-     the one deciding who moves onto that pathway and he cannot decide blind.
-     A default subject never sees them at all. */
-  VIEW.running = VIEW.operator || VIEW.advanced;
-  VIEW.clock   = VIEW.operator || VIEW.advanced;
+  /* The two advanced tabs follow the record and nothing else. When he opens a
+     default subject he is looking at their engine version, which is the only
+     way to judge whether the default product is worth handing anybody. His
+     own instruments sit on top of it; they do not change what it shows. */
+  VIEW.running = VIEW.advanced;
+  VIEW.clock   = VIEW.advanced;
   /* Where the blocks are is his instrument for planning somebody's week. It
      is not something a person is shown about themselves. */
   VIEW.blocks  = VIEW.operator;
@@ -1708,6 +1748,97 @@ function months(){
   }
   return out;
 }
+/* ── the rest of a life ───────────────────────────────────────────────────
+   A week is not a job and a training plan. Church, a class, the school run,
+   the drive to the airport: hours that are already spoken for and the reason
+   a Tuesday that looks open is not. They recur, so they go on the week rather
+   than on a date, and they come straight off what is left. */
+const PRI_DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+let PRI=[];
+function priRows(){
+  return PRI.length
+    ? PRI.map(c=>`<div class="prow">
+         <span class="pl"><b>${esc(c.label)}</b>${c.hours?` <u>${n1(c.hours)} h each</u>`:""}</span>
+         <span class="pd">${PRI_DAYS.map((d,i)=>
+            `<i class="${(c.days||[]).indexOf(i)>-1?"on":""}">${d[0]}</i>`).join("")}</span>
+         <button class="px" data-pdrop="${c.id}" title="Take it off the week">&times;</button>
+       </div>`).join("")
+    : `<p class="pnone">Nothing on the week yet beyond work and training.</p>`;
+}
+function panePriorities(){
+  const rows = priRows();
+  return `<section class="step"><div class="ey">Everything else</div>
+      <h2>What else the week is holding</h2>
+      <p>The things that are neither a job nor a session and still take the hours.
+         Each one comes off what is left on the days you give it.</p></section>
+    <div id="prislot">${priCard(rows)}</div>`;
+}
+function priCard(rows){
+  return `<div class="card" id="pricard">
+      ${rows}
+      <div class="padd">
+        <input id="pname" type="text" maxlength="60" placeholder="e.g. Night class" spellcheck="false">
+        <input id="phrs" type="number" min="0" max="24" step="0.5" placeholder="h">
+        <span class="pd pick">${PRI_DAYS.map((d,i)=>
+          `<i data-pday="${i}">${d[0]}</i>`).join("")}</span>
+        <button id="padd">Add</button>
+      </div>
+    </div>`;
+}
+/* Adding one changes the shape of the week, so the calendar and the panel are
+   both read again rather than patched in place: a half-updated week is worse
+   than a slow one. */
+async function priRefresh(){
+  const r=await rpc("op_commitment",{p_subject:SUBJ||OPME,p_action:"list"});
+  PRI=(r&&r.ok&&r.items)||[];
+  const c=await call("calendar",{p_from:(MO||(P.today||"").slice(0,7))+"-01",
+    p_to:(()=>{const [y,m]=(MO||(P.today||"").slice(0,7)).split("-").map(Number);
+      return `${MO||(P.today||"").slice(0,7)}-${String(new Date(y,m,0).getDate()).padStart(2,"0")}`;})()});
+  if(c&&c.days) CAL=c;
+  const slot2=$("prislot"); if(slot2) slot2.innerHTML=priCard(priRows());
+  const slot=$("calslot"); if(slot) slot.innerHTML=calendar();
+  const fn=$("fcnote"); if(fn) fn.innerHTML=fcNote();
+  wirePriorities(); paintPlan();
+}
+function wirePriorities(){
+  const card=$("pricard"); if(!card) return;
+  card.querySelectorAll("[data-pday]").forEach(i=>
+    i.onclick=()=>i.classList.toggle("on"));
+  card.querySelectorAll("[data-pdrop]").forEach(b=>b.onclick=async()=>{
+    b.disabled=true;
+    const r=await rpc("op_commitment",
+      {p_subject:SUBJ||OPME,p_action:"drop",p_id:Number(b.dataset.pdrop)});
+    if(!r||!r.ok){ b.disabled=false; return; }
+    await priRefresh();
+  });
+  const add=$("padd");
+  if(add) add.onclick=async()=>{
+    const name=($("pname").value||"").trim();
+    const hrs=$("phrs").value===""?null:Number($("phrs").value);
+    const days=[...card.querySelectorAll("[data-pday].on")].map(i=>Number(i.dataset.pday));
+    if(!name){ $("pname").focus(); return; }
+    if(!days.length){ $("pname").placeholder="Pick the days it falls on"; return; }
+    add.disabled=true; const was=add.textContent; add.textContent="Adding\u2026";
+    const r=await rpc("op_commitment",
+      {p_subject:SUBJ||OPME,p_action:"add",p_label:name,p_hours:hrs,p_days:days});
+    add.disabled=false; add.textContent=was;
+    if(!r||!r.ok) return;
+    await priRefresh();
+  };
+}
+
+/* How the days ahead were arrived at. The two answers are different claims
+   and the page says which one it is showing: what they told us at intake, or
+   what their own record has settled into. */
+function fcNote(){
+  const days=(CAL.days||[]).filter(z=>z.future && z.fc);
+  if(!days.length) return "";
+  const src=days.some(z=>z.fc.source==="record") ? "record" : "intake";
+  return src==="record"
+    ? `Ahead of today is what that weekday usually costs you, read off your own record.`
+    : `Ahead of today is the week you described at intake, until enough days
+       are logged for your own record to answer better.`;
+}
 function calendar(){
   const ms=months();
   if(!MO) MO=(P.today||"").slice(0,7)||ms[ms.length-2];
@@ -1722,11 +1853,25 @@ function calendar(){
     if(!r){cells+='<div class="cell void"></div>';continue}
     let L="";
     if(r.future){
-      const p=r.prog||{};
+      const p=r.prog||{}, f=r.fc||{};
       if(p.run)    L+=`<div class="pr">Run <b style="color:inherit">${esc(p.run)}</b></div>`;
       if(p.lift)   L+=`<div class="pr">${esc(p.lift)}</div>`;
       if(p.session)L+=`<div class="pr">${esc(p.session)}</div>`;
       if(p.build)  L+=`<div class="pr">Build ${esc(p.build)}</div>`;
+      /* What the day is expected to cost. On a record with no programme this
+         is the whole cell, and it is the reason the calendar is worth opening
+         on day one. It sits in quieter ink than anything that happened,
+         because an expectation is not a fact. */
+      if(f.work_h)              L+=`<div class="fc">${n1(f.work_h)} h work</div>`;
+      if(f.commits&&f.commits.length)
+        L+=`<div class="fc pri">${f.commits.map(c=>esc(c.label)).join(", ")}</div>`;
+      if(f.acts&&f.acts.length) L+=`<div class="fc">${f.acts.map(esc).join(", ")}</div>`;
+      /* The whole point of the four lines above. Sleep, the job and the
+         priorities are what the day costs; this is what is left to spend. */
+      if(f.free_h!=null)
+        L+=`<div class="free${f.free_h<3?" tight":""}" title="24 hours less ${n1(f.sleep_h)} asleep${
+            f.work_h?", "+n1(f.work_h)+" at work":""}${
+            f.commit_h?", "+n1(f.commit_h)+" committed":""}"><b>${n1(f.free_h)}</b> h free</div>`;
     }else{
       if(r.miles) L+=`<div>Ran <b>${n1(r.miles)}</b> mi</div>`;
       if(r.move&&r.move.length){const m=r.move[0];
@@ -1742,6 +1887,11 @@ function calendar(){
     if(r.future){
       if((r.prog||{}).run)  ics.push(["run","written run"]);
       if((r.prog||{}).lift) ics.push(["lift","written lift"]);
+      const f=r.fc||{};
+      if(f.work_h) ics.push(["work",n1(f.work_h)+" h of work expected"+
+        (f.roles&&f.roles.length?": "+f.roles.map(x=>x.role).join(", "):"")]);
+      if(f.acts&&f.acts.length && !(r.prog||{}).run && !(r.prog||{}).lift)
+        ics.push(["lift",f.acts.join(", ")+" expected"]);
     }else{
       if(r.miles)  ics.push(["run","ran "+n1(r.miles)+" mi"]);
       if(r.trained && !r.miles) ics.push(["lift","trained"]);
@@ -1783,7 +1933,9 @@ function calendar(){
         ${lg("sleep","Slept","var(--sleep)")}${lg("plane","Away from home","var(--brass)")}
       </div>
       <div class="note">The number top right is readiness out of 100, the number at the foot is
-        the battery. Tap any day for the full report. A dashed cell is written but not yet lived.</div>
+        the battery. Tap any day for the full report. ${VIEW.written
+          ? "A dashed cell is written but not yet lived."
+          : "A dashed cell has not happened yet: what it shows is what that weekday is expected to hold."}</div>
     </div>`;
 }
 
@@ -1969,7 +2121,7 @@ function chips(){
     ? `<select id="whose" title="Whose record">`+
         OPS.map(o=>`<option value="${esc(o.subject_id)}"${o.subject_id===SUBJ?" selected":""}>`+
           `${esc(o.first_name||o.name||o.subject_id)}${o.is_me?" (you)":""}`+
-          `${o.status!=="ACTIVE"?" \u00b7 "+esc(o.status.toLowerCase()):""}</option>`).join("")+
+          `${o.status&&o.status!=="ACTIVE"?" \u00b7 "+esc(String(o.status).toLowerCase()):""}</option>`).join("")+
       `</select>`
     : `<span class="whoch">${esc(s.first_name||"")} <b>${esc(s.id||"")}</b></span>`;
 
@@ -2169,11 +2321,12 @@ function render(){
       <p>${VIEW.written
             ? `The program runs to <b>${esc(progEnd(M))}</b>, day ${M.prog_total||365}.
                Solid cells happened, dashed cells are written.`
-            : `Every day on the record since ${esc(fmt(M.first_day,{day:"numeric",month:"long"})||"you began")}.
-               Nothing here is a plan: it is what happened.`}
+            : `Solid cells happened.`}
+        <span id="fcnote">${fcNote()}</span>
         <b>Tap any day</b> for the whole report.</p></section>
     <div id="calslot">${CAL.days?calendar():'<div class="card sk" style="height:420px"></div>'}</div>
 
+  ${VIEW.blocks?panePriorities():""}
   ${VIEW.blocks?paneWindows(TRENDS.windows):""}
   </div>
 
@@ -3525,6 +3678,7 @@ async function jumpTo(mo){
 
 function wire(){
   wireWeave();
+  wirePriorities();
   document.querySelectorAll(".monav button").forEach(b=>b.onclick=async()=>{
     MO=b.dataset.mo;
     const [y,m]=MO.split("-").map(Number);
@@ -3692,6 +3846,23 @@ async function boot(){
 
   P=cc; META=mt||{};
   setView();
+
+  /* Free subjects get the loop, not a hub. Until the default page is a thing
+     worth handing somebody, a default record opens for the operator only;
+     his own advanced record is reached the same way it always was. */
+  if(!VIEW.operator && !VIEW.advanced){
+    gate("Not open yet",
+         "Your record is being kept and your daily report is running. "+
+         "The full view is not open yet. Everything you need arrives in the morning mail.");
+    return;
+  }
+
+  /* The rest of the week, for the panel under the calendar. Operator only,
+     so it is not even asked for otherwise. */
+  if(VIEW.blocks){
+    const pr=await rpc("op_commitment",{p_subject:SUBJ||OPME,p_action:"list"});
+    PRI=(pr&&pr.ok&&pr.items)||[];
+  }
   P.today_data=P.today||{};
   P.today=(P.today&&P.today.d)||P.asof||META.asof;
 
@@ -3732,7 +3903,10 @@ async function boot(){
     const rh=$("runhead");
     if(rh&&RUNS.total) rh.textContent=n1(RUNS.total.miles)+" miles on foot, "+RUNS.total.runs+" outings";
   } else { const s=$("runslot"); if(s) s.innerHTML=""; }
-  if(cv&&cv.days){CAL=cv; $("calslot").innerHTML=calendar(); paintPlan();}
+  /* The header is painted before the calendar call lands, so the sentence
+     about the days ahead has to be filled in once the days are actually here. */
+  if(cv&&cv.days){CAL=cv; $("calslot").innerHTML=calendar(); paintPlan();
+    const fn=$("fcnote"); if(fn) fn.innerHTML=fcNote();}
   else $("calslot").innerHTML=`<div class="card fail"><p>The calendar did not load.</p>
     <button onclick="location.reload()">Try again</button></div>`;
   wire();
