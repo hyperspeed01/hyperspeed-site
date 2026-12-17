@@ -411,6 +411,13 @@ footer{text-align:center;padding:44px 0 8px;color:var(--ink3);
   letter-spacing:-.02em;overflow-wrap:break-word}
 .vit .k{display:block;margin-top:6px;font:800 8.5px/1 ui-monospace,monospace;letter-spacing:.15em;
   text-transform:uppercase;color:var(--ink3)}
+/* The detail stays folded until the cell is hovered, so the strip keeps its
+   shape and the explanation is still reachable without a tooltip. */
+.vit{position:relative;cursor:help}
+.vit .why{display:block;max-height:0;overflow:hidden;opacity:0;
+  font-size:11px;line-height:1.5;color:var(--ink3);
+  transition:max-height .22s ease,opacity .18s ease,margin-top .22s ease}
+.vit:hover .why,.vit:focus-within .why{max-height:140px;opacity:1;margin-top:8px}
 
 /* ═══ today, as written ═════════════════════════════════════ */
 .written{margin-top:12px;padding:22px 24px;background:var(--g2);border:1px solid var(--edge);
@@ -805,6 +812,47 @@ footer{text-align:center;padding:44px 0 8px;color:var(--ink3);
 .cells .c .v{margin-top:9px;font:800 21px/1 -apple-system,sans-serif;letter-spacing:-.035em}
 .cells .c .v u{text-decoration:none;font:500 11px/1 ui-monospace,monospace;color:var(--ink3);margin-left:3px}
 .cells .c .e{margin-top:6px;font-size:11px;color:var(--ink3);line-height:1.45}
+
+/* ═══ a testing station, and the body it describes ═══ */
+.sthead{display:flex;align-items:center;gap:11px;margin:24px 0 0}
+.sthead .ic{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
+  background:var(--g1);border:1px solid var(--edge);color:var(--brass)}
+.sthead .ic svg{width:16px;height:16px}
+.sthead b{font:700 14.5px/1 -apple-system,sans-serif;letter-spacing:-.015em}
+.sthead i{margin-left:auto;font-style:normal;font:600 9px/1 ui-monospace,monospace;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--ink3)}
+
+.bodyfig{display:grid;grid-template-columns:1fr auto 1fr;gap:18px;align-items:center;
+  margin-top:12px;padding:20px 18px;border-radius:16px;
+  background:var(--glass2);border:1px solid var(--edge)}
+.bodyfig svg{width:86px;height:auto;color:var(--brass);display:block}
+.bside{display:grid;gap:10px}
+.bside.l{justify-items:end;text-align:right}
+.bstat{min-width:0}
+.bstat u{display:block;text-decoration:none;font:600 8.5px/1 ui-monospace,monospace;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--ink3)}
+.bstat b{display:block;margin-top:5px;font:800 20px/1 -apple-system,sans-serif;letter-spacing:-.035em}
+.bstat b small{font-size:11px;font-weight:500;color:var(--ink3);margin-left:3px}
+.bstat em{display:inline-flex;align-items:center;gap:5px;margin-top:5px;font-style:normal;
+  font:600 11px/1 -apple-system,sans-serif;color:var(--z)}
+.bstat em i{width:7px;height:7px;border-radius:50%;background:var(--z);flex:none}
+@media(max-width:620px){.bodyfig{grid-template-columns:1fr}
+  .bside.l{justify-items:start;text-align:left}.bodyfig svg{margin:0 auto}}
+
+/* ═══ the device, as instruments ═══ */
+.instr{display:grid;grid-template-columns:repeat(auto-fit,minmax(196px,1fr));gap:10px;margin-top:10px}
+.in{display:flex;align-items:flex-start;gap:11px;padding:14px 15px;border-radius:14px;
+  background:var(--g2);border:1px solid var(--edge)}
+.in .ic{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;
+  background:var(--g1);border:1px solid var(--edge);color:var(--brass)}
+.in .ic svg{width:15px;height:15px}
+.in .tx{min-width:0}
+.in .tx u{display:block;text-decoration:none;font:600 8.5px/1 ui-monospace,monospace;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--ink3)}
+.in .tx b{display:block;margin-top:6px;font:800 19px/1 -apple-system,sans-serif;letter-spacing:-.035em}
+.in .tx b small{font-size:11px;font-weight:500;color:var(--ink3);margin-left:3px}
+.in .tx em{display:block;margin-top:6px;font-style:normal;font-size:11px;
+  line-height:1.45;color:var(--ink3)}
 
 /* ═══ the roster line ═══ */
 .roster{display:grid;grid-template-columns:auto minmax(200px,1fr);gap:18px;
@@ -2529,15 +2577,20 @@ function paneToday(TD, RD, RDon, firing, heading, fl){
     <p>This week started ${esc(fmt((TR.this_week||{}).from,{weekday:"long",day:"numeric",month:"long"}))}.</p></section>
   <div class="vitals">
     ${vitRow(IC.sleep, L7.sleep_avg!=null?hm(L7.sleep_avg):"--","Sleep, average","sleep",
-      L7.sleep_avg!=null?n1(L7.sleep_avg*7)+" h over seven nights":null)}
+      L7.sleep_avg!=null?n1(L7.sleep_avg*7)+" h over seven nights":null,
+      "The mean of the last seven nights on the record. Your own baseline is 7.78 hours, which is what the battery scores sleep against.")}
     ${vitRow(IC.run,   L7.miles!=null?n1(L7.miles)+" mi":"0 mi","On foot, 7 days","run",
-      L7.miles!=null?n1(L7.miles/7)+" mi a day":null)}
+      L7.miles!=null?n1(L7.miles/7)+" mi a day":null,
+      "Every mile on foot over seven days: runs, hikes and rucks together. Walks are counted as recovery and stay out of it.")}
     ${vitRow(IC.work,  TW.work_h!=null?n1(TW.work_h)+" h":"0 h","Work, this week","work",
-      (TW.work_h!=null&&TW.from)?n1(TW.work_h/Math.max(1,Math.round((Date.parse(TODAY)-Date.parse(TW.from))/864e5)+1))+" h a day so far":null)}
+      (TW.work_h!=null&&TW.from)?n1(TW.work_h/Math.max(1,Math.round((Date.parse(TODAY)-Date.parse(TW.from))/864e5)+1))+" h a day so far":null,
+      "Filed hours since Monday, every job together, however they arrived: the clock, the log page or a reply.")}
     ${vitRow(IC.device,L7.recovery_avg!=null?n0(L7.recovery_avg):"--","Recovery, average","rec",
-      "across seven days")}
+      "across seven days",
+      "The mean of whichever readiness answer the day carried. Your own answer is preferred where you gave one, the device where you did not.")}
     ${vitRow(IC.ok,    L7.rest_days!=null?n0(L7.rest_days):"--","Rest days, 7","ok",
-      L7.rest_days!=null?n0(7-L7.rest_days)+" days trained":null)}
+      L7.rest_days!=null?n0(7-L7.rest_days)+" days trained":null,
+      "Days in the last seven with nothing trained. In your own record a rest day is worth about three to five battery points the next morning.")}
   </div>
 
   <section class="step"><div class="ey">Trends</div><h2>Week by week</h2>
@@ -2567,10 +2620,14 @@ function paneToday(TD, RD, RDon, firing, heading, fl){
 }
 let PR_DEVICE=null;
 
-function vitRow(icon,v,k,col,sub){
-  return `<div class="vit"><span class="ic${col?" c-"+col:""}">${icon}</span>
+/* `why` is the detail on hover: what the figure is counted from, said in full,
+   because the cell itself only has room for the headline. */
+function vitRow(icon,v,k,col,sub,why){
+  return `<div class="vit"${why?` title="${esc(why)}"`:""}>
+    <span class="ic${col?" c-"+col:""}">${icon}</span>
     <span class="tx"><span class="v">${esc(v)}</span><span class="k">${esc(k)}</span>${
-      sub?`<span class="sub">${esc(sub)}</span>`:""}</span></div>`;
+      sub?`<span class="sub">${esc(sub)}</span>`:""}${
+      why?`<span class="why">${esc(why)}</span>`:""}</span></div>`;
 }
 /* The plan, read as rows with a mark each, not a paragraph. */
 function flowWritten(w){
@@ -3047,7 +3104,67 @@ function paneExTrends(E){
    Risk 0 sits above the longevity line, 3 is the clearest target and 4
    means a doctor, not a programme. No risk on file means no band, which
    is a different thing from a good one. */
+/* One mark per station, so a reading is recognisable before it is read. */
+IC.heart = SV('<path d="M12 20.4S3.8 15.1 3.8 9.4A4.6 4.6 0 0 1 12 6.6a4.6 4.6 0 0 1 8.2 2.8c0 5.7-8.2 11-8.2 11z"/>');
+IC.lungs = SV('<path d="M12 3v9M9 12c0-2.6-1.3-4-2.8-4C4.6 8 3.6 9.6 3.6 12c0 3 .7 5.6 1.6 7.3.5.9 1.8.9 2.3 0 .9-1.7 1.5-4.3 1.5-7.3zM15 12c0-2.6 1.3-4 2.8-4 1.6 0 2.6 1.6 2.6 4 0 3-.7 5.6-1.6 7.3-.5.9-1.8.9-2.3 0-.9-1.7-1.5-4.3-1.5-7.3z"/>');
+IC.body  = SV('<circle cx="12" cy="4.2" r="2.1"/><path d="M12 6.6v8.2M12 14.8 9 21M12 14.8 15 21M6.5 9.4 12 8l5.5 1.4"/>');
+IC.foot  = SV('<path d="M8.5 21c-1.7 0-2.8-1.2-2.8-3 0-2.2 1.6-3.3 1.6-5.6 0-1.4-.5-2.3-.5-4.1C6.8 5.2 8.6 3 11 3c2.6 0 4.2 2.1 4.2 5 0 2.9-1.4 4.2-1.4 6.6 0 2 1 2.9 1 4.3 0 1.3-.9 2.1-2.2 2.1"/><circle cx="17.4" cy="6.4" r="1.3"/>');
+IC.gauge = SV('<path d="M4 17a9 9 0 1 1 16 0"/><path d="m12 17 4.2-5.4"/><circle cx="12" cy="17" r="1.2"/>');
+IC.ruler = SV('<rect x="2.5" y="8" width="19" height="8" rx="1.8"/><path d="M6.5 8v3M10 8v4.6M13.5 8v3M17 8v4.6"/>');
+IC.flag  = SV('<path d="M5 21V3.8M5 4.4h11.5l-2 3.4 2 3.4H5"/>');
+
 const ZCOL=["var(--z0)","var(--z1)","var(--z2)","var(--z3)","var(--z4)"];
+/* Each testing station gets its own mark and its own plain name. */
+const STATION = {
+  "Aerobic":   [IC.lungs, "Aerobic engine"],
+  "Cardiac":   [IC.heart, "Heart"],
+  "Body comp": [IC.body,  "Body composition"],
+  "Strength":  [IC.lift,  "Strength"],
+  "Function":  [IC.move,  "Function and balance"],
+  "Movement":  [IC.stretch,"Movement quality"],
+  "Foot":      [IC.foot,  "Feet"],
+  "Field":     [IC.flag,  "Field results"],
+  "Pace":      [IC.gauge, "Best paces"],
+  "Other":     [IC.ruler, "Other"]
+};
+
+/* The body composition of record, drawn on a figure rather than listed, because
+   these numbers describe one body and are read together or not at all. */
+function bodyFigure(rows){
+  const by = {};
+  rows.forEach(t=>{ if(t.metric && !t.superseded) by[t.metric] = t; });
+  const pick = (m, lbl, fmtv) => {
+    const t = by[m]; if(!t || t.value==null) return null;
+    return {lbl, v: fmtv ? fmtv(t.value) : String(t.value), unit: t.unit||"",
+            cat: t.category, risk: t.risk, on: t.on};
+  };
+  const L = [pick("Body Fat %","Body fat"), pick("Lean Mass Index","Lean mass index"),
+             pick("Visceral Fat","Visceral fat")].filter(Boolean);
+  const R = [pick("Waist Circumference","Waist"), pick("Waist-to-Height Ratio","Waist to height"),
+             pick("BMI","BMI")].filter(Boolean);
+  if(!L.length && !R.length) return "";
+  const side = (arr, cls) => `<div class="bside ${cls}">${arr.map(x=>`
+    <div class="bstat" style="--z:${zcol(x.risk)}">
+      <u>${esc(x.lbl)}</u>
+      <b>${esc(x.v)}<small>${esc(x.unit)}</small></b>
+      ${x.cat?`<em><i></i>${esc(x.cat)}</em>`:""}
+    </div>`).join("")}</div>`;
+  return `<div class="bodyfig">
+    ${side(L,"l")}
+    <svg viewBox="0 0 90 190" role="img" aria-label="Body composition of record">
+      <g fill="none" stroke="currentColor" stroke-width="2.4"
+         stroke-linecap="round" stroke-linejoin="round" opacity=".5">
+        <circle cx="45" cy="18" r="12"/>
+        <path d="M45 30v58"/>
+        <path d="M24 46 45 38l21 8"/>
+        <path d="M24 46 16 86M66 46l8 40"/>
+        <path d="M45 88 31 128l-3 48M45 88l14 40 3 48"/>
+        <path d="M33 88h24"/>
+      </g>
+    </svg>
+    ${side(R,"r")}
+  </div>`;
+}
 const ZLAB=["Above the line","Strong","Building","Act on this","Needs clearance"];
 function zcol(r){ return (r==null) ? "var(--ink3)" : ZCOL[Math.max(0,Math.min(4,r))]; }
 /* Numbers in a band are printed as written, not rounded into agreement. */
@@ -3119,7 +3236,11 @@ function paneBio(PR, M){
   const stationOrder=Object.keys(byStation).sort((a,b)=>{
     const ia=ZORD.indexOf(a), ib=ZORD.indexOf(b);
     return (ia<0?99:ia)-(ib<0?99:ib) || a.localeCompare(b); });
-  const testBlocks=stationOrder.map(s=>`<div class="zhead">${esc(s)}</div>
+  const testBlocks=stationOrder.map(s=>{
+    const st = STATION[s] || [IC.ruler, s];
+    return `<div class="sthead"><span class="ic">${st[0]}</span><b>${esc(st[1])}</b>
+      <i>${byStation[s].length} ${byStation[s].length===1?"result":"results"}</i></div>
+    ${s==="Body comp" ? bodyFigure(byStation[s]) : ""}
     <div class="ztest">${byStation[s].map(t=>{
       const col=zcol(t.risk);
       const bits=[];
@@ -3141,27 +3262,29 @@ function paneBio(PR, M){
         <span class="rt"><span class="d">${esc(fmt(t.on,{day:"numeric",month:"short",year:"numeric"}))}</span>
           <span class="g">${esc(zage(t.age_days))}</span></span>
       </div>`;
-    }).join("")}</div>`).join("");
+    }).join("")}</div>`;}).join("");
 
   const zoneKey = ZK.length
     ? `<div class="zkey">${ZK.map(z=>`<span title="${esc(z.meaning||"")}">
         <i style="background:${zcol(z.risk)}"></i>${esc(ZLAB[z.risk]||z.code)}</span>`).join("")}</div>`
     : "";
 
+  /* Each device reading carries its own mark and sits in its own element, so
+     the strip reads as instruments rather than as a table of numbers. */
   const whoopCells = [
-    ["Recovery", W.recovery, "", "Average of the device's own daily score"],
-    ["Resting heart rate", W.resting_hr, "bpm", "Lower is usually better rested"],
-    ["Heart rate variability", W.hrv, "ms", "Higher usually means more recovered"],
-    ["Sleep", W.sleep_hrs!=null?hm(W.sleep_hrs):null, "", "Hours actually asleep"],
-    ["Sleep efficiency", W.sleep_eff, "%", "Of the time in bed, how much was sleep"],
-    ["Sleep consistency", W.sleep_consistency, "%", "How close together the nights were"],
-    ["Deep sleep", W.deep_min, "min", "A night's average"],
-    ["REM sleep", W.rem_min, "min", "A night's average"],
-    ["Respiratory rate", W.resp_rate, "/min", "Breaths a minute asleep"],
-    ["Blood oxygen", W.spo2, "%", "Overnight average"],
-    ["Skin temperature", W.skin_temp_c, "°C", "Overnight average"],
-    ["Strain", W.strain, "", "The device's own load score"]
-  ].filter(x=>x[1]!=null);
+    [IC.bolt,   "Recovery", W.recovery, "", "The device's own daily score"],
+    [IC.heart,  "Resting heart rate", W.resting_hr, "bpm", "Lower is usually better rested"],
+    [IC.gauge,  "Heart rate variability", W.hrv, "ms", "Higher usually means more recovered"],
+    [IC.moon,   "Sleep", W.sleep_hrs!=null?hm(W.sleep_hrs):null, "", "Hours actually asleep"],
+    [IC.ok,     "Sleep efficiency", W.sleep_eff, "%", "Of the time in bed, how much was sleep"],
+    [IC.clock,  "Sleep consistency", W.sleep_consistency, "%", "How close together the nights were"],
+    [IC.sleep,  "Deep sleep", W.deep_min, "min", "A night's average"],
+    [IC.sleep,  "REM sleep", W.rem_min, "min", "A night's average"],
+    [IC.lungs,  "Respiratory rate", W.resp_rate, "/min", "Breaths a minute asleep"],
+    [IC.water,  "Blood oxygen", W.spo2, "%", "Overnight average"],
+    [IC.sun,    "Skin temperature", W.skin_temp_c, "\u00b0C", "Overnight average"],
+    [IC.bolt,   "Strain", W.strain, "", "The device's own load score"]
+  ].filter(x=>x[2]!=null);
 
   /* A roster line, not a second name block. The masthead already says who this
      is; this says what they are, the way a team sheet would. */
@@ -3215,12 +3338,13 @@ function paneBio(PR, M){
     The last night the ${esc(W.device||"device")} sent was ${esc(fmt(W.to,{day:"numeric",month:"long"}))}.
     Daily recovery has been arriving by voice since, so the numbers below are the most recent
     the device itself wrote, not the most recent you have.</p></div>`:""}
-  ${whoopCells.length?`<div class="cells">${whoopCells.map(([k,v,u,why])=>
-    `<div class="c"><div class="k" title="${esc(why)}">${esc(k)}</div>
-      <div class="v">${esc(String(v))}${u?`<u>${u}</u>`:""}</div>
-      <div class="e">${esc(why)}</div></div>`).join("")}</div>`:""}
+  ${whoopCells.length?`<div class="instr">${whoopCells.map(([ic,k,v,u,why])=>
+    `<div class="in" title="${esc(why)}"><span class="ic">${ic}</span>
+      <span class="tx"><u>${esc(k)}</u>
+        <b>${esc(String(v))}${u?`<small>${u}</small>`:""}</b>
+        <em>${esc(why)}</em></span></div>`).join("")}</div>`:""}
 
-  <section class="step"><div class="ey">Testing</div><h2>Measured, not reported</h2>
+  <section class="step"><div class="ey">Testing</div><h2>What has been measured</h2>
     <p>${TSP.rows
       ? `<b>${TSP.rows}</b> results on file across <b>${TSP.stations}</b> stations,
          ${esc(fmt(TSP.first,{day:"numeric",month:"short",year:"numeric"}))} to
