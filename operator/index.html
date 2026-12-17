@@ -117,8 +117,7 @@ h1,h2,h3{font-weight:700;letter-spacing:-.028em;line-height:1.14}
    so it gets the weight and the room, and the picker sits flush inside it. */
 .chips>select, .chips>.whoch{padding-left:17px;padding-right:15px;
   font-size:11.5px;letter-spacing:.04em;text-transform:none;color:var(--ink)}
-.chips>.pl{color:var(--brass)}
-.chips>.pl b{color:var(--brass);letter-spacing:.1em}
+.chips>.pl b{color:var(--ink2);font-weight:700;letter-spacing:.14em}
 .chips b{color:var(--ink2);font-weight:700}
 .chips button{cursor:pointer;color:var(--ink3)}
 .chips select{appearance:none;-webkit-appearance:none;background:transparent;border:0;
@@ -596,7 +595,11 @@ footer{text-align:center;padding:44px 0 8px;color:var(--ink3);
   border-radius:14px;overflow:hidden;margin-top:10px}
 .ar{display:grid;grid-template-columns:86px 22px 1fr auto;gap:12px;align-items:center;
   background:var(--g2);padding:12px 16px;min-width:0}
-.ar .dt{font:600 10.5px/1 ui-monospace,monospace;letter-spacing:.05em;color:var(--ink3)}
+.ar .dt{display:flex;flex-direction:column;gap:3px}
+.ar .dt b{font:700 13px/1 -apple-system,BlinkMacSystemFont,sans-serif;
+  letter-spacing:-.01em;color:var(--ink)}
+.ar .dt u{text-decoration:none;font:600 9px/1 ui-monospace,monospace;
+  letter-spacing:.11em;text-transform:uppercase;color:var(--ink3)}
 .ar .ic{display:grid;place-items:center;color:var(--brass)}
 .ar .ic svg{width:14px;height:14px}
 .ar .nm{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -821,6 +824,9 @@ footer{text-align:center;padding:44px 0 8px;color:var(--ink3);
   text-transform:uppercase;color:var(--z)}
 .wrow .de{font-size:11.5px;line-height:1.5;color:var(--ink3);min-width:0}
 .wrow .de b{color:var(--ink2);font-weight:600}
+.wrow .gr em.may{display:block;margin-top:4px;font-style:normal;font-size:8px;
+  letter-spacing:.1em;color:var(--ink3);opacity:.8}
+.wrow .de em.warnx{font-style:normal;color:var(--mid);font-weight:600}
 
 /* ═══ a reading placed against its reference band ═══ */
 .zkey{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
@@ -1854,7 +1860,9 @@ function chips(){
   /* The place in the header opens the same history the day bar does. */
   const plc=$("plc");
   if(plc) plc.onclick=()=>{ showTab("today");
-    const h=$("lochist"); if(h){ h.classList.add("on"); h.scrollIntoView({behavior:"smooth",block:"center"}); } };
+    const h=$("lochist");
+    if(h){ const open=h.classList.toggle("on");
+      if(open) h.scrollIntoView({behavior:"smooth",block:"center"}); } };
   /* The log link carries a credential, so it is fetched on the click and never
      printed on the page or kept in the markup. */
   const lg=$("lgt");
@@ -2029,24 +2037,12 @@ function render(){
   </div>
 
   <div class="pane" id="p-cal">
-  ${paneWindows(TRENDS.windows)}
-
-  <section class="step"><div class="ey">Ahead</div><h2>The week written</h2>
-      <p>What the program says for the next seven days. Today is marked.</p></section>
-  <div class="qgrid">${(TD.week_ahead||[]).map(x=>{
-    const r=x.rx||{};
-    const bits=[r.run?`<p>Run <b>${esc(r.run)}</b></p>`:"",
-                r.lift?`<p>${esc(r.lift)}</p>`:"",
-                r.session?`<p>${esc(r.session)}</p>`:"",
-                r.build?`<p>Build <b>${esc(r.build)}</b></p>`:""].filter(Boolean).join("");
-    return `<div class="qd${x.d===TODAY?" now":""}">
-      <div class="h"><b>${esc(fmt(x.d,{weekday:"short"}))}</b><i>${Number(String(x.d).slice(-2))}</i></div>
-      ${bits||`<span class="non">Nothing written</span>`}</div>`;}).join("")}</div>
-
     <section class="step"><div class="ey">The record</div><h2>Every day, written and lived</h2>
       <p>The program runs to <b>22 January</b>, day 365. Solid cells happened, dashed cells are
         written. <b>Tap any day</b> for the whole report.</p></section>
     <div id="calslot">${CAL.days?calendar():'<div class="card sk" style="height:420px"></div>'}</div>
+
+  ${paneWindows(TRENDS.windows)}
   </div>
 
   <div class="pane" id="p-work">
@@ -2423,29 +2419,6 @@ function paneToday(TD, RD, RDon, firing, heading, fl){
   const gap = (own!=null && dev!=null) ? Math.abs(own-dev) : null;
 
   return `
-  <section class="step"><div class="ey">What to watch</div><h2>${esc(heading)}</h2>
-    <p>What the engine has noticed about you right now. These are what the
-      verdict below is reasoning from.</p></section>
-  ${firing}
-
-  <section class="step"><div class="ey">Today</div><h2>The plan, against the record</h2></section>
-  <div class="flow">
-    <div class="fbox"><h4><span class="dot" style="background:var(--m-plan)"></span>Written for today</h4>${flowWritten(PL.written)}</div>
-    <div class="arrow">${IC.arrow}</div>
-    <div class="fbox"><h4><span class="dot" style="background:var(--m-rec)"></span>What the record says</h4>${flowRecord(PL.read)}</div>
-  </div>
-  <div class="flow" style="margin-top:10px;grid-template-columns:1fr">
-    <div class="fbox out">
-      <div class="verd"><span class="vb">${esc(PL.verdict||"--")}</span>
-        <span class="vt">${esc((PL.change&&PL.change.text)||"")}</span></div>
-      ${(PL.rules||[]).map(r=>`<div class="fitem"><span class="ic">${
-        r.tier==="C"?IC.warn:r.tier==="B"?IC.warn:IC.bolt}</span>
-        <span class="tx"><b style="font-size:13.5px;font-weight:500">${esc(r.text)}</b>
-        <span>${r.tier==="A"?"From your own record":r.tier==="B"?"Clinical rule":"Your constraint"} &middot; ${esc(r.code)}</span></span></div>`).join("")}
-      <div class="because"><b>Why:</b> ${esc(PL.reason||"")}</div>
-    </div>
-  </div>
-
   <div class="bwrap">
     <div class="card bcard">
       ${battSvg(RD.battery)}
@@ -2476,6 +2449,29 @@ function paneToday(TD, RD, RDon, firing, heading, fl){
     <div class="card pad rcard">
       ${radar(TR.axes||{})}
       <div class="rcap">Five axes, last seven days</div>
+    </div>
+  </div>
+
+  <section class="step"><div class="ey">What to watch</div><h2>${esc(heading)}</h2>
+    <p>What the engine has noticed about you right now. These are what the
+      verdict below is reasoning from.</p></section>
+  ${firing}
+
+  <section class="step"><div class="ey">Today</div><h2>The plan, against the record</h2></section>
+  <div class="flow">
+    <div class="fbox"><h4><span class="dot" style="background:var(--m-plan)"></span>Written for today</h4>${flowWritten(PL.written)}</div>
+    <div class="arrow">${IC.arrow}</div>
+    <div class="fbox"><h4><span class="dot" style="background:var(--m-rec)"></span>What the record says</h4>${flowRecord(PL.read)}</div>
+  </div>
+  <div class="flow" style="margin-top:10px;grid-template-columns:1fr">
+    <div class="fbox out">
+      <div class="verd"><span class="vb">${esc(PL.verdict||"--")}</span>
+        <span class="vt">${esc((PL.change&&PL.change.text)||"")}</span></div>
+      ${(PL.rules||[]).map(r=>`<div class="fitem"><span class="ic">${
+        r.tier==="C"?IC.warn:r.tier==="B"?IC.warn:IC.bolt}</span>
+        <span class="tx"><b style="font-size:13.5px;font-weight:500">${esc(r.text)}</b>
+        <span>${r.tier==="A"?"From your own record":r.tier==="B"?"Clinical rule":"Your constraint"} &middot; ${esc(r.code)}</span></span></div>`).join("")}
+      <div class="because"><b>Why:</b> ${esc(PL.reason||"")}</div>
     </div>
   </div>
 
@@ -2532,7 +2528,7 @@ function paneToday(TD, RD, RDon, firing, heading, fl){
 
   <section class="step"><div class="ey">Lately</div><h2>Last activities</h2></section>
   <div class="acts2">${(TD.activities||[]).map(a=>`<div class="ar">
-      <span class="dt">${esc(fmt(a.d,{weekday:"short",day:"numeric",month:"short"}))}</span>
+      <span class="dt"><b>${esc(fmt(a.d,{day:"numeric",month:"short"}))}</b><u>${esc(fmt(a.d,{weekday:"short"}))}</u></span>
       <span class="ic">${actIcon(a.label, a.kind)}</span>
       <span class="nm">${esc(a.label||a.kind)}</span>
       <span class="q">${a.miles?n1(a.miles)+" mi":a.minutes?n0(a.minutes)+" min":""}</span>
@@ -2669,20 +2665,24 @@ function paneWorkTop(W){
         : (h?"no split filed":"&nbsp;")}</span></span></div>`;}).join("")}</div>
 
   <section class="step"><div class="ey">Every job</div><h2>What each one has taken</h2>
-    <p>${W.role_map_from
-        ? `Hours carry a job from ${esc(fmt(W.role_map_from,{day:"numeric",month:"long"}))}, when the log
-           began asking which one. ${n1(W.role_hours)} of the year's ${n1(T.hours)} hours are split this way;
-           the rest were filed before the question existed.`
-        : "No job split on the record yet."}</p></section>
+    <p>Every job the record holds, newest era and oldest together, with what each
+      one has actually taken. The security and umpiring work of the spring counts
+      the same as the coaching does: it was spelled twenty-five different ways in
+      the log and is resolved to one job here.</p></section>
   <div class="jobs2">${JB.map(j=>`<div class="r${j.status!=="ACTIVE"?" off":""}">
       <span class="tagc" style="background:${col(j.code)}">${esc(j.code)}</span>
       <span class="b"><b>${esc(j.title||j.code)}</b>
         <span>${esc(j.employer||"No employer on file")}${
           j.status!=="ACTIVE"?" &middot; "+esc(String(j.status).toLowerCase()):""}</span></span>
-      <span class="h">${n1(j.year_hours)}<u>h</u></span>
-      <span class="n">${j.days?`across ${j.days} day${j.days===1?"":"s"}`:"nothing filed"}${
+      <span class="h">${n1(j.all_hours!=null?j.all_hours:j.year_hours)}<u>h</u></span>
+      <span class="n">${(j.all_days||j.days)?`across ${j.all_days||j.days} day${(j.all_days||j.days)===1?"":"s"}`:"nothing filed"}${
+        (j.first_d&&j.last_d)?`<br>${esc(fmt(j.first_d,{day:"numeric",month:"short"}))} to ${esc(fmt(j.last_d,{day:"numeric",month:"short"}))}`:""}${
         j.per_week?`<br>${n0(j.per_week)} h a week on file`:""}</span>
     </div>`).join("") || `<div class="r"><span class="b"><b>No jobs on file.</b></span></div>`}</div>
+  ${(W.unattributed&&W.unattributed.hours>0)?`<p class="bsub" style="margin-top:9px">
+    <b>${n1(W.unattributed.hours)} hours</b> across ${W.unattributed.days} day${W.unattributed.days===1?"":"s"}
+    are in the record under a name no job on file claims. They are counted in the
+    totals above and named here rather than dropped.</p>`:""}
 
   <section class="step"><div class="ey">${W.year}</div><h2>The year on the clock</h2>
     <p>Every hour the record holds for ${W.year}, from ${esc(fmt(W.from,{day:"numeric",month:"long"}))}
@@ -2921,22 +2921,37 @@ function paneWindows(W){
   if(!D.length) return "";
   const pips = n => n==null ? `<u>thin</u>`
     : [0,1,2].map(i=>`<i class="${i<n?"on":""}"></i>`).join("");
+  /* A day you have claimed is shown as claimed. The derived room stays
+     underneath as the ceiling, which is the only way the page can tell you
+     that you have claimed a day with no room in it. */
+  const CL = {FULL:["Locked","var(--z0)"], STEAL:["Steal","var(--mid)"], NONE:["Written off","var(--ink3)"]};
   return `<section class="step"><div class="ey">Capacity</div><h2>Where the blocks are</h2>
-    <p><b>${S.blocks}</b> blocks of room across the next ${W.days} days,
-      ${S.empty_days===1?"one day":"<b>"+S.empty_days+"</b> days"} with none.
-      The best of them is <b>${esc(S.best_day||"none")}</b>.
-      ${esc(W.caveat||"")}</p></section>
+    <p>${S.declared_days
+      ? `<b>${S.locked}</b> day${S.locked===1?"":"s"} locked and <b>${S.steals}</b> to steal from
+         across the next ${W.days}, with <b>${S.written_off}</b> written off${
+         S.maybes?` and <b>${S.maybes}</b> you called a maybe`:""}.
+         These are yours, not the engine's. What it adds is the room each day
+         actually has, so a claim with nothing behind it shows up as one.`
+      : `<b>${S.blocks}</b> blocks of room across the next ${W.days} days,
+         ${S.empty_days===1?"one day":"<b>"+S.empty_days+"</b> days"} with none.
+         ${esc(W.caveat||"")}`}</p></section>
   <div class="wgrid">${D.map(x=>{
-    const col = x.blocks>=3 ? "var(--z0)" : x.blocks===2 ? "var(--good)"
+    const cl = x.claim ? CL[x.claim] : null;
+    const col = cl ? cl[1]
+              : x.blocks>=3 ? "var(--z0)" : x.blocks===2 ? "var(--good)"
               : x.blocks===1 ? "var(--mid)" : "var(--ink3)";
     const rx = [x.run?`Run ${esc(x.run)}`:"", x.lift?esc(x.lift):""].filter(Boolean).join(" &middot; ");
+    /* claimed a day the record says is already full */
+    const over = (x.claim==="FULL"||x.claim==="STEAL") && x.room_h!=null && x.room_h < 1.5;
     return `<div class="wrow${x.blocks?"":" nil"}" style="--z:${col}">
       <span class="dt"><b>${esc(x.dow)}</b><u>${esc(fmt(x.d,{day:"numeric",month:"short"}))}</u></span>
       <span class="pips" title="One block is three hours">${pips(x.blocks)}</span>
-      <span class="gr">${esc(x.grade)}</span>
-      <span class="de">${x.room_h!=null?`<b>${n1(x.room_h)} h</b> room`:""}${
-        x.work_h!=null?` &middot; ${n1(x.work_h)} h work`:""}${
-        x.charge!=null?` &middot; charge ${n1(x.charge)}`:""}${rx?`<br>${rx}`:""}</span>
+      <span class="gr">${esc(cl?cl[0]:x.grade)}${x.claim&&!x.certain?`<em class="may">maybe</em>`:""}</span>
+      <span class="de">${x.note?`<b>${esc(x.note)}</b><br>`:""}${
+        x.room_h!=null?`${n1(x.room_h)} h room`:""}${
+        x.work_h!=null?` &middot; ${n1(x.work_h)} h work typical`:""}${
+        x.charge!=null?` &middot; charge ${n1(x.charge)}`:""}${rx?`<br>${rx}`:""}${
+        over?`<br><em class="warnx">The record says this day has almost no room in it.</em>`:""}</span>
     </div>`;}).join("")}</div>
   <p class="bsub">${esc(W.basis||"")}</p>`;
 }
@@ -3180,7 +3195,9 @@ function paneBio(PR, M){
 function wireBio(){
   const b=$("biopl");
   if(b) b.onclick=()=>{ showTab("today");
-    const h=$("lochist"); if(h){ h.classList.add("on"); h.scrollIntoView({behavior:"smooth",block:"center"}); } };
+    const h=$("lochist");
+    if(h){ const open=h.classList.toggle("on");
+      if(open) h.scrollIntoView({behavior:"smooth",block:"center"}); } };
 }
 /* A mark per condition, read off the code first and the words second. */
 function condIcon(label, code){
