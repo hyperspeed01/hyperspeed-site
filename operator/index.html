@@ -102,26 +102,28 @@ h1,h2,h3{font-weight:700;letter-spacing:-.028em;line-height:1.14}
 .brand .lock{display:flex;flex-direction:column;justify-content:center;gap:5px;min-width:0}
 .brand .wm{font:800 15.5px/1 -apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;
   letter-spacing:.25em;text-transform:uppercase;white-space:nowrap}
-.brand .sb{font:600 8.5px/1 ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;
+.brand .sb{font:600 var(--ts-micro,9px)/1 ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;
   letter-spacing:.22em;text-transform:uppercase;color:var(--brass);white-space:nowrap}
 .chips{display:flex;align-items:stretch;border:1px solid var(--edge);border-radius:999px;
   overflow:hidden;background:var(--glass2);
   -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
   box-shadow:inset 0 1px 0 var(--sheen)}
-.chips>*{font:700 8.5px/1 ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;
+.chips>*{font:700 var(--ts-micro,9px)/1 ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;
   letter-spacing:.15em;text-transform:uppercase;color:var(--ink3);
   padding:11px 14px;display:flex;align-items:center;gap:6px;white-space:nowrap;
   background:none;border:0;border-left:1px solid var(--edge)}
 .chips>*:first-child{border-left:0}
-/* The name is the one thing in this bar that is a name rather than a reading,
-   so it gets the weight and the room, and the picker sits flush inside it. */
-.chips>select, .chips>.whoch{padding-left:17px;padding-right:15px;
-  font-size:11.5px;letter-spacing:.04em;text-transform:none;color:var(--ink)}
-.chips>.pl b{color:var(--ink2);font-weight:700;letter-spacing:.14em}
+/* Every chip in this bar is the same size. The name and the place are not
+   larger than their neighbours, they are brighter: the hierarchy here is
+   colour, so the bar reads as one bar instead of three competing headings. */
+.chips>select, .chips>.whoch{padding-left:17px;padding-right:15px;color:var(--ink)}
+.chips>.pl b{color:var(--ink2);font-weight:700;letter-spacing:.15em}
 .chips b{color:var(--ink2);font-weight:700}
 .chips button{cursor:pointer;color:var(--ink3)}
 .chips select{appearance:none;-webkit-appearance:none;background:transparent;border:0;
-  font:inherit;color:var(--ink2);font-weight:700;cursor:pointer;padding:0 15px 0 0;max-width:260px;
+  font:700 var(--ts-micro,9px)/1 ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;
+  letter-spacing:.15em;text-transform:uppercase;
+  color:var(--ink2);cursor:pointer;padding:0 15px 0 0;max-width:260px;
   background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),
     linear-gradient(135deg,currentColor 50%,transparent 50%);
   background-position:calc(100% - 7px) center,calc(100% - 3px) center;
@@ -1033,6 +1035,10 @@ footer{text-align:center;padding:44px 0 8px;color:var(--ink3);
   --m-sleep:var(--sleep); --m-plan:var(--brass); --m-rec:var(--mid);
   /* the band colour code: 0 above the line, 3 the clearest target, 4 clearance */
   --z0:#5e90b5; --z1:var(--good); --z2:var(--mid); --z3:var(--sig); --z4:#9b7ec4;
+  /* One type scale for the bar at the top and the day line under it. Three
+     sizes, nothing between them: a label, a reading, a heading. Anything in
+     those two places picks one of these and nothing else. */
+  --ts-micro:9px; --ts-read:15px; --ts-head:24px;
 }
 
 /* A section starts. It does not merely continue. */
@@ -1046,12 +1052,17 @@ footer{text-align:center;padding:44px 0 8px;color:var(--ink3);
 .tabs{border-bottom-width:1px;border-bottom-color:var(--edge2);
   box-shadow:0 1px 0 color-mix(in srgb,var(--ink) 6%,transparent)}
 .chips button,.chips .lk{border-radius:999px}
+/* The place used to inherit the body size through a font shorthand, which put
+   it on screen at 15px beside 9px neighbours. That is why the header read as
+   shouting. It is a chip like the others now, told apart by the pin. */
 .chips .pl{display:inline-flex;align-items:center;gap:6px;background:none;border:0;
-  padding:0;cursor:pointer;font:inherit;color:var(--brass)}
+  padding:11px 14px;cursor:pointer;color:var(--brass);
+  font:700 var(--ts-micro,9px)/1 ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;
+  letter-spacing:.15em;text-transform:uppercase}
 .chips .pl svg{width:11px;height:11px}
 .chips .pl:hover{text-decoration:underline}
 .chips .th{display:inline-flex;align-items:center;gap:7px}
-.chips .th svg{width:12px;height:12px}
+.chips .th svg{width:11px;height:11px}
 
 /* A card has a head. */
 .hd{display:flex;align-items:center;justify-content:space-between;gap:12px;
@@ -1131,18 +1142,18 @@ footer{text-align:center;padding:44px 0 8px;color:var(--ink3);
 
 /* The day, anchored. The date is the heading, the rest flows beside it. */
 .daybar{display:flex;align-items:center;justify-content:space-between;gap:20px;
-  flex-wrap:wrap;margin-top:20px;padding:17px 20px;border-radius:16px;
+  flex-wrap:wrap;margin-top:20px;padding:15px 18px;border-radius:15px;
   border:1px solid var(--edge);background:var(--band)}
-.daybar .date{font:800 clamp(20px,2.4vw,26px)/1 -apple-system,BlinkMacSystemFont,sans-serif;
-  letter-spacing:-.035em}
-.daybar .meta{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}
+.daybar .date{font:800 clamp(19px,2.1vw,var(--ts-head,24px))/1 -apple-system,BlinkMacSystemFont,sans-serif;
+  letter-spacing:-.03em}
+.daybar .meta{display:flex;align-items:stretch;gap:7px;flex-wrap:wrap}
 .dcell{display:flex;flex-direction:column;justify-content:center;gap:5px;
-  padding:9px 14px;border-radius:11px;background:var(--g2);
+  padding:8px 13px;border-radius:10px;background:var(--g2);
   border:1px solid var(--edge);text-align:left;font:inherit;cursor:default}
-.dcell b{font:700 16px/1 -apple-system,BlinkMacSystemFont,sans-serif;
-  letter-spacing:-.025em;color:var(--ink)}
-.dcell b small{font-size:11px;font-weight:500;color:var(--ink3);margin-left:4px}
-.dcell u{text-decoration:none;font:600 9px/1 ui-monospace,monospace;
+.dcell b{font:700 var(--ts-read,15px)/1 -apple-system,BlinkMacSystemFont,sans-serif;
+  letter-spacing:-.02em;color:var(--ink)}
+.dcell b small{font-size:10.5px;font-weight:500;color:var(--ink3);margin-left:4px}
+.dcell u{text-decoration:none;font:600 var(--ts-micro,9px)/1 ui-monospace,monospace;
   letter-spacing:.11em;text-transform:uppercase;color:var(--ink3)}
 button.dcell{cursor:pointer}
 button.dcell b{color:var(--brass)}
