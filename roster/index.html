@@ -139,10 +139,30 @@ h1{margin:0;font-size:clamp(34px,5vw,56px);line-height:1;font-weight:700;letter-
      letter-spacing:.24em;color:var(--tx3)}
 .sc-name .n{display:block;font-family:var(--d);font-size:22px;font-weight:700;
      letter-spacing:-.028em;line-height:1.12;margin-top:3px}
-.sc-name .roles{display:block;font-size:13.5px;font-weight:500;color:var(--volt);margin-top:5px}
-.sc-name .m{display:block;font-size:12.5px;color:var(--tx3);margin-top:5px}
-.sc-name .m .lt{font-family:var(--m);font-size:11px;font-weight:700;letter-spacing:.06em;
-     color:var(--tx2);padding:1px 5px;border:1px solid var(--line);border-radius:5px;margin-left:3px}
+/* The job title, which is what a person would answer if you asked what they do.
+   The employer sits behind it in quieter ink, and the count of the rest is a
+   count, not a list: the record holds the distribution. */
+.sc-name .job{display:block;font-size:13.5px;font-weight:600;color:var(--volt);
+     margin-top:5px;line-height:1.32}
+.sc-name .job .emp{color:var(--tx3);font-weight:500}
+.sc-name .job .emp::before{content:" · "}
+.sc-name .job .more{font-family:var(--m);font-size:9px;font-weight:700;letter-spacing:.12em;
+     text-transform:uppercase;color:var(--tx3);margin-left:8px;white-space:nowrap}
+.sc-name .where{display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--tx3);
+     margin-top:6px;min-width:0}
+.sc-name .where svg{flex:0 0 auto;width:11px;height:11px;opacity:.7}
+.sc-name .where .lt{font-family:var(--m);font-size:10.5px;font-weight:700;letter-spacing:.06em;
+     color:var(--tx2);padding:1px 5px;border:1px solid var(--line);border-radius:5px}
+/* The roster line: every figure wears its label, so nothing has to be guessed. */
+.sc-name .vit{display:flex;flex-wrap:wrap;gap:3px 15px;margin-top:7px}
+.sc-name .vit>span{font-family:var(--m);font-size:11px;font-weight:600;color:var(--tx2);
+     white-space:nowrap}
+.sc-name .vit u{text-decoration:none;font-size:8.5px;font-weight:700;letter-spacing:.14em;
+     text-transform:uppercase;color:var(--tx3);margin-right:5px}
+/* How the engine files them. True, and the quietest thing on the card. */
+.sc-name .filed{display:block;font-family:var(--m);font-size:9px;font-weight:700;
+     letter-spacing:.14em;text-transform:uppercase;color:var(--tx3);margin-top:8px;
+     word-break:break-word;line-height:1.5}
 .pill{font-family:var(--m);font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
       padding:5px 10px;border-radius:999px;white-space:nowrap;flex:0 0 auto;margin-top:3px}
 .pill.ok{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good);border:1px solid color-mix(in srgb,var(--good) 34%,transparent)}
@@ -160,9 +180,19 @@ h1{margin:0;font-size:clamp(34px,5vw,56px);line-height:1;font-weight:700;letter-
      border:1px solid var(--line2)}
 .forced{display:block;margin-top:5px;text-align:right;font-family:var(--m);font-size:8.5px;
      font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--tx3)}
-/* The tag code is how the engine files them. It is true, it is not the headline. */
-.code{font-family:var(--m);font-size:9.5px;font-weight:700;letter-spacing:.16em;color:var(--tx3);
-      word-break:break-word;margin-top:14px;text-transform:uppercase}
+/* ---------- asking first ----------
+   Activation is the only thing on this page that cannot be taken back, so it
+   does not happen on one click. Cancel holds the focus: a stray Return key
+   closes this box, it does not start somebody's system. */
+.ask{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:20px;
+     background:color-mix(in srgb,#000 64%,transparent);
+     backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.ask-box{width:min(430px,100%);background:var(--s1);border:1px solid var(--line2);
+     border-radius:16px;padding:22px 24px;box-shadow:0 24px 64px rgba(0,0,0,.46)}
+.ask-box h3{margin:0;font-family:var(--d);font-size:19px;font-weight:700;letter-spacing:-.024em}
+.ask-box p{margin:11px 0 0;font-size:14px;line-height:1.5;color:var(--tx2)}
+.ask-box p.no-undo{color:var(--watch);font-weight:600}
+.ask-row{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;flex-wrap:wrap}
 .strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:1px;margin-top:14px;
        background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .cell{background:var(--s1);padding:11px 13px;min-width:0}
@@ -218,6 +248,11 @@ h1{margin:0;font-size:clamp(34px,5vw,56px);line-height:1;font-weight:700;letter-
 :root[data-theme="light"] .btn.go-on:hover{color:#fff}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .btn.go-on:hover{color:#fff}}
 .btn.warn{color:var(--watch);border-color:color-mix(in srgb,var(--watch) 45%,transparent)}
+/* On the advanced pathway. Stated, not shouted: it is a fact about them, not
+   an action waiting to be taken. */
+.btn.on-adv{color:var(--info);border-color:color-mix(in srgb,var(--info) 48%,transparent);
+     background:color-mix(in srgb,var(--info) 11%,transparent)}
+.btn.on-adv:hover{border-color:var(--info);color:var(--info)}
 a.btn{text-decoration:none;display:inline-block}
 a.txt-btn.lk{text-decoration:none;display:inline-block}
 a.btn.open{color:var(--tx);border-color:var(--line2)}
@@ -398,6 +433,25 @@ input[type=email]:focus{outline:none;border-color:var(--volt);box-shadow:0 0 0 3
     var h12 = h % 12; if (!h12) h12 = 12;
     return h12 + ':' + p[1] + ' ' + (h < 12 ? 'AM' : 'PM');
   }
+  /* 5'6" reads as a height. 66 reads as nothing. */
+  function feetIn(inches){
+    var n = Number(inches);
+    if (!n || n <= 0) return null;
+    var f = Math.floor(n / 12), i = Math.round(n - f * 12);
+    if (i === 12) { f += 1; i = 0; }
+    return f + "'" + i + '"';
+  }
+  /* The job as they would say it out loud. The one word the engine files them
+     under is a category, not a job title, and the card asks for the title. */
+  function jobLine(s){
+    var js = (s.jobs || []).filter(function(j){ return j && (j.title || j.short); });
+    if (!js.length) return null;
+    var top = js[0];
+    var out = esc(top.title || top.short);
+    if (top.employer) out += '<span class="emp">' + esc(top.employer) + '</span>';
+    if (js.length > 1) out += '<span class="more">+' + (js.length - 1) + ' more</span>';
+    return out;
+  }
   /* The registry writes severity as free text. Read it, do not parse it hard. */
   function sevClass(sev){
     var s = String(sev || '').toLowerCase();
@@ -409,19 +463,28 @@ input[type=email]:focus{outline:none;border-color:var(--volt);box-shadow:0 0 0 3
   var ICON_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
   var ICON_CAM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5h3.2l1.5-2h8.6l1.5 2H21v11H3z"/><circle cx="12" cy="14" r="3.2"/></svg>';
   var CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+  var ICON_PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10.4c0 5.4-8 12.1-8 12.1s-8-6.7-8-12.1a8 8 0 0 1 16 0z"/><circle cx="12" cy="10.2" r="2.8"/></svg>';
 
   /* The stages the engine moves through, plus two it will never choose on its
      own. The empty value hands the decision back to the engine. */
   var STAGES = [
-    { v:'',                          t:'Automatic' },
-    { v:'awaiting review',           t:'Awaiting review' },
-    { v:'in the loop, no logs',      t:'In the loop, no logs' },
-    { v:'logging, pre battery',      t:'Logging, pre battery' },
-    { v:'battery live, estimating',  t:'Battery live, estimating' },
-    { v:'measuring',                 t:'Measuring' },
-    { v:'paused',                    t:'Paused' },
-    { v:'finished',                  t:'Finished' }
+    { v:'',                      t:'Automatic' },
+    { v:'awaiting review',       t:'Awaiting review' },
+    { v:'in the loop',           t:'In the loop' },
+    { v:'logging, pre battery',  t:'Logging, pre-battery' },
+    { v:'battery live',          t:'Battery live' },
+    { v:'paused',                t:'Paused' },
+    { v:'finished',              t:'Finished' }
   ];
+  /* The stored value is the engine's. This is how it is said to a person. */
+  var STAGE_TEXT = {
+    'awaiting review':      'Awaiting review',
+    'in the loop':          'In the loop',
+    'logging, pre battery': 'Logging, pre-battery',
+    'battery live':         'Battery live',
+    'paused':               'Paused',
+    'finished':             'Finished'
+  };
 
   /* ---- sign in ---- */
   $('send').addEventListener('click', async function(){
@@ -506,31 +569,43 @@ input[type=email]:focus{outline:none;border-color:var(--volt);box-shadow:0 0 0 3
              '</button>';
     var num = String(s.subject_id || '').replace(/^S-?/i, '') || '—';
 
-    var roles = (s.roles || []).filter(Boolean);
-    var roleTxt = roles.length ? roles.map(esc).join('  ·  ') : null;
+    var jobTxt = jobLine(s);
 
     /* Where they are. The zone is captured at intake with no question asked, so
        it is the clock that is certain, not the street. Show the clock. */
     var whereTxt = s.place ? esc(s.place)
                  : s.tz    ? esc(s.tz.split('/').pop().replace(/_/g, ' '))
                  : null;
+    var whereHtml = whereTxt
+      ? '<span class="where">' + ICON_PIN + '<span>' + whereTxt + '</span>' +
+        (s.local_time ? '<b class="lt">' + esc(clock(s.local_time)) + '</b>' : '') + '</span>'
+      : '';
 
-    var meta = [];
-    if (whereTxt) {
-      meta.push(whereTxt + (s.local_time ? ' <b class="lt">' + esc(clock(s.local_time)) + '</b>' : ''));
-    }
-    if (s.age) meta.push(s.age + ' years old');
-    if (s.sex) meta.push(esc(s.sex));
+    /* The roster line. Every figure carries its own label, so 66 is never read
+       as an age and 34 is never read as a squad number. */
+    var ht = feetIn(s.height_in);
+    var vit = [];
+    if (s.age)       vit.push(['Age', s.age]);
+    if (s.sex)       vit.push(['Sex', s.sex]);
+    if (ht)          vit.push(['Ht',  ht]);
+    if (s.weight_lb) vit.push(['Wt',  Math.round(Number(s.weight_lb)) + ' lb']);
+    var vitHtml = vit.length
+      ? '<span class="vit">' + vit.map(function(p){
+          return '<span><u>' + esc(p[0]) + '</u>' + esc(p[1]) + '</span>';
+        }).join('') + '</span>'
+      : '';
 
     /* ---- the stage. The engine keeps working it out; you can overrule it. ---- */
-    var stageCls = s.stage === 'measuring' ? 'ok'
-                 : s.stage === 'paused'    ? 'held'
-                 : s.stage === 'finished'  ? 'held'
-                 : awaiting                ? 'wait' : 'info';
+    var stageCls = s.stage === 'battery live'         ? 'ok'
+                 : s.stage === 'paused'               ? 'held'
+                 : s.stage === 'finished'             ? 'held'
+                 : s.stage === 'awaiting review'      ? 'wait'
+                 : awaiting                           ? 'wait' : 'info';
     var forced = !!s.stage_set;
     var stagePick =
       '<span class="stagepick">' +
-        '<span class="pill ' + stageCls + '">' + esc(s.stage) + CHEV + '</span>' +
+        '<span class="pill ' + stageCls + '">' +
+          esc(STAGE_TEXT[s.stage] || s.stage) + CHEV + '</span>' +
         '<select data-stage="' + esc(s.subject_id) + '" aria-label="Set stage">' +
           STAGES.map(function(o){
             var sel = (o.v === (s.stage_set || '')) ? ' selected' : '';
@@ -560,6 +635,12 @@ input[type=email]:focus{outline:none;border-color:var(--volt);box-shadow:0 0 0 3
       ? s.days + ' of ' + s.day_number + ' days'
       : (s.days != null ? s.days + ' days' : '—');
 
+    /* Two different dates, and only one of them is interesting at a time. Once
+       somebody is logging, the day they began logging is the day that counts.
+       Before that, the only date there is is the day they signed up. */
+    var beganKey = s.began ? 'Began logging' : 'Signed up';
+    var beganTxt = niceDate(s.began) || niceDate(s.joined) || '—';
+
     /* ---- the battery, drawn, because a bare number reads as trivia.
             The reading is the last one filed, so the card says which day it is. ---- */
     var b = s.battery;
@@ -583,8 +664,10 @@ input[type=email]:focus{outline:none;border-color:var(--volt);box-shadow:0 0 0 3
         '<span class="sc-name">' +
           '<span class="num">' + esc(num) + '</span>' +
           '<span class="n">' + (esc(s.name) || 'Unnamed') + '</span>' +
-          (roleTxt ? '<span class="roles">' + roleTxt + '</span>' : '') +
-          '<span class="m">' + meta.join(' · ') + '</span>' +
+          (jobTxt ? '<span class="job">' + jobTxt + '</span>' : '') +
+          whereHtml +
+          vitHtml +
+          (s.code ? '<span class="filed">' + esc(s.code) + '</span>' : '') +
         '</span>' +
         stagePick +
       '</div>' +
@@ -595,9 +678,9 @@ input[type=email]:focus{outline:none;border-color:var(--volt);box-shadow:0 0 0 3
         cell('Last log', lastTxt, '',
              since === null ? 'var(--tx3)' : (since > 2 ? 'var(--watch)' : '')) +
         cell('Declared work', s.hours === null || s.hours === undefined ? '—' : s.hours, 'h/wk', '') +
-        cell('Began', niceDate(s.joined) || '—', '', '') +
+        cell(beganKey, beganTxt, '', s.began ? '' : 'var(--tx3)') +
+        cell('Device', s.device || 'none', '', s.device ? '' : 'var(--tx3)') +
       '</div>' +
-      (s.code ? '<div class="code">' + esc(s.code) + '</div>' : '') +
       manage(s) +
     '</article>';
   }
@@ -608,13 +691,16 @@ input[type=email]:focus{outline:none;border-color:var(--volt);box-shadow:0 0 0 3
     var isMe = s.tier === 'ADMIN';
     var awaiting = s.status !== 'ACTIVE';
 
+    var nm = esc(s.name || s.subject_id);
     var stateBtn = isMe ? ''
       : awaiting
-        ? '<button class="btn go-on" data-act="activate" data-s="' + id + '">Activate</button>'
-        : '<button class="btn warn" data-act="hold" data-s="' + id + '">Hold</button>';
+        ? '<button class="btn go-on" data-act="activate" data-s="' + id +
+          '" data-name="' + nm + '">Activate</button>'
+        : '<button class="btn warn" data-act="hold" data-s="' + id +
+          '" data-name="' + nm + '">Hold</button>';
 
     var hint = isMe ? 'This is you. The operator record cannot be held.'
-      : awaiting ? 'Activating starts their daily report the next morning.'
+      : awaiting ? 'Activating begins their system. It will ask you first, because it cannot be undone.'
       : 'Holding stops their mail until you activate them again.';
 
     /* The roster says who. The operator page says what happened. They are two
@@ -622,7 +708,15 @@ input[type=email]:focus{outline:none;border-color:var(--volt);box-shadow:0 0 0 3
     var openBtn = '<a class="btn open" href="/operator?s=' + encodeURIComponent(id) + '">' +
                   'Open record</a>';
 
-    return '<div class="mgr">' + openBtn + stateBtn +
+    /* Everybody arrives on the default product. This is the switch that moves
+       them onto the advanced pathway, which is what puts Running and the Clock
+       on their page. Unlike activation it goes both ways, so it does not ask. */
+    var advBtn = '<button class="btn' + (s.advanced ? ' on-adv' : '') +
+      '" data-act="advanced" data-s="' + id +
+      '" data-body="' + (s.advanced ? 'off' : 'on') + '">' +
+      (s.advanced ? 'Advanced · on' : 'Make advanced') + '</button>';
+
+    return '<div class="mgr">' + openBtn + stateBtn + advBtn +
         '<span class="hint">' + esc(hint) + '</span>' +
       '</div>' +
       '<div class="panes">' +
@@ -790,6 +884,46 @@ input[type=email]:focus{outline:none;border-color:var(--volt);box-shadow:0 0 0 3
     boot();
   });
 
+  /* ---------- asking first ----------
+     One box, two callers. It resolves true only when the operator says the
+     word, and it starts with the focus on Cancel so that nothing irreversible
+     is ever one stray keypress away. */
+  function ask(o){
+    return new Promise(function(resolve){
+      var wrap = document.createElement('div');
+      wrap.className = 'ask';
+      wrap.innerHTML =
+        '<div class="ask-box" role="alertdialog" aria-modal="true" aria-label="' +
+            esc(o.title) + '">' +
+          '<h3>' + esc(o.title) + '</h3>' +
+          '<p>' + esc(o.body) + '</p>' +
+          (o.noUndo ? '<p class="no-undo">This cannot be undone.</p>' : '') +
+          '<div class="ask-row">' +
+            '<button class="btn" data-ask="no">Cancel</button>' +
+            '<button class="btn ' + (o.danger ? 'warn' : 'go-on') + '" data-ask="yes">' +
+              esc(o.yes) + '</button>' +
+          '</div>' +
+        '</div>';
+      function close(v){
+        document.removeEventListener('keydown', key, true);
+        wrap.remove();
+        resolve(v);
+      }
+      function key(e){
+        if (e.key === 'Escape') { e.preventDefault(); close(false); }
+      }
+      wrap.addEventListener('click', function(e){
+        var b = e.target.closest('[data-ask]');
+        if (b) return close(b.getAttribute('data-ask') === 'yes');
+        if (e.target === wrap) close(false);
+      });
+      document.addEventListener('keydown', key, true);
+      document.body.appendChild(wrap);
+      var no = wrap.querySelector('[data-ask="no"]');
+      if (no) no.focus();
+    });
+  }
+
   function toast(msg, bad){
     var el = document.createElement('div');
     el.className = 'toast' + (bad ? ' err' : '');
@@ -807,6 +941,11 @@ input[type=email]:focus{outline:none;border-color:var(--volt);box-shadow:0 0 0 3
     var tid = b.getAttribute('data-id');
     var body = null;
 
+    /* A button may carry its own payload. The advanced switch does: it sends
+       the state it is moving to, so the button and the database never disagree
+       about which way the toggle is pointing. */
+    if (b.hasAttribute('data-body')) body = b.getAttribute('data-body');
+
     if (act.indexOf('add-') === 0) {
       var kind = act.slice(4);
       var input = document.querySelector('[data-add="' + kind + '"][data-s="' + sid + '"]');
@@ -817,7 +956,32 @@ input[type=email]:focus{outline:none;border-color:var(--volt);box-shadow:0 0 0 3
       act = kind;
     }
 
-    if (act === 'hold' && !confirm('Hold this subject? They stop receiving mail until you activate them again.')) return;
+    /* Activation starts a person's system: the mail, the loop, the clock their
+       record counts from. There is no unwind, so it is asked for by name, and
+       the word is sent on to the database, which will not run it without. */
+    if (act === 'activate') {
+      var who = b.getAttribute('data-name') || 'this person';
+      var yes = await ask({
+        title:  'Activate ' + who + '?',
+        body:   'This begins the system for them. Their daily report starts the next ' +
+                'morning and their record begins counting from today.',
+        noUndo: true,
+        yes:    'Yes, activate'
+      });
+      if (!yes) return;
+      body = 'CONFIRM';
+    }
+
+    if (act === 'hold') {
+      var held = await ask({
+        title:  'Hold ' + (b.getAttribute('data-name') || 'this person') + '?',
+        body:   'They stop receiving mail until you activate them again. ' +
+                'Nothing already logged is lost.',
+        danger: true,
+        yes:    'Hold them'
+      });
+      if (!held) return;
+    }
 
     b.disabled = true;
     var r = await sb.rpc('roster_action', {
