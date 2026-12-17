@@ -806,6 +806,37 @@ footer{text-align:center;padding:44px 0 8px;color:var(--ink3);
 .cells .c .v u{text-decoration:none;font:500 11px/1 ui-monospace,monospace;color:var(--ink3);margin-left:3px}
 .cells .c .e{margin-top:6px;font-size:11px;color:var(--ink3);line-height:1.45}
 
+/* ═══ the roster line ═══ */
+.roster{display:grid;grid-template-columns:auto minmax(200px,1fr);gap:18px;
+  align-items:center;margin-top:12px;padding:20px 22px;border-radius:18px;
+  background:var(--glass2);border:1px solid var(--edge);backdrop-filter:var(--blur)}
+.roster .face{width:64px;height:64px;border-radius:17px;display:grid;place-items:center;
+  overflow:hidden;background:var(--g1);border:1px solid var(--edge)}
+.roster .face img{width:100%;height:100%;object-fit:cover;grid-area:1/1}
+.roster .face b{grid-area:1/1;font:800 22px/1 -apple-system,sans-serif;color:var(--brass)}
+.roster .who{min-width:0}
+.roster .who > b{display:block;font:800 23px/1.1 -apple-system,BlinkMacSystemFont,sans-serif;
+  letter-spacing:-.03em}
+.roster .who .sub{display:block;margin-top:6px;font-size:12px;color:var(--ink3)}
+.roster .who .jb{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.roster .who .jb span{display:inline-flex;align-items:baseline;gap:6px;
+  padding:5px 10px;border-radius:7px;background:var(--g1);border:1px solid var(--edge);
+  font:600 11.5px/1 -apple-system,sans-serif}
+.roster .who .jb i{font-style:normal;font:600 8.5px/1 ui-monospace,monospace;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+.roster .stats{grid-column:1/-1;display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:1px;
+  background:var(--edge);border:1px solid var(--edge);border-radius:13px;overflow:hidden}
+.roster .st{display:flex;flex-direction:column;gap:6px;padding:12px 14px;background:var(--g2)}
+.roster .st u{text-decoration:none;font:600 8.5px/1 ui-monospace,monospace;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--ink3)}
+.roster .st b{font:700 15px/1.15 -apple-system,sans-serif;letter-spacing:-.02em}
+.roster .st b small{font-size:10.5px;font-weight:500;color:var(--ink3);margin-left:4px}
+.roster .st b button{background:none;border:0;padding:0;font:inherit;color:var(--brass);cursor:pointer}
+.roster .st b button:hover{text-decoration:underline}
+@media(min-width:900px){.roster{grid-template-columns:auto minmax(220px,340px) 1fr}
+  .roster .stats{grid-column:auto}}
+
 /* ═══ where the blocks are ═══ */
 .wgrid{display:grid;gap:1px;background:var(--edge);border:1px solid var(--edge);
   border-radius:15px;overflow:hidden;margin-top:10px}
@@ -2759,16 +2790,28 @@ function paneRunTop(R, T){
       lab:n1(b.miles)+" mi", sub:b.runs+" outings"+(b.pace_s?" &middot; "+mmss(b.pace_s)+"/mi":"")})))}
 
   <section class="step"><div class="ey">Trends</div><h2>Mileage and pace</h2>
-    <p>Twenty six weeks of mileage, and pace month by month over the
-      ${n1(C.paced_miles)} miles that carry one.</p></section>
+    <p>A year of weekly mileage, and pace month by month over the
+      ${n1(C.paced_miles)} miles that carry one. Every chart here has its axes
+      labelled and reads on hover, column by column.</p></section>
   <div class="trends">
-    ${tcard("Miles a week, 26 weeks","var(--m-run)",
+    ${tcard("Miles a week, 52 weeks","var(--m-run)",
       (WK.length?n1(WK[WK.length-1].miles):"0")+" mi",
       sparkBars(WK,"miles","var(--m-run)","mi"))}
     ${tcard("Pace a mile, by month","var(--m-sleep)",
       PM.length?mmss(PM[PM.length-1].pace_s):"--",
-      paceChart(PM) + `<div class="chartread" style="margin-top:11px">Lower is faster.
-        Drawn upside down so the line rises as you get quicker.</div>`)}
+      sparkLine(PM,"pace_s","var(--m-sleep)","/mi") +
+      `<div class="chartread" style="margin-top:11px"><b>Lower is faster.</b>
+        The axis is minutes and seconds a mile, drawn the right way up, so the
+        line falling means you got quicker. Weighted by distance over the runs
+        that carry a pace, which is why a month with few paced runs can jump.</div>`)}
+    ${tcard("Runs a week","var(--m-batt)",
+      (WK.length?WK[WK.length-1].runs:"0")+" runs",
+      sparkBars(WK,"runs","var(--m-batt)","runs"))}
+    ${tcard("Paced miles a month","var(--m-plan)",
+      PM.length?n1(PM[PM.length-1].miles)+" mi":"0",
+      sparkBars(PM,"miles","var(--m-plan)","mi") +
+      `<div class="chartread" style="margin-top:11px">How much of each month the
+        pace line above is actually drawn from.</div>`)}
   </div>
 
   <section class="step"><div class="ey">Every run</div><h2>The whole record</h2>
@@ -2885,11 +2928,23 @@ function paneClock(TD){
     </div>
     <div class="card pad">
       <div class="cbox" style="background:none;border:0;padding:0">
-        <div class="k">HyperSpeed on the clock, last 7 days</div>
-        <div class="v">${C.hours_7d!=null?n1(C.hours_7d):"0"}<u>h</u></div>
-        <div class="n">Closed punches only. An open one counts when you clock out.
-          Hours logged by hand on the log page are counted below, not here.</div>
+        <div class="k">HyperSpeed, last 7 days</div>
+        <div class="v">${C.hs_7d!=null?n1(C.hs_7d):"0"}<u>h</u></div>
+        <div class="n">Every hour on the record, however it arrived.
+          ${C.hours_7d?`<b>${n1(C.hours_7d)}</b> of them came off the clock.`
+            :`None of them came off the clock; they were logged by hand.`}</div>
       </div>
+      ${(C.hs_by_day||[]).length?`<div class="barset" style="margin-top:14px">${
+        (()=>{const mx=Math.max(1,...C.hs_by_day.map(x=>Number(x.h)||0));
+        return C.hs_by_day.map(x=>`<div class="brow${x.d===TODAY?" now":""}">
+          <span class="k">${esc(fmt(x.d,{weekday:"short"}))}</span>
+          <span class="t"><i style="width:${((Number(x.h)||0)/mx*100).toFixed(1)}%;
+            background:var(--brass);opacity:${Number(x.h)?.85:0}"></i></span>
+          <span class="v">${Number(x.h)?n1(x.h)+" h":"--"}</span></div>`).join("");})()
+      }</div>`:""}
+      ${C.hs_total?`<div class="bsub" style="margin-top:13px"><b>${n1(C.hs_total)} hours</b>
+        in total across <b>${C.hs_days}</b> days since
+        ${esc(fmt(C.hs_first,{day:"numeric",month:"long"}))}.</div>`:""}
     </div>
   </div>
 
@@ -3034,8 +3089,7 @@ function paneBio(PR, M){
     ["Weight", PR.weight_lb?n0(PR.weight_lb)+"<small>lb</small>":null, IC.user],
     ["Device", PR.device, IC.device],
     ["Based", M.place?`<button id="biopl">${esc(M.place)}</button>`:null, IC.pin],
-    ["Industry", PR.occupation, IC.work],
-    ["On the record", PR.joined?fmt(PR.joined,{day:"numeric",month:"short",year:"numeric"}):null, IC.cal]
+    ["Started", PR.joined?fmt(PR.joined,{day:"numeric",month:"short",year:"numeric"}):null, IC.cal]
   ].filter(x=>x[1]);
 
   const AT = PF.activity_totals||{}, ACT = PF.activities||[];
@@ -3109,11 +3163,23 @@ function paneBio(PR, M){
     ["Strain", W.strain, "", "The device's own load score"]
   ].filter(x=>x[1]!=null);
 
+  /* A roster line, not a second name block. The masthead already says who this
+     is; this says what they are, the way a team sheet would. */
   return `<section class="step"><div class="ey">The record behind the name</div>
     <h2>Who the engine thinks you are</h2>
     <p>Everything here is what the model reads before it decides anything.</p></section>
-  <div class="bioline">${bio.map(([k,v,ic])=>
-    `<div><div class="k">${ic||""}${esc(k)}</div><div class="v">${v}</div></div>`).join("")}</div>
+  <div class="roster">
+    <span class="face">${PR.name?`<b>${esc(initials(PR.name))}</b>`:""}${
+      PR.photo?`<img data-photo="me" alt="">`:""}</span>
+    <span class="who">
+      <b>${esc(PR.name||"The record")}</b>
+      <span class="sub">${[PR.occupation, PR.goal].filter(Boolean).map(esc).join(" &middot; ")}</span>
+      <span class="jb">${(PR.roles||[]).map(r=>
+        `<span>${esc(r.title||r.code)}<i>${esc(r.employer||r.code)}</i></span>`).join("")}</span>
+    </span>
+    <span class="stats">${bio.map(([k,v])=>
+      `<span class="st"><u>${esc(k)}</u><b>${v}</b></span>`).join("")}</span>
+  </div>
 
   <section class="step"><div class="ey">${PF.year||""}</div><h2>Everything you did this year</h2>
     <p>${AT.sessions?`<b>${AT.sessions}</b> sessions across <b>${AT.kinds}</b> kinds of thing,
