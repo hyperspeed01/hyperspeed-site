@@ -713,6 +713,12 @@ input:focus,select:focus{outline:none;border-color:var(--tr);box-shadow:0 0 0 3p
         </div>
 
         <div class="q">
+          <label class="q-l" for="slpw">And at the weekend</label>
+          <span class="q-h">Most people sleep a different length on Saturday and Sunday. Leave it blank if yours is the same.</span>
+          <div class="stepn"><button type="button" data-bump="slpw" data-by="-0.5">&minus;</button><input type="number" id="slpw" step="0.25" min="2" max="14" placeholder="same"><button type="button" data-bump="slpw" data-by="0.5">+</button></div>
+        </div>
+
+        <div class="q">
           <span class="q-l">Meals a day</span>
           <span class="q-h">Actual meals, not snacks.</span>
           <div class="scale" id="mealScale"></div>
@@ -1372,8 +1378,21 @@ input:focus,select:focus{outline:none;border-color:var(--tr);box-shadow:0 0 0 3p
     var bp=e.target.closest('[data-bump]');
     if(bp){
       var inp=$(bp.getAttribute('data-bump')), by=parseFloat(bp.getAttribute('data-by'));
-      var cur=parseFloat(inp.value)||(by>0?0:2.5);
-      inp.value=Math.max(0,Math.min(120,cur+by)); workLine();
+      /* Pressing + on an empty box used to start the count at zero, so two
+         taps on a sleep field read "1 hour". Start from whatever the box is
+         actually suggesting: the weekend field follows the weekday answer,
+         anything else follows its own placeholder. */
+      var seed=parseFloat(inp.value);
+      if(isNaN(seed)){
+        var mirror=inp.id==='slpw' ? parseFloat(($('slp')||{}).value) : NaN;
+        seed=!isNaN(mirror) ? mirror : (parseFloat(inp.placeholder)||(by>0?0:2.5));
+        inp.value=seed;            /* the first press shows the starting point */
+        workLine(); return;
+      }
+      /* and respect the box's own floor and ceiling rather than a global one */
+      var lo=parseFloat(inp.min), hi=parseFloat(inp.max);
+      if(isNaN(lo)) lo=0; if(isNaN(hi)) hi=120;
+      inp.value=Math.max(lo,Math.min(hi,seed+by)); workLine();
     }
   });
 
@@ -1716,7 +1735,8 @@ input:focus,select:focus{outline:none;border-color:var(--tr);box-shadow:0 0 0 3p
       days: A.days==null?'':String(A.days), sets: A.sets==null?'':String(A.sets),
       mods_text: mods.map(function(m){return m.name;}).join(', '), mods: mods,
       roles: roles,
-      sleep: val('slp'), stress: A.stress==null?'':String(A.stress),
+      sleep: val('slp'), sleep_weekend: val('slpw'),
+      stress: A.stress==null?'':String(A.stress),
       meals: meals?meals.getAttribute('data-n'):'', water: val('wtr'),
       work_interferes: A.intf||'',
       height_ft: val('hft'), height_in: val('hin'), weight_lb: val('wlb'),
