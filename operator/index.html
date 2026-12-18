@@ -957,6 +957,45 @@ footer{text-align:center;padding:44px 0 8px;color:var(--ink3);
 .wrow.arcrow .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;
   background:var(--z);opacity:.8}
 .wrow.flagrow{grid-template-columns:78px 60px 1fr}
+/* taking a file in */
+.drop{margin-top:10px;padding:26px 20px;border-radius:16px;text-align:center;
+  background:var(--glass2);border:1px dashed var(--edge2);cursor:pointer;
+  transition:border-color .15s,background .15s}
+.drop:hover,.drop.over{border-color:var(--z0);background:var(--g2)}
+.drop b{display:block;font:700 14px/1.3 -apple-system,sans-serif;color:var(--ink)}
+.drop span{display:block;margin-top:6px;font-size:12px;color:var(--ink3)}
+.drop input{display:none}
+.impbar{margin-top:12px;height:7px;border-radius:4px;background:var(--g1);
+  border:1px solid var(--edge);position:relative;overflow:hidden}
+.impbar i{position:absolute;left:0;top:0;bottom:0;background:var(--z0);
+  border-radius:3px;transition:width .2s}
+.impsay{margin-top:9px;font-size:12px;line-height:1.55;color:var(--ink2);text-align:center}
+.impsay.bad{color:var(--mid)}
+.cols{display:grid;gap:1px;background:var(--edge);border:1px solid var(--edge);
+  border-radius:15px;overflow:hidden;margin-top:10px}
+.col1{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 74px;
+  gap:14px;align-items:center;background:var(--g2);padding:12px 16px;
+  border-left:3px solid var(--z)}
+.col1 .h{font:600 12.5px/1.35 ui-monospace,monospace;color:var(--ink2);
+  overflow:hidden;text-overflow:ellipsis}
+.col1 .h u{display:block;text-decoration:none;margin-top:3px;font-size:10.5px;
+  color:var(--ink3);font-family:-apple-system,sans-serif}
+.col1 .m span.ar{display:inline;color:var(--ink3);margin-right:7px}
+.col1 .m{font:700 12.5px/1.35 -apple-system,sans-serif;color:var(--ink)}
+.col1 .m u{display:block;text-decoration:none;margin-top:3px;margin-left:18px;
+  font:500 10.5px/1.4 ui-monospace,monospace;color:var(--ink3)}
+.col1 .cf{text-align:right;font:700 8.5px/1.3 ui-monospace,monospace;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--z)}
+.col1 .warnx{display:block;margin-top:5px;margin-left:18px;font-style:normal;
+  font-size:10.5px;line-height:1.5;color:var(--mid);font-weight:600;
+  font-family:-apple-system,sans-serif}
+.btab{display:grid;gap:1px;background:var(--edge);border:1px solid var(--edge);
+  border-radius:15px;overflow:hidden;margin-top:10px}
+.btab .br{display:grid;grid-template-columns:1fr 86px 92px 128px;gap:12px;
+  align-items:center;background:var(--g2);padding:11px 16px;font-size:12px;color:var(--ink3)}
+.btab .br b{color:var(--ink2);font-weight:600}
+.btab .br .fn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-family:ui-monospace,monospace;font-size:11.5px}
 
 /* ═══ a reading placed against its reference band ═══ */
 .zkey{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
@@ -3619,6 +3658,173 @@ function condIcon(label, code){
   return IC.user;
 }
 
+/* ── taking a file in ──────────────────────────────────
+   He will have exports from WHOOP, Oura, Garmin, Strava, Google, and from
+   whatever he is handed next. None of them agree on a column name. So the page
+   does not parse any of them: it lands the file as it stands and lets the
+   classifier say what it thinks each column is, with its confidence and its
+   reason, and he reads that before a single value reaches the record.
+
+   Nothing here maps into `day`. Landing and reading are deliberately two
+   different acts. */
+let IMP={busy:false, batches:[], read:null, say:null, bad:false, pct:0};
+
+/* A CSV parser that respects quotes, because a run called
+   "Sweat out the wine, 5 miles" would otherwise become two columns. */
+function csvRows(text){
+  const out=[]; let row=[], f="", q=false;
+  text = text.replace(/^\uFEFF/, "");
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){
+      if(c==='"'){ if(text[i+1]==='"'){ f+='"'; i++; } else q=false; }
+      else f+=c;
+    } else if(c==='"'){ q=true; }
+    else if(c===","){ row.push(f); f=""; }
+    else if(c==="\n"){ row.push(f); f=""; out.push(row); row=[]; }
+    else if(c==="\r"){ /* swallowed with the newline that follows */ }
+    else f+=c;
+  }
+  if(f.length||row.length){ row.push(f); out.push(row); }
+  return out.filter(r=>r.length>1||(r[0]||"").trim()!=="");
+}
+const IMPERR={
+  not_operator:"You are not signed in as the operator on this browser.",
+  no_subject:"That record does not exist.",
+  no_filename:"The file arrived without a name.",
+  unknown_batch:"The record lost track of that batch. Try the file again.",
+  rows_not_an_array:"The rows did not arrive in a shape the record could read.",
+  chunk_too_big:"Too many rows went at once. That is a bug on this page, not in your file."
+};
+function impSay(t, bad){ IMP.say=IMPERR[t]||t; IMP.bad=!!bad; impPaint(); }
+function impPaint(){
+  const s=$("impslot"); if(s) s.innerHTML=paneImport();
+  wireImport();
+}
+async function impTake(file){
+  if(IMP.busy) return;
+  if(!/\.(csv|tsv|txt)$/i.test(file.name))
+    return impSay("That is not a CSV. Export the file as CSV and try it again.", true);
+  if(file.size > 12*1024*1024)
+    return impSay("That file is over 12 MB. Split it and send it in parts.", true);
+  IMP.busy=true; IMP.read=null; IMP.pct=0;
+  impSay("Reading "+file.name+"...");
+  let rows;
+  try{ rows=csvRows(await file.text()); }
+  catch(e){ IMP.busy=false; return impSay("The file would not open as text.", true); }
+  if(rows.length < 2){ IMP.busy=false; return impSay("That file has a header and no rows.", true); }
+
+  /* Strava sends two columns called Distance, one in kilometres and one in
+     metres, and two more called Elapsed Time, Max Heart Rate, Relative Effort
+     and Commute. An object keyed on the bare name keeps the last and loses the
+     first, silently, which is how a file lands looking whole with half its
+     columns gone. The second becomes "Distance (2)". */
+  const seen={};
+  const headers=rows[0].map((h,i)=>{
+    const raw=String(h||"").trim(), base=raw||("column "+(i+1));
+    const n=(seen[base]=(seen[base]||0)+1);
+    return n===1 ? base : base+" ("+n+")";
+  });
+  const body=rows.slice(1).filter(r=>r.some(c=>String(c||"").trim()!==""));
+  if(!rows[0].some(h=>String(h||"").trim()!=="")){
+    IMP.busy=false; return impSay("That file has no header row, so there is nothing to name its columns.", true); }
+
+  const who = SUBJ || OPME;
+  const open = await rpc("op_import_open", {p_subject:who, p_source:"unknown",
+    p_kind:null, p_filename:file.name, p_headers:headers, p_bytes:file.size});
+  if(!open || !open.ok){
+    IMP.busy=false;
+    return impSay(open&&open.error ? String(open.error) : "The record would not open a batch for it.", true); }
+
+  const batch=open.batch, SZ=400;
+  for(let i=0;i<body.length;i+=SZ){
+    const chunk=body.slice(i,i+SZ).map(r=>{
+      const o={};
+      headers.forEach((h,j)=>{ o[h]=r[j]!==undefined?r[j]:null; });
+      return o;
+    });
+    const put=await rpc("op_import_rows",{p_batch:batch,p_from:i+1,p_rows:chunk},30000);
+    if(!put || !put.ok){
+      IMP.busy=false;
+      return impSay("It stopped after "+i+" rows. Nothing was mapped, so try it again.", true); }
+    IMP.pct=Math.round(Math.min(100,(i+chunk.length)/body.length*100));
+    impSay("Landing "+file.name+": "+IMP.pct+"%");
+  }
+
+  const done=await rpc("op_import_close",{p_batch:batch,p_expected:body.length});
+  IMP.busy=false; IMP.pct=100;
+  if(!done || !done.ok) return impSay("The rows landed but the batch would not close.", true);
+
+  const read=await rpc("op_import_read",{p_batch:batch,p_sample:80},25000);
+  IMP.read = (read&&read.ok) ? read : null;
+  const bl=await rpc("op_import_list",{p_subject:null});
+  IMP.batches=(bl&&bl.ok&&bl.batches)||[];
+  impSay(done.short ? String(done.note||"It landed short.")
+    : "Landed "+n0(done.rows)+" rows and "+n0(done.columns)+" columns.", !!done.short);
+}
+function wireImport(){
+  const z=$("dropz"), f=$("dropf");
+  if(!z||!f) return;
+  z.onclick=()=>f.click();
+  f.onchange=()=>{ if(f.files&&f.files[0]) impTake(f.files[0]); };
+  z.ondragover=e=>{ e.preventDefault(); z.classList.add("over"); };
+  z.ondragleave=()=>z.classList.remove("over");
+  z.ondrop=e=>{ e.preventDefault(); z.classList.remove("over");
+    const d=e.dataTransfer&&e.dataTransfer.files; if(d&&d[0]) impTake(d[0]); };
+}
+const CFW={high:"var(--z0)", likely:"var(--good)", maybe:"var(--mid)", none:"var(--ink3)"};
+function paneImport(){
+  const R=IMP.read, B=IMP.batches||[];
+  const cols = R ? (R.columns||[]).map(c=>{
+    const col=CFW[c.confidence]||"var(--ink3)";
+    const warn = c.out_of_range && c.scale_guess
+      ? `<em class="warnx">Out of the range this means. The file looks like it counts
+         in ${esc(c.scale_guess.file_unit||"something else")}, so divide by
+         ${n0(c.scale_guess.divide_by)}.</em>`
+      : (c.out_of_range && c.range_wanted
+         ? `<em class="warnx">Out of range: it saw ${n1(c.range_seen&&c.range_seen.lo)} to
+            ${n1(c.range_seen&&c.range_seen.hi)}, this field expects
+            ${n1(c.range_wanted.lo)} to ${n1(c.range_wanted.hi)}.</em>` : "");
+    return `<div class="col1" style="--z:${col}">
+      <span class="h">${esc(c.header||"")}${c.example!=null?`<u>for instance ${esc(String(c.example))}</u>`:""}</span>
+      <span class="m"><span class="ar">&rarr;</span>${c.label?esc(c.label)
+        :`<span style="color:var(--ink3);font-weight:500">nothing it knows</span>`}
+        <u>${c.label?esc(c.concept||""):"left exactly as it arrived"}</u>${warn}</span>
+      <span class="cf">${esc(c.confidence||"none")}</span>
+    </div>`;
+  }).join("") : "";
+
+  const batches = B.length ? `<div class="btab">${B.slice(0,8).map(b=>`
+    <div class="br"><span class="fn">${esc(b.filename||"")}</span>
+      <span><b>${n0(b.rows)}</b> rows</span>
+      <span><b>${n0(b.columns)}</b> cols</span>
+      <span>${esc(b.uploaded_at||"")}${b.status&&b.status!=="LANDED"?` &middot; ${esc(b.status)}`:""}</span>
+    </div>`).join("")}</div>` : "";
+
+  return `<section class="step"><div class="ey">Taking a file in</div>
+    <h2>Any export, from any device</h2>
+    <p>WHOOP, Oura, Garmin, Strava, a Google export, a spreadsheet somebody sent you.
+      The page does not try to know the format. It lands the file exactly as it
+      stands and then tells you what it thinks each column is, and how sure it is,
+      before anything reaches the record.</p></section>
+  <div class="drop" id="dropz">
+    <b>${IMP.busy?"Working...":"Drop a CSV here, or choose one"}</b>
+    <span>The file is kept whole. Nothing is mapped into the record by this.</span>
+    <input type="file" id="dropf" accept=".csv,.tsv,.txt">
+  </div>
+  ${IMP.busy?`<div class="impbar"><i style="width:${IMP.pct}%"></i></div>`:""}
+  ${IMP.say?`<div class="impsay${IMP.bad?" bad":""}">${esc(IMP.say)}</div>`:""}
+  ${R?`<section class="step" style="margin-top:22px"><div class="ey">What it made of it</div>
+      <h2>${esc(R.filename||"The file")}</h2>
+      <p>It placed <b>${n0(R.placed)}</b> of ${n0((R.columns||[]).length)} columns${
+        R.source_guess?` and thinks the file came from <b>${esc(String(R.source_guess).toUpperCase())}</b>`:""}.
+        ${R.unplaced?`<b>${n0(R.unplaced)}</b> it could not name, and those are kept exactly as they
+        arrived rather than guessed at.`:"It named every one."}</p></section>
+    <div class="cols">${cols}</div>`:""}
+  ${batches?`<section class="step" style="margin-top:22px"><div class="ey">Already in</div>
+      <h2>Files the record is holding</h2></section>${batches}`:""}`;
+}
+
 /* ── the body, as the device reports it ──────────────────
    None of this was in the record before 18 December 2026. The engine does not
    read any of it yet, and this pane does not pretend otherwise: it says what
@@ -3656,7 +3862,8 @@ function paneDevice(DV){
   if(!DV || !DV.ok) return "";
   if(!DV.has_device) return `<section class="step"><div class="ey">The body</div>
     <h2>No device on this record</h2>
-    <p>There is nothing to show here until a wearable export is loaded.</p></section>`;
+    <p>There is nothing to show here until a wearable export is loaded.</p></section>
+    ${VIEW.operator?`<div id="impslot">${paneImport()}</div>`:""}`;
 
   const N=DV.now||{}, B=DV.baseline||{}, G=DV.sleep_gap||{},
         AR=DV.arc||[], FL=DV.flags||[];
@@ -3750,7 +3957,8 @@ function paneDevice(DV){
   <div class="wgrid">${arc}</div>
   ${flags}
   <p class="bsub">Every reading here is the device's own. Where it disagrees with
-    what you logged, the record keeps both.</p>`;
+    what you logged, the record keeps both.</p>
+  ${VIEW.operator?`<div id="impslot">${paneImport()}</div>`:""}`;
 }
 
 /* ── the tab bar ────────────────────────────────────────────
@@ -4035,6 +4243,11 @@ async function boot(){
      to cope with not finding its slot, the way the running pane does. */
   if(bv&&bv.ok){ DEV=bv; const s=$("bodyslot"); if(s) s.innerHTML=paneDevice(DEV); }
   else { const s=$("bodyslot"); if(s) s.innerHTML=""; }
+  if(VIEW.operator){
+    wireImport();
+    const bl=await rpc("op_import_list",{p_subject:null});
+    if(bl&&bl.ok&&(bl.batches||[]).length){ IMP.batches=bl.batches; impPaint(); }
+  }
   if(pv&&pv.ok){
     PROF=pv;
     const b=$("p-bio");
