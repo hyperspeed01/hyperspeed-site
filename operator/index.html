@@ -949,6 +949,14 @@ footer{text-align:center;padding:44px 0 8px;color:var(--ink3);
 .wrow .gr em.may{display:block;margin-top:4px;font-style:normal;font-size:8px;
   letter-spacing:.1em;color:var(--ink3);opacity:.8}
 .wrow .de em.warnx{font-style:normal;color:var(--mid);font-weight:600}
+/* the body pane borrows the window row but needs its own proportions: the arc
+   gives its bar the room, the flag rows give it to the sentence */
+.wrow.arcrow{grid-template-columns:76px minmax(90px,1fr) 58px minmax(0,250px)}
+.wrow.arcrow .bar{height:7px;border-radius:4px;background:var(--g1);
+  border:1px solid var(--edge);position:relative;overflow:hidden}
+.wrow.arcrow .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;
+  background:var(--z);opacity:.8}
+.wrow.flagrow{grid-template-columns:78px 60px 1fr}
 
 /* ═══ a reading placed against its reference band ═══ */
 .zkey{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
@@ -1338,7 +1346,7 @@ button.dcell:hover{border-color:var(--edge2)}
 const SB="https://lhjiczwpffxrfsscwtqx.supabase.co",
       KEY="sb_publishable_O8nIVHcxss0kmE3U0rnN1A_FSBHOSha",
       TOK=new URLSearchParams(location.search).get("k");
-let P={},SER={},RUNS={},CAL={},META={},MO=null,TD={},TRENDS={},WORK={},RUND={},PROF={};
+let P={},SER={},RUNS={},CAL={},META={},MO=null,TD={},TRENDS={},WORK={},RUND={},PROF={},DEV={};
 
 /* ── who is looking, and what this record is ──────────────────
    Everybody arrives on the default product. The advanced pathway is a switch
@@ -1347,7 +1355,7 @@ let P={},SER={},RUNS={},CAL={},META={},MO=null,TD={},TRENDS={},WORK={},RUND={},P
    out separately would be three places to get it wrong, and the one that got
    it wrong would be the one showing somebody a tab full of nothing. */
 const VIEW={operator:false,advanced:false,programme:false,
-            running:false,clock:false,blocks:false,written:false};
+            running:false,clock:false,blocks:false,written:false,body:false};
 function setView(){
   const v=(META&&META.view)||{};
   VIEW.operator  = !!(OPS && OPS.length);
@@ -1359,6 +1367,7 @@ function setView(){
      own instruments sit on top of it; they do not change what it shows. */
   VIEW.running = VIEW.advanced;
   VIEW.clock   = VIEW.advanced;
+  VIEW.body    = VIEW.advanced;
   /* Where the blocks are is his instrument for planning somebody's week. It
      is not something a person is shown about themselves. */
   VIEW.blocks  = VIEW.operator;
@@ -2155,7 +2164,7 @@ function chips(){
   if(w) w.onchange=function(){
     SUBJ=w.value;
     try{ localStorage.setItem(SUBKEY,SUBJ); }catch(e){}
-    MO=null; CAL={}; SER={}; RUNS={};     /* nothing from the last person survives */
+    MO=null; CAL={}; SER={}; RUNS={}; DEV={};  /* nothing from the last person survives */
     boot();
   };
 }
@@ -2358,6 +2367,10 @@ function render(){
   </div>`}
 
   ${VIEW.clock?`<div class="pane" id="p-clock">${paneClock(TD)}</div>`:""}
+  ${!VIEW.body?"":`
+  <div class="pane" id="p-body">
+    <div id="bodyslot">${DEV.ok?paneDevice(DEV):'<div class="card sk" style="height:360px"></div>'}</div>
+  </div>`}
   <div class="pane" id="p-bio">${paneBio(PR, M)}</div>
 
   <div class="acts">
@@ -3489,7 +3502,7 @@ function paneBio(PR, M){
     [IC.sleep,  "REM sleep", W.rem_min, "min", "A night's average"],
     [IC.lungs,  "Respiratory rate", W.resp_rate, "/min", "Breaths a minute asleep"],
     [IC.water,  "Blood oxygen", W.spo2, "%", "Overnight average"],
-    [IC.sun,    "Skin temperature", W.skin_temp_c, "\u00b0C", "Overnight average"],
+    [IC.sun,    "Skin temperature", W.skin_temp_c, "°C", "Overnight average"],
     [IC.bolt,   "Strain", W.strain, "", "The device's own load score"]
   ].filter(x=>x[2]!=null);
 
@@ -3606,6 +3619,140 @@ function condIcon(label, code){
   return IC.user;
 }
 
+/* ── the body, as the device reports it ──────────────────
+   None of this was in the record before 18 December 2026. The engine does not
+   read any of it yet, and this pane does not pretend otherwise: it says what
+   the device claims, next to what he has been telling us, and leaves the two
+   standing side by side.
+
+   Every reading is placed against HIS OWN last ninety days, never against a
+   population band. A resting heart rate of 52 means nothing on its own; 52
+   against his own 56 is the whole point. */
+function devPos(v, lo, hi){
+  if(v==null||lo==null||hi==null||hi<=lo) return "";
+  const p=Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100));
+  return `<div class="meter"><i></i><b style="left:${p.toFixed(1)}%"></b></div>`;
+}
+/* The side of his own average a reading sits on, said in words rather than with
+   an arrow, because an arrow does not say which way is good. */
+function devSay(v, b, higherIsBetter, unit){
+  if(v==null||b==null) return "";
+  const isH = unit==="h";
+  const sh = x => isH ? hm(x) : n1(x)+(unit||"");
+  const d = v-b;
+  if(Math.abs(d) < Math.abs(b)*0.02)
+    return `Level with your own average of ${sh(b)}.`;
+  const better = higherIsBetter ? d>0 : d<0;
+  return `${sh(Math.abs(d))} ${d>0?"above":"below"} your own average of ` +
+         `${sh(b)}${better?", the way round you want":""}.`;
+}
+function devCol(v, b, higherIsBetter){
+  if(v==null||b==null) return "var(--ink3)";
+  const d=v-b;
+  if(Math.abs(d) < Math.abs(b)*0.02) return "var(--good)";
+  return (higherIsBetter ? d>0 : d<0) ? "var(--z0)" : "var(--mid)";
+}
+function paneDevice(DV){
+  if(!DV || !DV.ok) return "";
+  if(!DV.has_device) return `<section class="step"><div class="ey">The body</div>
+    <h2>No device on this record</h2>
+    <p>There is nothing to show here until a wearable export is loaded.</p></section>`;
+
+  const N=DV.now||{}, B=DV.baseline||{}, G=DV.sleep_gap||{},
+        AR=DV.arc||[], FL=DV.flags||[];
+
+  /* label, value, unit, baseline, higher-is-better, the line underneath */
+  const cards=[
+    ["Heart rate variability", N.hrv, "ms", B.hrv, true,
+     "How much the gap between beats varies overnight. It falls when you are carrying something."],
+    ["Resting heart rate", N.rhr, "bpm", B.rhr, false,
+     "The floor your heart found while you slept."],
+    ["Sleep", N.sleep_h, "h", B.sleep_h, true,
+     N.need_h!=null?`The device put last night's need at <b>${hm(N.need_h)}</b>.`:""],
+    ["Sleep debt", N.debt_h, "h", null, false,
+     "What it says you are still owed."],
+    ["Sleep efficiency", N.eff, "%", B.eff, true,
+     "Of the time you were in bed, how much of it was sleep."],
+    ["Blood oxygen", N.spo2, "%", B.spo2, true,
+     "Overnight average."],
+    ["Skin temperature", N.skin_temp, "°C", B.skin_temp, false,
+     "Overnight average. It climbs before you know you are ill."],
+    ["Respiratory rate", N.resp_rate, "/min", B.resp_rate, false,
+     "Breaths a minute asleep. Steady for most people, so a move in it means something."]
+  ].filter(x=>x[1]!=null);
+
+  const strip = cards.map(function(c){
+    const k=c[0], v=c[1], u=c[2], b=c[3], hib=c[4], note=c[5];
+    const col = devCol(v,b,hib);
+    const showBand = (b!=null && b>0);
+    return `<div class="zc" style="--z:${col}">
+      <div class="k">${esc(k)}</div>
+      <div class="v">${u==="h"?hm(v):n1(v)}${(u&&u!=="h")?`<u>${u}</u>`:""}</div>
+      ${showBand?devPos(v,b*0.7,b*1.3):""}
+      ${showBand?`<div class="rng"><span>${u==="h"?hm(b*0.7):n1(b*0.7)}</span>
+        <span>your 90 days: ${u==="h"?hm(b):n1(b)}</span>
+        <span>${u==="h"?hm(b*1.3):n1(b*1.3)}</span></div>`:""}
+      <div class="e">${note||""}${showBand?`<br>${devSay(v,b,hib,(u==="%"||u==="/min"||u==="h")?u:" "+u)}`:""}</div>
+    </div>`;
+  }).join("");
+
+  /* The arc. Nine months of wearing it says something no single morning can.
+     The bar is drawn against his own best month, so the shape is his. */
+  const hrvMax = Math.max.apply(null, AR.map(m=>m.hrv||0).concat([1]));
+  const arc = AR.map(function(m){
+    const w = Math.round((m.hrv||0)/hrvMax*100);
+    const short = (m.needed!=null&&m.slept!=null) ? (m.needed-m.slept) : null;
+    return `<div class="wrow arcrow" style="--z:var(--z0)">
+      <span class="dt"><b>${esc(m.label)}</b><u>${m.n} night${m.n===1?"":"s"}</u></span>
+      <span class="bar"><i style="width:${w}%"></i></span>
+      <span class="gr">${m.hrv!=null?n0(m.hrv):"--"}<em class="may">hrv</em></span>
+      <span class="de">Resting <b>${m.rhr!=null?n1(m.rhr):"--"}</b>
+        &middot; slept <b>${m.slept!=null?hm(m.slept):"--"}</b> of ${m.needed!=null?hm(m.needed):"--"}${
+        (short!=null&&short>0)?`<br><em class="warnx">${hm(short)} short</em>`:""}</span>
+    </div>`;
+  }).join("");
+
+  const flags = FL.length ? `<section class="step"><div class="ey">Flagged</div>
+      <h2>Days the body was saying something</h2>
+      <p>Skin temperature more than two standard deviations above your own mean.
+        On most of these you were ill, and on none of them does the record say so.</p></section>
+    <div class="wgrid">${FL.map(f=>`
+      <div class="wrow flagrow" style="--z:var(--mid)">
+        <span class="dt"><b>${esc(fmt(f.d,{day:"numeric",month:"short"}))}</b>
+          <u>${esc(fmt(f.d,{year:"numeric"}))}</u></span>
+        <span class="gr">${n1(f.skin_temp)}<em class="may">&deg;C</em></span>
+        <span class="de"><b>${n1(f.resp_rate)}</b> breaths a minute
+          &middot; recovery <b>${n0(f.recovery)}</b></span>
+      </div>`).join("")}</div>` : "";
+
+  const gap = (G.months_in_deficit!=null && G.months) ? `
+    <section class="step"><div class="ey">The standing fact</div>
+      <h2>${G.months_in_deficit===G.months
+        ? "Every month on file is a month short of sleep"
+        : G.months_in_deficit+" of "+G.months+" months are short of sleep"}</h2>
+      <p>Across ${G.months} month${G.months===1?"":"s"} of wearing it the device has put your
+        need near nine hours, and you have averaged <b>${G.avg_short_h!=null?hm(G.avg_short_h):"--"}
+        less than that, every day</b>. Not a bad week. The whole record.</p></section>` : "";
+
+  return `<section class="step"><div class="ey">The body</div>
+    <h2>What the device knows</h2>
+    <p><b>${n0(DV.days)} days</b> from ${esc(String(DV.source||"").toUpperCase())},
+      ${esc(fmt(DV.first,{day:"numeric",month:"long",year:"numeric"}))} to
+      ${esc(fmt(DV.last,{day:"numeric",month:"long"}))}.
+      None of this reaches the battery yet. It sits beside the record so you can
+      see where the two agree and where they do not.</p></section>
+  <div class="zgrid">${strip}</div>
+  ${gap}
+  <section class="step"><div class="ey">Nine months</div><h2>The arc</h2>
+    <p>The bar is heart rate variability against your own best month. Read it
+      next to the resting rate: both moving the right way at once is adaptation,
+      not a good night.</p></section>
+  <div class="wgrid">${arc}</div>
+  ${flags}
+  <p class="bsub">Every reading here is the device's own. Where it disagrees with
+    what you logged, the record keeps both.</p>`;
+}
+
 /* ── the tab bar ────────────────────────────────────────────
    Six screens instead of one scroll. The tab lives in the URL hash so a
    reload, or a link sent to yourself, lands where you left off. */
@@ -3615,6 +3762,7 @@ const ALL_TABS=[
   ["work", "Work",   IC.work],
   ["run",  "Running",IC.run],
   ["clock","Clock",  IC.clock],
+  ["body", "Body",   IC.heart],
   ["bio",  "Profile",IC.user]
 ];
 /* Running and the clock belong to the advanced pathway. Everything else is
@@ -3622,7 +3770,8 @@ const ALL_TABS=[
 function tabsFor(){
   return ALL_TABS.filter(([k]) =>
     k === "run"   ? VIEW.running :
-    k === "clock" ? VIEW.clock   : true);
+    k === "clock" ? VIEW.clock   :
+    k === "body"  ? VIEW.body    : true);
 }
 let TAB=(location.hash||"#today").slice(1);
 function paintTabs(){
@@ -3837,6 +3986,7 @@ async function boot(){
   const wk  =call("work",{p_year:null});
   const rd  =call("runs_detail",{});
   const pf  =call("profile",{p_year:null});
+  const bdy =call("device",{p_days:14});
 
   const [cc,mt]=await Promise.all([core,meta]);
   if(!cc){gate("The record did not answer",
@@ -3880,7 +4030,11 @@ async function boot(){
 
   render();                                   // first real paint
 
-  const [sv,rv,cv,wv,dv,pv]=await Promise.all([ser,rn,cal,wk,rd,pf]);
+  const [sv,rv,cv,wv,dv,pv,bv]=await Promise.all([ser,rn,cal,wk,rd,pf,bdy]);
+  /* The body pane is not on the page at all for a default record, so this has
+     to cope with not finding its slot, the way the running pane does. */
+  if(bv&&bv.ok){ DEV=bv; const s=$("bodyslot"); if(s) s.innerHTML=paneDevice(DEV); }
+  else { const s=$("bodyslot"); if(s) s.innerHTML=""; }
   if(pv&&pv.ok){
     PROF=pv;
     const b=$("p-bio");
