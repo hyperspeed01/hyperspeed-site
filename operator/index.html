@@ -532,6 +532,112 @@ footer{text-align:center;padding:44px 0 8px;color:var(--ink3);
   .bpr.hd>span:nth-child(3),.bpr.hd>span:nth-child(4){display:none}
 }
 
+/* ── writing the programme ───────────────────────────────────
+   Two columns: what is known on the left, the days on the right. Nothing on
+   this screen is typed from memory, which is the whole point of the left
+   column being there at all. */
+.pgwrap{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:13px;
+  align-items:start}
+@media(max-width:980px){.pgwrap{grid-template-columns:minmax(0,1fr)}}
+.pgdoss{position:sticky;top:64px;max-height:calc(100vh - 86px);overflow:auto;
+  display:grid;gap:9px}
+@media(max-width:980px){.pgdoss{position:static;max-height:none}}
+.dgrp{border:1px solid var(--edge);border-radius:12px;background:var(--g2);overflow:hidden}
+.dgrp>summary{list-style:none;cursor:pointer;padding:11px 14px;display:flex;
+  align-items:center;gap:9px;font:700 8.5px/1.3 ui-monospace,monospace;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}
+.dgrp>summary::-webkit-details-marker{display:none}
+.dgrp>summary b{margin-left:auto;font:600 10px/1 ui-monospace,monospace;color:var(--ink3)}
+.dgrp[open]>summary{border-bottom:1px solid var(--edge)}
+.dfact{padding:10px 14px;display:grid;gap:3px}
+.dfact+.dfact{border-top:1px solid var(--edge)}
+.dfact .fl{font:600 10.5px/1 ui-monospace,monospace;letter-spacing:.07em;color:var(--ink3)}
+.dfact .fv{font:500 13px/1.45 -apple-system,BlinkMacSystemFont,sans-serif;
+  color:var(--strong);overflow-wrap:anywhere}
+.dfact .fs{font:500 10px/1.3 -apple-system,sans-serif;color:var(--ink3)}
+.dfact.asm .fs{color:var(--brass)}
+.dfact button.drop{justify-self:start;margin-top:3px;padding:3px 9px;border-radius:7px;
+  border:1px solid var(--edge2);background:var(--bg2);color:var(--ink2);cursor:pointer;
+  font:600 9.5px/1.3 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase}
+.dfact button.drop:hover{border-color:var(--good);color:var(--strong)}
+
+.pgdays{display:grid;gap:9px}
+.pgwk{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 14px;
+  border-radius:11px;background:var(--g1);border:1px solid var(--edge2)}
+.pgwk .wl{font:700 8.5px/1.3 ui-monospace,monospace;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ink3)}
+.pgwk input{background:var(--bg2);border:1px solid var(--edge);border-radius:8px;
+  padding:7px 10px;color:var(--strong);font:600 12.5px/1.2 -apple-system,sans-serif;
+  min-width:0;flex:1 1 130px}
+
+.pgday{border:1px solid var(--edge);border-radius:12px;background:var(--g2);
+  padding:13px 15px;display:grid;gap:10px}
+.pgday.past{opacity:.6}
+.pgday.today{border-color:var(--brass)}
+.pgday .dh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.pgday .dh .dd{font:700 15px/1 -apple-system,BlinkMacSystemFont,sans-serif;
+  letter-spacing:-.02em;white-space:nowrap}
+.pgday .dh .dw{font:600 9px/1 ui-monospace,monospace;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--ink3)}
+.pgday .dh .tags{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.pgday .dh .tags i{font-style:normal;font:600 8.5px/1 ui-monospace,monospace;
+  letter-spacing:.11em;text-transform:uppercase;padding:4px 8px;border-radius:999px;
+  border:1px solid var(--edge2);color:var(--ink2);white-space:nowrap}
+.pgday .dh .tags i.trip{border-color:var(--sleep);color:var(--sleep)}
+.pgday .dh .tags i.none{border-color:var(--sig);color:var(--sig)}
+.pgday .dh .tags i.full{border-color:var(--good);color:var(--good)}
+.pgday .dh .tags i.did{border-color:var(--edge2);color:var(--ink3)}
+.pgfs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.pgfs label{display:grid;gap:4px;min-width:0}
+.pgfs label span{font:600 8.5px/1.3 ui-monospace,monospace;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--ink3)}
+.pgfs input,.pgday textarea{width:100%;background:var(--bg2);border:1px solid var(--edge);
+  border-radius:9px;padding:9px 11px;color:var(--strong);
+  font:500 13px/1.4 -apple-system,BlinkMacSystemFont,sans-serif}
+.pgday textarea{min-height:52px;resize:vertical}
+.pgday .was{font:500 11.5px/1.45 -apple-system,sans-serif;color:var(--ink3);margin:0}
+.pgday .was b{color:var(--ink2);font-weight:600}
+.pgrest{display:flex;align-items:center;gap:8px;font:600 11.5px/1 -apple-system,sans-serif;
+  color:var(--ink2);cursor:pointer}
+.pgrest input{width:16px;height:16px;accent-color:var(--good)}
+
+.pgbar{position:sticky;bottom:0;z-index:5;margin-top:11px;display:flex;align-items:center;
+  gap:13px;flex-wrap:wrap;padding:13px 16px;border-radius:13px;
+  background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(9px);
+  border:1px solid var(--edge2)}
+.pgbar .st{flex:1 1 180px;min-width:0;font:500 12.5px/1.45 -apple-system,sans-serif;
+  color:var(--ink2)}
+.pgbar button{padding:11px 22px;border-radius:10px;border:1px solid var(--edge2);
+  background:var(--g2);color:var(--strong);cursor:pointer;
+  font:700 11.5px/1 -apple-system,sans-serif}
+.pgbar button.go{border-color:var(--good)}
+.pgbar button[disabled]{opacity:.5;cursor:default}
+.pgbar input[type=text]{flex:0 1 240px;background:var(--bg2);border:1px solid var(--edge);
+  border-radius:9px;padding:10px 12px;color:var(--strong);
+  font:500 12.5px/1.2 -apple-system,sans-serif}
+/* ── the streak ─────────────────────────────────
+   Seven dots because the rule is seven for seven. The battery says how they
+   are; this says whether the record under it is whole. It is also the only
+   number on the page a person moves by turning up. */
+.stkbar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  padding:14px 17px;border-radius:13px;background:var(--g2);
+  border:1px solid var(--edge);margin-bottom:11px}
+.stkbar .n{font:700 25px/1 -apple-system,BlinkMacSystemFont,sans-serif;
+  letter-spacing:-.035em;white-space:nowrap}
+.stkbar .n u{text-decoration:none;margin-left:7px;font:600 8.5px/1 ui-monospace,monospace;
+  letter-spacing:.15em;text-transform:uppercase;color:var(--ink3)}
+.stkbar.cold .n{color:var(--ink3)}
+.stkbar .dots{display:flex;gap:6px;flex:0 0 auto}
+.stkbar .dots i{width:10px;height:10px;border-radius:50%;background:var(--g1);
+  border:1px solid var(--edge2)}
+.stkbar .dots i.on{background:var(--good);border-color:var(--good)}
+.stkbar .dots i.now{box-shadow:0 0 0 4px color-mix(in srgb,var(--good) 20%,transparent)}
+.stkbar .sy{flex:1 1 180px;min-width:0;font:500 12.5px/1.5 -apple-system,sans-serif;
+  color:var(--ink2)}
+.stkbar .sy b{color:var(--strong);font-weight:600}
+.stkbar .bst{flex:0 0 auto;font:600 8.5px/1.3 ui-monospace,monospace;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--ink3);text-align:right}
+
 /* ── modifying the daily form ─────────────────────────────────
    A write surface, so everything on it says what it will do before it does
    it, and a block that feeds the score has no switch at all. */
@@ -2672,6 +2778,10 @@ function render(){
   ${VIEW.blocks?paneWindows(TRENDS.windows):""}
   </div>
 
+  <div class="pane" id="p-prog">
+    <div id="pgslot"></div>
+  </div>
+
   <div class="pane" id="p-work">
     ${!VIEW.operator?"":`<div id="rdslot"></div><div id="bdslot"></div><div id="dfslot"></div>`}
     <div id="workslot">${WORK.totals?paneWorkTop(WORK):'<div class="card sk" style="height:300px"></div>'}</div>
@@ -3117,6 +3227,317 @@ function paneWritten(VR){
   </div>`;
 }
 
+
+/* ── writing the programme ───────────────────────────────────
+   The fourth coach step, and the only one where the coach writes rather than
+   reads. Two columns, deliberately: on the left everything the intake and the
+   advanced assessment gathered, each fact tagged with where it came from; on
+   the right the days, each already carrying its window, its trip and whatever
+   is logged against it.
+
+   A fact can be dropped straight into the day you are writing. That is the
+   whole idea: you are not recalling this person, you are reading them. */
+const PGCHK={
+  empty:          ["var(--sleep)","Nothing written"],
+  partial:        ["var(--sleep)","Part written"],
+  no_assessment:  ["var(--brass)","No assessment"],
+  open_condition: ["var(--sig)",  "Open condition"],
+  flags:          ["var(--brass)","Flags open"]
+};
+let PG=null, PGV={}, PGFOCUS=null;
+
+function paneProg(G){
+  if(!G || G.ok===false) return "";
+  PG=G; PGV={};
+  (G.days||[]).forEach(d=>{
+    const rx=d.rx||{};
+    PGV[d.d]={run:rx.run||"", lift:rx.lift||"", session:rx.session||"",
+              build:rx.build||"", note:rx.note||"", rest:!!rx.rest,
+              week_label:rx.week_label||"", week_target:rx.week_target||""};
+  });
+  return `
+  <section class="step"><div class="ey">Writing the programme</div>
+    <h2>${esc((G.person&&G.person.name)||G.subject)}, ${esc(say(G.from))} to ${esc(say(G.to))}</h2>
+    <p>Everything known about this person is on the left, tagged with where it
+       came from. Nothing here is typed from memory. A day you leave entirely
+       blank clears whatever was written on it.</p></section>
+  <div id="pgcard">${pgCard(G)}</div>`;
+}
+function say(d){ return d?fmt(d,{day:"numeric",month:"short"}):"--"; }
+
+function pgCard(G){
+  const CK=(G.checks||[]).map(c=>{
+    const m=PGCHK[c.kind]||["var(--ink3)","Note"];
+    return `<div class="dchk" style="--z:${m[0]}"><b>${esc(m[1])}</b>${esc(c.say)}</div>`;
+  }).join("");
+
+  return `${CK?`<div class="card pad dcard" style="margin-bottom:11px">
+      <div class="dchks">${CK}</div></div>`:""}
+    <div class="pgwrap">
+      <div class="pgdoss">${pgDossier(G)}</div>
+      <div><div class="pgdays">${pgWeeks(G)}</div>
+        ${pgBar()}</div>
+    </div>`;
+}
+
+/* The left column. Health and flags first, because they are the two things
+   that change what you are allowed to write. */
+function pgDossier(G){
+  const out=[];
+
+  const open=(G.conditions||[]).filter(c=>c.open && !/^NA-/.test(c.code||""));
+  const shut=(G.conditions||[]).filter(c=>!c.open);
+  if(open.length||shut.length){
+    out.push(pgGroup("Health", open.length+" open",
+      open.map(c=>pgFact(c.condition, c.note||"", "open since "+(c.since||"?"), true, c.condition))
+        .concat(shut.map(c=>pgFact(c.condition, c.note||"", "resolved", false, null))).join(""),
+      true));
+  }
+
+  if((G.flags||[]).length){
+    out.push(pgGroup("Flags", String(G.flags.length),
+      G.flags.map(f=>pgFact(f.label||f.code, f.line||"",
+        (f.severity?String(f.severity)+" \u00b7 ":"")+(f.code||""), true, null)).join(""), true));
+  }
+
+  const P=G.person||{};
+  const who=[["Band",P.bracket],["Age",P.age],["Population",P.pop],
+             ["Sport",[P.sport,P.level,P.position].filter(Boolean).join(", ")],
+             ["Goal",P.goal],["Occupation",P.occupation],
+             ["Height",P.height_in?P.height_in+" in":null],
+             ["Weight",P.weight_lb?P.weight_lb+" lb":null],
+             ["Rest need",P.rest_need]].filter(x=>x[1]);
+  if(who.length){
+    out.push(pgGroup("Who", "", who.map(x=>pgFact(x[0], String(x[1]), "record", false, String(x[1]))).join(""), true));
+  }
+
+  if((G.roles||[]).length){
+    out.push(pgGroup("Work", (G.roles||[]).length+" roles",
+      G.roles.map(r=>pgFact(r.title||r.code,
+        (r.hours!=null?n1(r.hours)+" h a week":"")+(r.employer?" \u00b7 "+r.employer:""),
+        r.pattern||"declared", false, null)).join("")));
+  }
+
+  if((G.commitments||[]).length){
+    out.push(pgGroup("The rest of the week", String(G.commitments.length),
+      G.commitments.map(k=>pgFact(k.label,
+        (k.hours!=null?n1(k.hours)+" h each":"")+
+        ((k.days||[]).length?" \u00b7 "+(k.days||[]).map(i=>["Mon","Tue","Wed","Thu","Fri","Sat","Sun"][i]||i).join(" "):""),
+        "standing", false, null)).join("")));
+  }
+
+  /* Everything the forms gathered, in the sections they were asked in. */
+  const bySec={};
+  (G.dossier||[]).forEach(f=>{ (bySec[f.section]=bySec[f.section]||[]).push(f); });
+  Object.keys(bySec).sort().forEach(sec=>{
+    out.push(pgGroup(sec, String(bySec[sec].length),
+      bySec[sec].map(f=>pgFact(f.label, f.value, f.src, false, f.value, f.from_assessment)).join("")));
+  });
+
+  return out.join("");
+}
+function pgGroup(title, count, body, open){
+  return `<details class="dgrp"${open?" open":""}>
+    <summary>${esc(title)}${count?`<b>${esc(count)}</b>`:""}</summary>
+    ${body}</details>`;
+}
+function pgFact(label, value, src, warn, drop, asm){
+  return `<div class="dfact${asm?" asm":""}">
+    <span class="fl">${esc(label)}</span>
+    ${value?`<span class="fv"${warn?' style="color:var(--sig)"':""}>${esc(value)}</span>`:""}
+    ${src?`<span class="fs">${esc(src)}</span>`:""}
+    ${drop?`<button class="drop" data-drop="${esc(String(drop))}">Use it</button>`:""}
+  </div>`;
+}
+
+/* Days come in weeks, and a week carries a label and a mileage target that
+   belong to all of its days. Editing the header writes it to every day in
+   that week, which is the only way a target stays true after one day in it
+   is rewritten. */
+function weekKey(iso){
+  const t=new Date(iso+"T12:00:00");
+  t.setDate(t.getDate() - ((t.getDay()+6)%7));
+  return t.toISOString().slice(0,10);
+}
+function pgWeeks(G){
+  const out=[], seen={};
+  (G.days||[]).forEach(d=>{
+    const k=weekKey(d.d);
+    if(!seen[k]){
+      seen[k]=1;
+      const mine=(G.days||[]).filter(x=>weekKey(x.d)===k);
+      const lab=(mine.find(x=>(PGV[x.d]||{}).week_label)||{}).d;
+      const tgt=(mine.find(x=>(PGV[x.d]||{}).week_target)||{}).d;
+      out.push(`<div class="pgwk" data-wk="${k}">
+        <span class="wl">Week of ${esc(fmt(k,{day:"numeric",month:"short"}))}</span>
+        <input type="text" data-wkf="label" data-wk="${k}" maxlength="40"
+          value="${esc(lab?PGV[lab].week_label:"")}" placeholder="Week label, e.g. W2 travel">
+        <input type="text" data-wkf="target" data-wk="${k}" maxlength="40"
+          value="${esc(tgt?PGV[tgt].week_target:"")}" placeholder="Week target, e.g. 20-23 mi">
+      </div>`);
+    }
+    out.push(pgDay(d));
+  });
+  return out.join("");
+}
+
+/* One day. Its window, its trip and what it already holds are on the card,
+   so writing it never needs another screen. */
+function pgDay(d){
+  const v=PGV[d.d]||{}, rx=d.rx||{}, w=d.window||{}, lg=d.logged||{};
+  const tags=[];
+  if(d.trip) tags.push(`<i class="trip">${esc(d.trip.code||d.trip.place||"away")}</i>`);
+  if(w.claim) tags.push(`<i class="${w.claim==="NONE"?"none":w.claim==="FULL"?"full":""}">${
+    esc(w.claim)}${w.certain===false?"?":""}</i>`);
+  const done = d.past || d.today;
+  if(done && lg.trained!=null) tags.push(`<i class="did">${lg.trained?"trained":"did not"}</i>`);
+  if(done && lg.run_mi!=null) tags.push(`<i class="did">${n1(lg.run_mi)} mi</i>`);
+
+  const was=rx.superseded;
+  const wasTxt=was?["run","lift","session","build"].map(k=>was[k]).filter(Boolean).join(" \u00b7 "):"";
+
+  const F=(k,lab,ph)=>`<label><span>${lab}</span><input type="text" data-pg="${d.d}"
+    data-k="${k}" value="${esc(v[k]||"")}" placeholder="${ph}" spellcheck="false"></label>`;
+
+  return `<div class="pgday${d.past?" past":""}${d.today?" today":""}" data-day="${d.d}">
+    <div class="dh">
+      <span class="dd">${esc(fmt(d.d,{day:"numeric",month:"short"}))}</span>
+      <span class="dw">${esc(d.dow)}</span>
+      ${d.today?`<span class="dw" style="color:var(--brass)">today</span>`:""}
+      <span class="tags">${tags.join("")}</span>
+    </div>
+    ${w.note?`<p class="was">${esc(w.note)}</p>`:""}
+    <div class="pgfs">
+      ${F("run","Run","5 mi easy")}
+      ${F("lift","Lift","Full body, moderate")}
+      ${F("session","Session","What the day is")}
+      ${F("build","Build","3-4 h")}
+    </div>
+    <textarea data-pg="${d.d}" data-k="note" placeholder="Why. This is the part they read twice."
+      spellcheck="true">${esc(v.note||"")}</textarea>
+    <label class="pgrest"><input type="checkbox" data-pg="${d.d}" data-k="rest"${
+      v.rest?" checked":""}> Rest day</label>
+    ${wasTxt?`<p class="was"><b>Was:</b> ${esc(wasTxt)}</p>`:""}
+  </div>`;
+}
+
+function pgBar(){
+  return `<div class="pgbar" id="pgbar">
+    <span class="st" id="pgst">Nothing changed yet.</span>
+    <input type="text" id="pgsrc" maxlength="80" placeholder="Where this came from. Optional.">
+    <button class="go" id="pgsave" disabled>Write it</button>
+  </div>`;
+}
+
+function pgDirty(){
+  const out=[];
+  (PG.days||[]).forEach(d=>{
+    const v=PGV[d.d]||{}, rx=d.rx||{};
+    const same = (v.run||"")===(rx.run||"") && (v.lift||"")===(rx.lift||"") &&
+      (v.session||"")===(rx.session||"") && (v.build||"")===(rx.build||"") &&
+      (v.note||"")===(rx.note||"") && (!!v.rest)===(!!rx.rest) &&
+      (v.week_label||"")===(rx.week_label||"") &&
+      (v.week_target||"")===(rx.week_target||"");
+    if(!same) out.push(Object.assign({d:d.d}, v));
+  });
+  return out;
+}
+function pgStatus(){
+  const n=pgDirty().length, st=$("pgst"), b=$("pgsave");
+  if(st) st.textContent = n===0 ? "Nothing changed yet."
+    : n===1 ? "One day changed. Nothing is written until you say so."
+    : n+" days changed. Nothing is written until you say so.";
+  if(b) b.disabled = n===0;
+}
+async function pgRefresh(){
+  const g=await rpc("op_programme",{p_subject:SUBJ||OPME,p_from:PG.from,p_to:PG.to});
+  if(!g||!g.ok) return;
+  const slot=$("pgslot");
+  if(slot){ slot.innerHTML=paneProg(g); wireProg(); }
+}
+function wireProg(){
+  const card=$("pgcard"); if(!card) return;
+
+  card.querySelectorAll("[data-pg]").forEach(el=>{
+    const d=el.dataset.pg, k=el.dataset.k;
+    const on=()=>{ PGV[d]=PGV[d]||{};
+      PGV[d][k] = el.type==="checkbox" ? el.checked : el.value;
+      pgStatus(); };
+    el.oninput=on; el.onchange=on;
+    el.onfocus=()=>{ PGFOCUS={d:d,k:k,el:el}; };
+  });
+
+  card.querySelectorAll("[data-wkf]").forEach(el=>{
+    el.oninput=()=>{
+      const k=el.dataset.wk, f=el.dataset.wkf==="label"?"week_label":"week_target";
+      (PG.days||[]).filter(d=>weekKey(d.d)===k).forEach(d=>{
+        PGV[d.d]=PGV[d.d]||{}; PGV[d.d][f]=el.value;
+      });
+      pgStatus();
+    };
+  });
+
+  /* A fact is dropped into whichever field was last touched, and into the
+     note if none was. Writing a day should never mean retyping a sentence
+     that is already on the screen. */
+  card.querySelectorAll("[data-drop]").forEach(b=>b.onclick=()=>{
+    const txt=b.dataset.drop;
+    let t=PGFOCUS && PGFOCUS.el && document.contains(PGFOCUS.el) ? PGFOCUS : null;
+    if(!t){
+      const first=card.querySelector('textarea[data-pg]');
+      if(!first) return;
+      t={d:first.dataset.pg,k:"note",el:first};
+    }
+    const cur=t.el.value||"";
+    t.el.value = cur ? cur.replace(/\s*$/,"") + " " + txt : txt;
+    PGV[t.d]=PGV[t.d]||{}; PGV[t.d][t.k]=t.el.value;
+    t.el.focus(); pgStatus();
+  });
+
+  const save=$("pgsave");
+  if(save) save.onclick=async()=>{
+    const days=pgDirty();
+    if(!days.length) return;
+    save.disabled=true; const was=save.textContent; save.textContent="Writing\u2026";
+    const r=await rpc("op_programme_write",
+      {p_subject:SUBJ||OPME, p_days:days, p_source:($("pgsrc").value||"").trim()||null});
+    save.textContent=was;
+    if(!r||!r.ok){ save.disabled=false;
+      const st=$("pgst"); if(st) st.textContent=(r&&r.say)||"That did not write. Nothing was changed.";
+      return; }
+    const st=$("pgst");
+    if(st) st.textContent=r.say + ((r.refused||[]).length
+      ? " " + r.refused.map(x=>x.d+": "+x.why).join("; ") : "");
+    await pgRefresh();
+  };
+  pgStatus();
+}
+/* ── the streak, drawn ─────────────────────────────
+   Seven dots, filling left to right toward the next free week. A day that is
+   started and not finished is drawn as the live one, never as a miss: the
+   clock is often still open when this page is read. */
+function stkBar(ST){
+  if(!ST || ST.ok===false) return "";
+  const run = Number(ST.streak||0);
+  const into = run % 7;
+  const full = run > 0 && into === 0;
+  const live = ST.today && ST.today.logged && !ST.today.clean;
+  const lit = full ? 7 : into;
+  let dots="";
+  for(let i=0;i<7;i++){
+    const on = i < lit;
+    dots += `<i class="${on?"on":""}${on && i===lit-1 && live?" now":""}"></i>`;
+  }
+  const best = ST.longest && ST.longest > 0
+    ? (run >= ST.longest ? "Your best run" : "Best was " + n0(ST.longest))
+    : "";
+  return `<div class="stkbar${run?"":" cold"}">
+    <span class="n">${n0(run)}<u>in a row</u></span>
+    <span class="dots">${dots}</span>
+    <span class="sy"><b>${esc(ST.say||"")}</b> ${esc((ST.today&&ST.today.say)||"")}</span>
+    ${best?`<span class="bst">${esc(best)}</span>`:""}
+  </div>`;
+}
 function paneToday(TD, RD, RDon, firing, heading, fl){
   const PL = TD.plan||{}, VR = TD.variance||{}, VS=(VR.summary)||{}, SL=(VR.sleep)||{};
   const TR = TRENDS||{}, WK = (TR.weekly)||[], L7 = (TR.last7)||{}, TW = (TR.this_week)||{};
@@ -3127,6 +3548,7 @@ function paneToday(TD, RD, RDon, firing, heading, fl){
   const gap = (own!=null && dev!=null) ? Math.abs(own-dev) : null;
 
   return `
+  ${stkBar(TD.streak)}
   <div class="bwrap">
     <div class="card bcard">
       ${battSvg(RD.battery)}
@@ -4746,6 +5168,7 @@ const ALL_TABS=[
   ["today","Today",  IC.bolt],
   ["cal",  "Calendar", IC.cal],
   ["work", "Work",   IC.work],
+  ["prog", "Write",  IC.flag],
   ["run",  "Running",IC.run],
   ["clock","Clock",  IC.clock],
   ["body", "Body",   IC.heart],
@@ -4757,7 +5180,8 @@ function tabsFor(){
   return ALL_TABS.filter(([k]) =>
     k === "run"   ? VIEW.running :
     k === "clock" ? VIEW.clock   :
-    k === "body"  ? VIEW.body    : true);
+    k === "body"  ? VIEW.body    :
+    k === "prog"  ? VIEW.operator : true);
 }
 let TAB=(location.hash||"#today").slice(1);
 function paintTabs(){
@@ -5055,6 +5479,11 @@ async function boot(){
     rpc("op_daily_form",{p_subject:SUBJ||OPME}).then(d=>{
       const s=$("dfslot");
       if(s && d && d.ok){ s.innerHTML=paneForm(d); wireForm(); }
+      else if(s) s.innerHTML="";
+    });
+    rpc("op_programme",{p_subject:SUBJ||OPME}).then(g=>{
+      const s=$("pgslot");
+      if(s && g && g.ok){ s.innerHTML=paneProg(g); wireProg(); }
       else if(s) s.innerHTML="";
     });
   }
