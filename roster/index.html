@@ -716,7 +716,16 @@ input[type=email]:focus{outline:none;border-color:var(--volt);box-shadow:0 0 0 3
       '" data-body="' + (s.advanced ? 'off' : 'on') + '">' +
       (s.advanced ? 'Advanced · on' : 'Make advanced') + '</button>';
 
-    return '<div class="mgr">' + openBtn + stateBtn + advBtn +
+    /* The advanced assessment goes out from here, because this is the screen
+       where you decide a person is ready for it. Only for someone already in
+       the loop: it asks who they are, and there is no point asking that
+       before the daily five have started telling you what their days do. */
+    var asmBtn = s.status === 'ACTIVE'
+      ? '<button class="btn" data-act="send_assessment" data-s="' + id +
+        '" data-name="' + esc(s.first_name || 'them') + '">Send assessment</button>'
+      : '';
+
+    return '<div class="mgr">' + openBtn + stateBtn + advBtn + asmBtn +
         '<span class="hint">' + esc(hint) + '</span>' +
       '</div>' +
       '<div class="panes">' +
@@ -969,6 +978,18 @@ input[type=email]:focus{outline:none;border-color:var(--volt);box-shadow:0 0 0 3
         yes:    'Yes, activate'
       });
       if (!yes) return;
+      body = 'CONFIRM';
+    }
+
+    /* An email leaves the building, so it is asked for by name. */
+    if (act === 'send_assessment') {
+      var yesA = await ask({
+        title: 'Send the assessment to ' + (b.getAttribute('data-name') || 'them') + '?',
+        body:  'They get an email with their own link to the advanced assessment. ' +
+               'Twenty seven questions, nearly all of them a tap, and it saves as they go.',
+        yes:   'Send it'
+      });
+      if (!yesA) return;
       body = 'CONFIRM';
     }
 
