@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>HyperSpeed &middot; Your first seven days</title>
+</head>
+<body>
+<style>
+:root{
+  --bg:#f6f6f4; --card:#ffffff; --ink:#15161a; --strong:#3a3832;
+  --dim:#78756f; --line:#e3e1dd; --line2:#eeece8;
+  --accent:#1f5fa8; --accent-ink:#ffffff; --accent-soft:#eaf1fa;
+  --good:#2f7a57; --watch:#8a6100; --flag:#b8321f;
+  --r:14px; --mono:'SF Mono',SFMono-Regular,Consolas,'Liberation Mono',Menlo,monospace;
+  --ui:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+}
+:root[data-theme="dark"]{
+  --bg:#0a0b0e; --card:#14161c; --ink:#f2f4f8; --strong:#d6d9e0;
+  --dim:#878c98; --line:#242832; --line2:#1c1f27;
+  --accent:#5a9bf0; --accent-ink:#06080c; --accent-soft:#16233a;
+  --good:#5fb389; --watch:#d6a44a; --flag:#e0685a;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0a0b0e; --card:#14161c; --ink:#f2f4f8; --strong:#d6d9e0;
+    --dim:#878c98; --line:#242832; --line2:#1c1f27;
+    --accent:#5a9bf0; --accent-ink:#06080c; --accent-soft:#16233a;
+    --good:#5fb389; --watch:#d6a44a; --flag:#e0685a;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);
+  font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.wrap{max-width:620px;margin:0 auto;padding:0 16px 56px}
+
+header{padding:26px 0 18px;border-bottom:1px solid var(--line)}
+.hrow{display:flex;align-items:center;gap:11px}
+.htit{font-size:16px;font-weight:700;letter-spacing:-.2px}
+.hsub{font-family:var(--mono);font-size:10px;color:var(--dim);
+  letter-spacing:.6px;margin-top:2px}
+.theme{margin-left:auto;width:30px;height:30px;border-radius:50%;
+  border:1px solid var(--line);background:var(--card);color:var(--dim);
+  font-size:13px;cursor:pointer;flex:none}
+
+h1{font-size:30px;line-height:1.12;letter-spacing:-.9px;font-weight:800;
+  margin:26px 0 10px}
+.lede{font-size:16px;color:var(--strong);line-height:1.55;margin:0}
+.ey{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--dim);margin:34px 0 9px}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  padding:20px;margin-top:12px}
+
+/* the week, drawn. seven columns, one per day */
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.wd{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0}
+.wd .dw{font-family:var(--mono);font-size:9px;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--dim)}
+.wd .pip{width:100%;aspect-ratio:1;border-radius:10px;border:1px solid var(--line);
+  background:var(--bg);display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:12px;font-weight:700;color:var(--dim)}
+.wd .pip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.wd .pip.part{border-style:dashed;color:var(--watch);border-color:var(--watch)}
+.wd .pip.off{color:var(--flag);border-color:var(--line)}
+.wknote{margin:14px 0 0;font-size:13.5px;color:var(--dim);line-height:1.55}
+.wknote b{color:var(--strong);font-weight:600}
+
+/* a pattern: the figure, what it is read against, and the plain sentence */
+.pat{display:grid;gap:4px;padding:15px 0}
+.pat+.pat{border-top:1px solid var(--line2)}
+.pat .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--dim)}
+.pat .v{font-size:23px;font-weight:700;letter-spacing:-.5px;line-height:1.1}
+.pat .v small{font-size:13px;font-weight:600;color:var(--dim);margin-left:5px;
+  letter-spacing:0}
+.pat .s{font-size:13.5px;color:var(--strong);line-height:1.55}
+.pat .s b{font-weight:650}
+.pat.warn .v{color:var(--watch)}
+.pat.bad .v{color:var(--flag)}
+
+.sysbox{background:var(--accent-soft);border:1px solid var(--accent);
+  border-radius:var(--r);padding:18px 20px;margin-top:12px}
+.sysbox p{margin:0;font-size:14.5px;line-height:1.6;color:var(--strong)}
+.sysbox p+p{margin-top:10px}
+
+/* the doors */
+.door{display:block;width:100%;text-align:left;background:var(--card);
+  border:1px solid var(--line);border-radius:var(--r);padding:17px 19px;
+  margin-top:10px;cursor:pointer;font-family:var(--ui);color:var(--ink);
+  transition:border-color .14s,transform .08s}
+.door:hover{border-color:var(--accent)}
+.door:active{transform:translateY(1px)}
+.door[disabled]{opacity:.55;cursor:default}
+.door .dl{font-size:17px;font-weight:700;letter-spacing:-.3px}
+.door .ds{font-size:13.5px;color:var(--dim);line-height:1.55;margin-top:5px}
+.door.first{border-color:var(--good);border-width:2px}
+.door.first .dl{color:var(--good)}
+
+.cap{border:1px solid var(--line);border-radius:var(--r);padding:19px 20px;
+  margin-top:12px;background:var(--card)}
+.cap p{margin:0 0 14px;font-size:15px;line-height:1.6;color:var(--strong)}
+.capb{display:flex;gap:9px}
+.capb button{flex:1;padding:13px;border-radius:11px;border:1px solid var(--line);
+  background:var(--bg);color:var(--strong);font-family:var(--ui);font-size:15px;
+  font-weight:650;cursor:pointer}
+.capb button:hover{border-color:var(--accent)}
+.capb button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+.msg{margin-top:14px;padding:14px 16px;border-radius:12px;font-size:14.5px;
+  line-height:1.55;display:none}
+.msg.on{display:block}
+.msg.ok{background:color-mix(in srgb,var(--good) 12%,transparent);
+  border:1px solid var(--good);color:var(--strong)}
+.msg.err{background:color-mix(in srgb,var(--flag) 10%,transparent);
+  border:1px solid var(--flag);color:var(--strong)}
+
+.foot{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);
+  font-size:12.5px;color:var(--dim);line-height:1.6}
+.sk{height:120px;border-radius:var(--r);background:var(--line2)}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="hrow">
+      <div>
+        <div class="htit">HyperSpeed</div>
+        <div class="hsub" id="hsub">YOUR FIRST SEVEN DAYS</div>
+      </div>
+      <button class="theme" id="th" title="Light or dark">&#9680;</button>
+    </div>
+  </header>
+
+  <div id="body"><div class="card sk" style="margin-top:26px"></div></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var SB  = { url: "https://lhjiczwpffxrfsscwtqx.supabase.co",
+              key: "sb_publishable_O8nIVHcxss0kmE3U0rnN1A_FSBHOSha" };
+  var KEY = (new URLSearchParams(location.search)).get("k") || "";
+  var R = null;
+
+  try{ var t=localStorage.getItem("hs-theme"); if(t) document.documentElement.setAttribute("data-theme",t); }catch(e){}
+  $("th").onclick = function(){
+    var cur = document.documentElement.getAttribute("data-theme");
+    var next = cur === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try{ localStorage.setItem("hs-theme", next); }catch(e){}
+  };
+
+  function rpc(fn, body){
+    return fetch(SB.url + "/rest/v1/rpc/" + fn, {
+      method:"POST",
+      headers:{ apikey:SB.key, Authorization:"Bearer "+SB.key, "Content-Type":"application/json" },
+      body: JSON.stringify(body)
+    }).then(function(r){ return r.json(); });
+  }
+  function esc(s){
+    return String(s==null?"":s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; });
+  }
+  function n1(n){ return n==null ? "\u2014" : (Math.round(Number(n)*10)/10).toFixed(1); }
+  function n0(n){ return n==null ? "\u2014" : String(Math.round(Number(n))); }
+  function hm(h){
+    if(h==null) return "\u2014";
+    var m = Math.round(Number(h)*60);
+    return Math.floor(m/60) + " h " + String(m%60).padStart(2,"0");
+  }
+  function pl(n, one, many){ return n===1 ? one : many; }
+  function nice(iso){
+    if(!iso) return "";
+    try{
+      return new Date(iso + "T12:00:00").toLocaleDateString("en-GB",
+        { weekday:"long", day:"numeric", month:"long" });
+    }catch(e){ return iso; }
+  }
+
+  /* ---------- the week, drawn ----------
+     Seven boxes. Filled is a complete day, dashed is a day with something on
+     it but not everything, empty is a day that never came in. Naming a gap is
+     the point: a miss does not restart anything and does not fail anybody,
+     but it is not quietly averaged away either. */
+  function week(R){
+    var days = R.week || [], c = R.counts || {};
+    var cells = days.map(function(d){
+      var cls = d.clean ? "on" : d.logged ? "part" : "off";
+      var mark = d.clean ? "\u2713" : d.logged ? "\u00b7" : "\u2014";
+      return '<div class="wd"><span class="dw">' + esc(d.dow.slice(0,2)) + '</span>' +
+             '<span class="pip ' + cls + '">' + mark + '</span></div>';
+    }).join("");
+
+    var note;
+    if (c.logged === 7 && c.clean === 7){
+      note = "<b>All seven, complete.</b> That is the whole week answered, " +
+             "which is rarer than it sounds.";
+    } else if (c.missed === 0){
+      note = "<b>Seven days, all of them logged.</b> " + c.clean + " of them " +
+             "answered every question, and the rest came in part. Partial days " +
+             "still count and still shape what you see below.";
+    } else {
+      note = "<b>" + c.logged + " of seven.</b> Nothing came in on " +
+             (c.missed_days||[]).join(", ") + ". That does not restart anything " +
+             "and it does not count against you. It just means those days are " +
+             "blank in what follows.";
+    }
+    return '<div class="card"><div class="wk">' + cells + '</div>' +
+           '<p class="wknote">' + note + '</p></div>';
+  }
+
+  /* ---------- the patterns ----------
+     Every figure carries what it is read against. A number on its own is
+     trivia; a number against a band is a finding. */
+  function patterns(R){
+    var p = R.patterns || {}, out = [];
+
+    var nights = (R.counts && R.counts.logged) || 7;
+    var s = p.sleep || {};
+    if (s.mean != null){
+      var sgap = s.gap, line;
+      if (s.need == null) line = nights + " " + pl(nights,"night","nights") + ", averaged.";
+      /* Six minutes either way is not a finding. Saying "0 h 06 short" out
+         loud makes the page look like it cannot tell signal from rounding. */
+      else if (sgap == null || Math.abs(sgap) < 0.25)
+        line = "Your band needs about <b>" + hm(s.need) + "</b>. You are landing on it.";
+      else if (sgap > 0)
+        line = "Against the <b>" + hm(s.need) + "</b> your band needs, you are clear by " +
+               hm(sgap) + ".";
+      else
+        line = "Your band needs about <b>" + hm(s.need) + "</b>. You are <b>" +
+               hm(Math.abs(sgap)) + "</b> short of it, and that is the average across " +
+               (nights === 7 ? "all seven nights" : "the " + nights + " nights you logged") + ".";
+      out.push(pat(sgap != null && sgap < -1 ? "warn" : "", "Sleep", hm(s.mean), "a night", line));
+    }
+
+    var w = p.work || {};
+    if (w.logged != null){
+      var band = w.band || {}, cls = "", line;
+      var wk = w.logged;
+      if (band.risk != null && wk >= band.risk) cls = "bad";
+      else if (band.hi != null && wk > band.hi) cls = "warn";
+      line = band.lo != null
+        ? "Your occupational band is <b>" + n0(band.lo) + " to " + n0(band.hi) +
+          " hours</b> a week, high risk from " + n0(band.risk) + "."
+        : "Seven days of work, added up.";
+      if (w.declared != null && w.gap != null && Math.abs(w.gap) >= 1){
+        line += " You told us <b>" + n0(w.declared) + "</b> at intake and logged <b>" +
+                n1(wk) + "</b>. That is " + n1(Math.abs(w.gap)) + " hours " +
+                (w.gap > 0 ? "more" : "less") + " than you thought.";
+      }
+      out.push(pat(cls, "Work", n1(wk), "hours", line));
+    }
+
+    var r = p.read || {};
+    if (r.own != null || r.device != null){
+      out.push(pat("", "How you felt", n0(r.own), "out of 100",
+        r.device == null
+          ? "Your own read, averaged over the week. No device, which is fine: your read is the one that counts."
+          : r.gap != null && r.gap < 5
+            ? "Your device averaged <b>" + n0(r.device) + "</b>. The two agree to within " + n0(r.gap) + " points."
+            : "Your device averaged <b>" + n0(r.device) + "</b>, " + n0(r.gap) +
+              " points away. Neither is averaged into the other here. The gap is the part worth reading."));
+    }
+
+    var b = p.battery || {};
+    if (b.readings > 0){
+      out.push(pat("", "Battery", n1(b.latest), "out of 100",
+        "The engine's read of the tank. <b>" + b.readings + " " +
+        pl(b.readings,"reading","readings") + "</b> so far, averaging " + n1(b.mean) +
+        ". It needs four days of logging before it can be computed at all."));
+    }
+
+    if (p.trained != null){
+      out.push(pat("", "Trained", n0(p.trained), pl(p.trained,"day","days"),
+        "Out of the " + nights + " you logged. Training is only half of what this " +
+        "system is weighing; the other half is the job, which is the part a " +
+        "training log never asks about."));
+    }
+
+    return '<div class="card">' + out.join("") + '</div>';
+  }
+  function pat(cls, k, v, unit, s){
+    return '<div class="pat' + (cls ? " " + cls : "") + '">' +
+      '<span class="k">' + esc(k) + '</span>' +
+      '<span class="v">' + v + '<small>' + esc(unit) + '</small></span>' +
+      '<span class="s">' + s + '</span></div>';
+  }
+
+  /* ---------- where the system is ----------
+     Said out loud. The day-28 promise only lands if day 7 admits what it is. */
+  function system(R){
+    var sy = R.system || {}, st = R.streak || {};
+    var left = sy.days_to_measuring;
+    var p2 = left > 0
+      ? "<b>" + left + " more " + pl(left,"day","days") +
+        "</b> and it stops estimating. At twenty-eight days the system has enough " +
+        "of your own record to measure you rather than infer you, and you get the " +
+        "full overview: your real week, your own baselines, and what the work is " +
+        "actually costing you."
+      : "You are past the point where this is inference. Everything above is " +
+        "measured off your own record.";
+    var p3 = st.streak > 0
+      ? "You are <b>" + st.streak + " " + pl(st.streak,"day","days") +
+        " in a row</b>. This runs on by itself from here. You can receive it doing " +
+        "nothing more than you already are."
+      : "This runs on by itself from here. You can receive it doing nothing more " +
+        "than you already are.";
+    return '<div class="sysbox"><p>' + esc(sy.say||"") + '</p>' +
+           '<p>' + p2 + '</p><p>' + p3 + '</p></div>';
+  }
+
+  /* ---------- the doors ---------- */
+  function doors(R){
+    var g = R.grant, out = "";
+    (R.doors||[]).forEach(function(d, i){
+      out += '<button class="door' + (i===0 ? " first" : "") + '" data-door="' + esc(d.key) + '">' +
+        '<span class="dl">' + esc(d.label) + '</span>' +
+        '<span class="ds">' + esc(d.say) + '</span></button>';
+    });
+    var head = g && g.to_d
+      ? '<p class="lede" style="margin-bottom:4px">You are free through <b>' +
+        esc(nice(g.to_d)) + '</b>. Keep logging and it keeps going.</p>'
+      : "";
+    return head + out + '<div class="msg" id="dmsg"></div>';
+  }
+
+  /* ---------- the capacity question ----------
+     Only asked of somebody who missed a day, because that is the only person
+     it is honest to ask it of. */
+  function capacity(R){
+    var c = R.capacity || {};
+    if (!c.ask) return "";
+    var a = c.answered;
+    return '<div class="ey">One question</div><div class="cap">' +
+      '<p>' + esc(c.question) + '</p>' +
+      '<div class="capb">' +
+        '<button data-cap="capacity_yes"' + (a==="capacity_yes" ? ' class="on"' : "") + '>Yes</button>' +
+        '<button data-cap="capacity_no"' + (a==="capacity_no" ? ' class="on"' : "") + '>Not yet</button>' +
+      '</div><div class="msg" id="cmsg"></div></div>';
+  }
+
+  function render(R){
+    var c = R.counts || {};
+    var opener = c.missed === 0
+      ? "You answered seven days. Here is what they say."
+      : "You logged " + c.logged + " of seven. Here is what they say, and what the blanks cost.";
+
+    $("hsub").textContent = "DAY " + (R.day_number || 7) + " \u00b7 " +
+      String(R.from).slice(5) + " TO " + String(R.to).slice(5);
+
+    $("body").innerHTML =
+      '<h1>Seven days, ' + esc(R.first_name || "") + '.</h1>' +
+      '<p class="lede">' + esc(opener) + '</p>' +
+      '<div class="ey">The week</div>' + week(R) +
+      '<div class="ey">What it says</div>' + patterns(R) +
+      '<div class="ey">Where the system is</div>' + system(R) +
+      capacity(R) +
+      '<div class="ey">What happens next</div>' + doors(R) +
+      '<div class="foot">Nothing on this page is charged and nothing is automatic. ' +
+      'The days you have logged are yours either way.</div>';
+
+    wire();
+  }
+
+  function say(id, kind, text){
+    var m = $(id); if(!m) return;
+    m.className = "msg on " + kind;
+    m.textContent = text;
+  }
+
+  function wire(){
+    Array.prototype.forEach.call(document.querySelectorAll("[data-door]"), function(b){
+      b.onclick = function(){
+        var k = b.dataset.door;
+        Array.prototype.forEach.call(document.querySelectorAll("[data-door]"),
+          function(x){ x.disabled = true; });
+        rpc("seven_action", { p_token: KEY, p_action: k }).then(function(res){
+          if (!res || res.ok === false){
+            Array.prototype.forEach.call(document.querySelectorAll("[data-door]"),
+              function(x){ x.disabled = false; });
+            say("dmsg","err","That did not go through. Try again, or just reply to the email.");
+            return;
+          }
+          say("dmsg","ok", res.say || "Done.");
+        }).catch(function(){
+          Array.prototype.forEach.call(document.querySelectorAll("[data-door]"),
+            function(x){ x.disabled = false; });
+          say("dmsg","err","That did not go through. Try again, or just reply to the email.");
+        });
+      };
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll("[data-cap]"), function(b){
+      b.onclick = function(){
+        Array.prototype.forEach.call(document.querySelectorAll("[data-cap]"),
+          function(x){ x.className = x === b ? "on" : ""; });
+        rpc("seven_action", { p_token: KEY, p_action: b.dataset.cap }).then(function(res){
+          if (res && res.say) say("cmsg","ok", res.say);
+        });
+      };
+    });
+  }
+
+  if (!KEY){
+    $("body").innerHTML = '<h1>This page needs your link.</h1>' +
+      '<p class="lede">Open it from the email it came in, so it knows whose week to show.</p>';
+    return;
+  }
+
+  rpc("report_seven", { p_token: KEY }).then(function(res){
+    if (!res || res.ok === false){
+      $("body").innerHTML = '<h1>That link is not recognised.</h1>' +
+        '<p class="lede">Use the one in your latest email, or just reply to it and we will sort it out.</p>';
+      return;
+    }
+    R = res; render(R);
+  }).catch(function(){
+    $("body").innerHTML = '<h1>Could not reach the record.</h1>' +
+      '<p class="lede">Try again in a moment, or reply to your email.</p>';
+  });
+})();
+</script>
+</body>
+</html>
