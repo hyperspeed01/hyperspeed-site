@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0A0A0C">
+<title>HyperSpeed &middot; Advanced Assessment</title>
+<link rel="icon" type="image/png" href="/img/hs-icon-d.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700&display=swap">
+<style>
+/* Same tokens and the same voice as the intake form, trimmed to what this
+   page actually uses. The intake sheet carries week mappers, tiles, scales
+   and steppers that no question here needs. */
+:root{
+  --bg:#0A0A0C; --s1:#141417; --s2:#1B1B1F; --s3:#242429;
+  --line:#2A2A30; --line2:#3C3C44;
+  --tx:#F7F7F8; --tx2:#9B9BA5; --tx3:#67676F;
+  --volt:#D4FF36; --tr:#D4FF36; --tr-tx:#D4FF36; --tr-ink:#0A0A0C;
+  --tr-g:rgba(212,255,54,.09); --wk:#FF5B2E;
+  --d:'Space Grotesk',ui-sans-serif,system-ui,sans-serif;
+  --b:'Inter',ui-sans-serif,system-ui,-apple-system,sans-serif;
+  --m:'JetBrains Mono',ui-monospace,SFMono-Regular,monospace;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:light){ :root:not([data-theme="dark"]){
+  --bg:#F4F4F5; --s1:#FFFFFF; --s2:#FAFAFB; --s3:#EDEDF0;
+  --line:#E3E3E7; --line2:#C5C5CC;
+  --tx:#0A0A0C; --tx2:#55555E; --tx3:#8A8A93;
+  --volt:#1F6FD0; --tr:#0A0A0C; --tr-tx:#0A0A0C; --tr-ink:#FFFFFF;
+  --tr-g:rgba(10,10,12,.045); --wk:#C03A0E;
+  color-scheme:light;
+}}
+:root[data-theme="light"]{
+  --bg:#F4F4F5; --s1:#FFFFFF; --s2:#FAFAFB; --s3:#EDEDF0;
+  --line:#E3E3E7; --line2:#C5C5CC;
+  --tx:#0A0A0C; --tx2:#55555E; --tx3:#8A8A93;
+  --volt:#1F6FD0; --tr:#0A0A0C; --tr-tx:#0A0A0C; --tr-ink:#FFFFFF;
+  --tr-g:rgba(10,10,12,.045); --wk:#C03A0E;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:var(--b);
+  font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(900px 480px at 88% -6%,rgba(106,169,240,.07),transparent 70%);
+  background-attachment:fixed}
+h1,h2,h3{font-family:var(--d)}
+button{font:inherit;color:inherit}
+
+.hero{padding-block:46px 32px}
+.tag{display:inline-flex;align-items:center;gap:9px;margin:0 0 20px;
+  font-family:var(--m);font-size:10.5px;font-weight:700;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--tx2);border:1px solid var(--line2);
+  padding:6px 12px;border-radius:3px}
+.tag i{width:5px;height:5px;background:var(--volt);border-radius:50%}
+h1{margin:0;font-size:clamp(34px,5.4vw,54px);line-height:1;font-weight:700;
+  letter-spacing:-.035em;text-wrap:balance}
+h1 .hl{position:relative;white-space:nowrap;
+  box-shadow:inset 0 -.09em 0 var(--volt)}
+.sub{margin:22px 0 0;max-width:48ch;color:var(--tx2);font-size:17px}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.fact{font-family:var(--m);font-size:10.5px;font-weight:700;letter-spacing:.14em;
+  text-transform:uppercase;padding:8px 13px;border:1px solid var(--line2);
+  color:var(--tx2);border-radius:3px}
+.left{font-size:13px;color:var(--tx3)}
+
+.sec{display:flex;align-items:flex-start;gap:16px;margin:44px 0 22px}
+.sec-n{font-family:var(--d);font-size:50px;font-weight:700;line-height:.82;
+  letter-spacing:-.06em;color:transparent;-webkit-text-stroke:1.5px var(--tx);flex:0 0 auto}
+.sec-t{display:block;font-family:var(--d);font-size:14px;font-weight:700;
+  letter-spacing:.2em;text-transform:uppercase;color:var(--tx);padding-top:6px}
+.sec-s{display:block;font-size:13.5px;color:var(--tx3);margin-top:6px;max-width:52ch}
+
+.q{padding-block:0 28px}
+.q-l{display:block;font-family:var(--d);font-size:19px;font-weight:600;
+  letter-spacing:-.015em;margin:0 0 4px}
+.q-h{display:block;font-size:13.5px;color:var(--tx3);margin:0 0 13px;max-width:56ch}
+input[type=text],textarea{width:100%;padding:13px 14px;border:1px solid var(--line2);
+  background:var(--s1);color:var(--tx);font:inherit;font-size:16px;border-radius:9px;
+  -webkit-appearance:none;appearance:none;transition:border-color .15s,box-shadow .15s}
+textarea{resize:vertical;min-height:54px;line-height:1.45}
+input::placeholder,textarea::placeholder{color:var(--tx3)}
+input:focus,textarea:focus{outline:none;border-color:var(--tr);box-shadow:0 0 0 3px var(--tr-g)}
+
+.go{display:inline-flex;align-items:center;gap:10px;cursor:pointer;
+  background:var(--volt);color:var(--tr-ink);border:0;border-radius:999px;
+  padding:16px 26px;font-family:var(--d);font-weight:700;font-size:15.5px;
+  letter-spacing:-.01em;transition:transform .14s,opacity .14s}
+.go:hover{transform:translateY(-1px)}
+.go:focus-visible{outline:2px solid var(--line2);outline-offset:3px}
+.go[disabled]{opacity:.65;cursor:default;transform:none}
+
+/* ── what makes this one different ───────────────────────────
+   Almost every answer is a tap. Nobody types twenty eight sentences about
+   their parents, and a form that asks them to is one that gets abandoned at
+   question four. Free text survives in six places, where no list could be
+   honest. */
+.bubbles{display:flex;flex-wrap:wrap;gap:9px}
+.bub{appearance:none;-webkit-appearance:none;cursor:pointer;
+  font-family:var(--b);font-size:14.5px;font-weight:600;color:var(--tx2);
+  background:var(--s1);border:1px solid var(--line);border-radius:999px;
+  padding:13px 18px;min-height:46px;display:inline-flex;align-items:center;
+  transition:background .12s,border-color .12s,color .12s,transform .12s}
+.bub:hover{border-color:var(--line2);color:var(--tx);transform:translateY(-1px)}
+.bub.on{background:var(--volt);border-color:var(--volt);color:var(--tr-ink);font-weight:700}
+.bub:focus-visible{outline:2px solid var(--line2);outline-offset:2px}
+.oth{margin-top:10px}
+
+.prog{position:sticky;top:0;z-index:20;background:var(--bg);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.prog-in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:14px;
+  padding:13px max(16px,env(safe-area-inset-left,0px)) 13px max(16px,env(safe-area-inset-right,0px))}
+.prog .n{font-family:var(--m);font-size:10px;font-weight:700;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--tx2);white-space:nowrap}
+.prog .t{flex:1;height:5px;border-radius:99px;background:var(--s3);overflow:hidden;min-width:0}
+.prog .t i{display:block;height:100%;width:0;border-radius:99px;background:var(--volt);
+  transition:width .3s ease}
+.prog .s{font-family:var(--m);font-size:10px;font-weight:600;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--tx3);white-space:nowrap}
+.prog .s.on{color:var(--tr-tx)}
+
+.wrapA{max-width:720px;margin:0 auto;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 64px}
+.endbox{margin-top:34px;padding:26px;background:var(--s1);border:1px solid var(--line);
+  border-radius:18px}
+.endbox h3{margin:0 0 9px;font-size:19px}
+.endbox p{margin:0;color:var(--tx2);font-size:14.5px;line-height:1.6}
+.coachnote{margin-top:18px;padding:15px 17px;border-radius:13px;background:var(--s2);
+  border:1px solid var(--line);font-size:13.5px;line-height:1.6;color:var(--tx2)}
+.coachnote b{color:var(--tx);font-weight:600}
+.skel{height:54px;border-radius:9px;background:var(--s2);margin-bottom:14px}
+@media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
+</style>
+</head>
+<body>
+
+<div class="prog">
+  <div class="prog-in">
+    <span class="n" id="pn">&mdash;</span>
+    <span class="t"><i id="pbar"></i></span>
+    <span class="s" id="psave">Saves as you go</span>
+  </div>
+</div>
+
+<div class="wrapA">
+  <header class="hero" style="padding-block:40px 30px">
+    <p class="tag"><i></i> Advanced assessment</p>
+    <h1 id="hh">The part that makes it <span class="hl">yours</span></h1>
+    <p class="sub">Nearly all of it is a tap. This is what the programme and
+      the battery get built from, so it is worth more than the intake and
+      takes about the same effort.</p>
+    <div class="facts">
+      <span class="fact">Mostly tapping</span>
+      <span class="fact">Saves as you go</span>
+      <span class="fact">Skip anything</span>
+    </div>
+    <p class="left" style="display:block;margin-top:13px">Nothing here is
+      scored and nothing here is shown back to you as a grade.</p>
+  </header>
+
+  <main id="qs"><div class="skel"></div><div class="skel"></div><div class="skel"></div></main>
+
+  <div class="endbox" id="endbox" hidden>
+    <h3>That is all of it</h3>
+    <p>Everything saves as you tap, so this is a full stop rather than a risk.
+      Come back and change any answer later; the record keeps what it had
+      until you do.</p>
+    <button class="go" type="button" id="done" style="margin-top:20px">Finish
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12 5l7 7-7 7"/></svg>
+    </button>
+    <div class="coachnote"><b>Four more sit with your coach, not with you.</b>
+      How physically and cognitively demanding your work is, whether it gets in
+      the way of recovering, and any testing you have had done elsewhere. Those
+      are read against your calendar rather than answered about it.</div>
+  </div>
+</div>
+
+<script>
+var SB  = 'https://lhjiczwpffxrfsscwtqx.supabase.co';
+var KEY = 'sb_publishable_O8nIVHcxss0kmE3U0rnN1A_FSBHOSha';
+var TOK = new URLSearchParams(location.search).get('k') || '';
+var Q = [], V = {}, DIRTY = {}, TIMER = null, SAVING = false;
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function say(t,on){ var e=$('psave'); e.textContent=t; e.className='s'+(on?' on':''); }
+
+function rpc(fn, body){
+  return fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',
+    headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},
+    body:JSON.stringify(body)})
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .catch(function(){ return null; });
+}
+
+/* A "many" answer is stored as a comma list, because the record is read by
+   people as often as by code and "Discipline, Longevity" is the honest
+   shape of that answer. */
+function parts(v){ return String(v||'').split(',').map(function(s){return s.trim()}).filter(Boolean); }
+
+function count(){
+  var n = Q.filter(function(q){ return String(V[q.key]||'').trim(); }).length;
+  $('pn').textContent = n + ' of ' + Q.length;
+  $('pbar').style.width = Q.length ? Math.round(100*n/Q.length)+'%' : '0%';
+  return n;
+}
+
+function flush(){
+  if (SAVING || !TOK) return;
+  var keys = Object.keys(DIRTY); if (!keys.length) return;
+  var answers = {};
+  keys.forEach(function(k){ answers[k] = String(V[k]||'').trim(); });
+  DIRTY = {}; SAVING = true; say('Saving', true);
+  rpc('submit_assessment',{p_token:TOK,p_payload:{answers:answers,source:'advanced assessment'}})
+    .then(function(r){
+      SAVING = false;
+      if (r && r.ok) say('Saved');
+      else { say('Not saved, will retry'); keys.forEach(function(k){ DIRTY[k]=1; }); }
+    });
+}
+function touch(k){ DIRTY[k]=1; count(); clearTimeout(TIMER); TIMER=setTimeout(flush,700); }
+
+function draw(){
+  var html = '';
+  var secN = 0;
+  Q.forEach(function(q){
+    if (q.sec_title){
+      secN++;
+      html += '<div class="sec"><span class="sec-n">'+(secN<10?'0':'')+secN+'</span><span>'+
+              '<span class="sec-t">'+esc(q.sec_title)+'</span>'+
+              '<span class="sec-s">'+esc(q.sec_strap||'')+'</span></span></div>';
+    }
+    html += '<div class="q" data-k="'+esc(q.key)+'">';
+    html += '<span class="q-l">'+esc(q.label)+'</span>';
+    if (q.hint) html += '<span class="q-h">'+esc(q.hint)+'</span>';
+
+    if (q.options && q.options.length){
+      html += '<div class="bubbles">';
+      q.options.forEach(function(o){
+        html += '<button type="button" class="bub" data-o="'+esc(o)+'">'+esc(o)+'</button>';
+      });
+      html += '<button type="button" class="bub" data-o="__other">Other</button>';
+      html += '</div><input class="oth" type="text" hidden placeholder="In your words">';
+    } else if (q.kind === 'area'){
+      html += '<textarea rows="2" placeholder="'+esc(q.placeholder||'')+'"></textarea>';
+    } else {
+      html += '<input type="text" placeholder="'+esc(q.placeholder||'')+'">';
+    }
+    html += '</div>';
+  });
+  $('qs').innerHTML = html;
+  $('endbox').hidden = false;
+  wire();
+}
+
+function wire(){
+  Q.forEach(function(q){
+    var box = document.querySelector('.q[data-k="'+q.key+'"]'); if(!box) return;
+    var opts = q.options || [];
+
+    if (opts.length){
+      var oth = box.querySelector('.oth');
+      var chosen = parts(V[q.key]);
+      var known = chosen.filter(function(c){ return opts.indexOf(c) > -1; });
+      var free  = chosen.filter(function(c){ return opts.indexOf(c) < 0; });
+      if (free.length){ oth.value = free.join(', '); oth.hidden = false; }
+
+      box.querySelectorAll('.bub').forEach(function(b){
+        var o = b.dataset.o;
+        if (o === '__other') { if(free.length) b.classList.add('on'); }
+        else if (known.indexOf(o) > -1) b.classList.add('on');
+
+        b.addEventListener('click', function(){
+          if (o === '__other'){
+            oth.hidden = !oth.hidden;
+            b.classList.toggle('on', !oth.hidden);
+            /* On a pick-one question, Other IS the answer, so it clears the
+               rest. Leaving a chip lit alongside it filed two answers to a
+               question that only takes one. */
+            if (!oth.hidden && q.kind !== 'many')
+              box.querySelectorAll('.bub').forEach(function(x){
+                if (x.dataset.o !== '__other') x.classList.remove('on'); });
+            if (!oth.hidden) oth.focus(); else oth.value='';
+            collect();
+            return;
+          }
+          /* And the reverse: picking a real option on a pick-one question
+             puts Other away. */
+          if (q.kind !== 'many' && oth && !oth.hidden){
+            oth.hidden = true; oth.value = '';
+            box.querySelector('.bub[data-o="__other"]').classList.remove('on');
+          }
+          if (q.kind === 'many') b.classList.toggle('on');
+          else {
+            box.querySelectorAll('.bub').forEach(function(x){
+              if (x.dataset.o !== '__other') x.classList.remove('on'); });
+            b.classList.add('on');
+          }
+          collect();
+        });
+      });
+      oth.addEventListener('input', collect);
+
+      function collect(){
+        var picked = [];
+        box.querySelectorAll('.bub.on').forEach(function(x){
+          if (x.dataset.o !== '__other') picked.push(x.dataset.o); });
+        if (oth && !oth.hidden && oth.value.trim()) picked.push(oth.value.trim());
+        V[q.key] = picked.join(', ');
+        touch(q.key);
+      }
+    } else {
+      var f = box.querySelector('input, textarea');
+      if (V[q.key]) f.value = V[q.key];
+      f.addEventListener('input', function(){ V[q.key] = f.value; touch(q.key); });
+      f.addEventListener('blur', flush);
+    }
+  });
+
+  $('done').addEventListener('click', function(){
+    Q.forEach(function(q){ if (String(V[q.key]||'').trim()) DIRTY[q.key]=1; });
+    flush();
+    setTimeout(function(){
+      var n = count();
+      $('done').textContent = n + ' of ' + Q.length + ' saved';
+      $('done').disabled = true;
+      window.scrollTo({top:0,behavior:'smooth'});
+      say('All saved', true);
+    }, 800);
+  });
+  window.addEventListener('beforeunload', flush);
+}
+
+(function start(){
+  if (!TOK){ say('No link key'); $('qs').innerHTML =
+    '<div class="q"><span class="q-l">This link is missing its key</span>'+
+    '<span class="q-h">Open the assessment from the link in your email and it will know who you are.</span></div>';
+    return; }
+  rpc('assessment_form',{p_token:TOK}).then(function(r){
+    if (!r || !r.ok){ say('Link not recognised'); $('qs').innerHTML =
+      '<div class="q"><span class="q-l">That link was not recognised</span>'+
+      '<span class="q-h">It may have been replaced. Ask for a fresh one.</span></div>';
+      return; }
+    if (r.first_name) $('hh').innerHTML = esc(r.first_name) + ', the part that makes it <span class="hl">yours</span>';
+    Q = r.questions || [];
+    V = Object.assign({}, r.answers || {});
+    draw(); count();
+  });
+})();
+</script>
+</body>
+</html>
