@@ -125,11 +125,29 @@ input::placeholder,textarea::placeholder{color:var(--dim);opacity:.65}
   margin-bottom:7px}
 .mname{font-family:var(--mono);font-size:9.5px;letter-spacing:1.1px;color:var(--dim)}
 .mval{font-size:13px;font-weight:700;color:var(--ink)}
-.segs{display:flex;gap:4px}
+.mval.unset{font-family:var(--mono);font-size:9.5px;letter-spacing:.9px;
+  text-transform:uppercase;font-weight:700;color:var(--dim)}
+.segs{display:flex;gap:5px;align-items:flex-end}
 .seg{position:relative;flex:1}
 .seg input{position:absolute;opacity:0;width:0;height:0}
-.seg span{display:block;height:38px;border-radius:8px;border:1px solid var(--line);
-  background:var(--bg);cursor:pointer;transition:all .13s}
+/* An unchosen segment used to be painted var(--bg): the page's own background.
+   Five invisible boxes with a hairline border, on a phone, in the dark. There
+   was nothing to aim at and nothing to say which end was which. Now the track
+   is a filled surface you can see before you touch it, each step is taller
+   than the last so the scale reads as a ramp, and every step carries its own
+   number so you know where you are without reading the ends. */
+.seg span{display:flex;align-items:center;justify-content:center;
+  height:var(--sh,38px);border-radius:9px;
+  border:1px solid var(--line);background:var(--line2);
+  color:var(--strong);font-family:var(--mono);font-size:11px;font-weight:700;
+  cursor:pointer;transition:background .13s,border-color .13s,color .13s}
+.seg:nth-child(1) span{--sh:30px}
+.seg:nth-child(2) span{--sh:34px}
+.seg:nth-child(3) span{--sh:38px}
+.seg:nth-child(4) span{--sh:42px}
+.seg:nth-child(5) span{--sh:46px}
+.seg span:hover{border-color:var(--dim)}
+.seg.lit span{color:var(--accent-ink)}
 /* the whole meter takes ONE colour, set by the level chosen. a filled meter
    reads as a single state, never as a gradient of five different ones. */
 .segs.lv1 .seg.lit span{background:var(--flag);border-color:var(--flag)}
@@ -588,7 +606,10 @@ ul.eg i{font-style:normal;color:var(--dim)}
     el.textContent = "";
     var head = document.createElement("div"); head.className = "mlab";
     var nm = document.createElement("div"); nm.className = "mname"; nm.textContent = name;
-    var vl = document.createElement("div"); vl.className = "mval"; vl.textContent = "—";
+    /* An em dash told you nothing. Say what the control wants, until it has
+       an answer, and then say the answer. */
+    var vl = document.createElement("div"); vl.className = "mval unset";
+    vl.textContent = "Tap one to five";
     head.appendChild(nm); head.appendChild(vl);
     var segs = document.createElement("div"); segs.className = "segs";
     for (var i = 1; i <= 5; i++){
@@ -598,10 +619,15 @@ ul.eg i{font-style:normal;color:var(--dim)}
         var r = document.createElement("input");
         r.type = "radio"; r.name = key; r.value = String(i);
         var sp = document.createElement("span");
+        /* The number goes IN the step. A title attribute is a hover, and a
+           hover does not exist on the phone this is filled in on. */
+        sp.textContent = String(i);
         sp.title = labels[i-1];
+        r.setAttribute("aria-label", labels[i-1]);
         r.onchange = function(){
           S[key] = i;
           vl.textContent = labels[i-1];
+          vl.classList.remove("unset");
           segs.className = "segs lv" + i;
           Array.prototype.forEach.call(segs.children, function(c, n){
             if (n < i) c.classList.add("lit"); else c.classList.remove("lit");
