@@ -119,6 +119,13 @@ input:focus,textarea:focus{outline:none;border-color:var(--tr);box-shadow:0 0 0 
 .prog .s{font-family:var(--m);font-size:10px;font-weight:600;letter-spacing:.1em;
   text-transform:uppercase;color:var(--tx3);white-space:nowrap}
 .prog .s.on{color:var(--tr-tx)}
+.jmp{cursor:pointer;background:var(--s3);border:1px solid var(--line2);border-radius:999px;
+  padding:6px 12px;font-family:var(--m);font-size:10px;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--tx2);white-space:nowrap;transition:all .14s}
+.jmp:hover{border-color:var(--volt);color:var(--tr-tx)}
+.jmp:focus-visible{outline:2px solid var(--line2);outline-offset:2px}
+.q-o{display:inline-block;margin-left:9px;font-family:var(--m);font-size:9.5px;font-weight:600;
+  letter-spacing:.13em;text-transform:uppercase;color:var(--tx3);vertical-align:2px}
 
 .wrapA{max-width:720px;margin:0 auto;
   padding-left:max(16px,env(safe-area-inset-left,0px));
@@ -141,6 +148,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--tr);box-shadow:0 0 0 
   <div class="prog-in">
     <span class="n" id="pn">&mdash;</span>
     <span class="t"><i id="pbar"></i></span>
+    <button class="jmp" type="button" id="jump" hidden></button>
     <span class="s" id="psave">Saves as you go</span>
   </div>
 </div>
@@ -202,11 +210,31 @@ function rpc(fn, body){
    shape of that answer. */
 function parts(v){ return String(v||'').split(',').map(function(s){return s.trim()}).filter(Boolean); }
 
+/* Optional questions are asked but not counted. A counter that can never
+   reach its own total reads as a fault, and "27 of 28" with no way to find
+   the 28th is worse than no counter at all. */
+function need(){ return Q.filter(function(q){ return !q.optional; }); }
+function blanks(){ return need().filter(function(q){ return !String(V[q.key]||'').trim(); }); }
+
 function count(){
-  var n = Q.filter(function(q){ return String(V[q.key]||'').trim(); }).length;
-  $('pn').textContent = n + ' of ' + Q.length;
-  $('pbar').style.width = Q.length ? Math.round(100*n/Q.length)+'%' : '0%';
+  var req = need(), left = blanks(), n = req.length - left.length;
+  $('pn').textContent = n + ' of ' + req.length;
+  $('pbar').style.width = req.length ? Math.round(100*n/req.length)+'%' : '0%';
+  var j = $('jump');
+  if (left.length){
+    j.hidden = false;
+    j.textContent = left.length === 1 ? '1 left' : left.length + ' left';
+  } else j.hidden = true;
   return n;
+}
+
+/* Tap the counter and it takes you to the first one still open. */
+function toBlank(){
+  var left = blanks(); if (!left.length) return;
+  var box = document.querySelector('.q[data-k="'+left[0].key+'"]');
+  if (!box) return;
+  box.scrollIntoView({behavior:'smooth', block:'center'});
+  box.animate([{opacity:1},{opacity:.45},{opacity:1}], {duration:620, iterations:2});
 }
 
 function flush(){
@@ -235,7 +263,8 @@ function draw(){
               '<span class="sec-s">'+esc(q.sec_strap||'')+'</span></span></div>';
     }
     html += '<div class="q" data-k="'+esc(q.key)+'">';
-    html += '<span class="q-l">'+esc(q.label)+'</span>';
+    html += '<span class="q-l">'+esc(q.label)+
+            (q.optional ? '<span class="q-o">optional</span>' : '')+'</span>';
     if (q.hint) html += '<span class="q-h">'+esc(q.hint)+'</span>';
 
     if (q.options && q.options.length){
@@ -325,13 +354,16 @@ function wire(){
     Q.forEach(function(q){ if (String(V[q.key]||'').trim()) DIRTY[q.key]=1; });
     flush();
     setTimeout(function(){
-      var n = count();
-      $('done').textContent = n + ' of ' + Q.length + ' saved';
+      var n = count(), left = blanks();
+      $('done').textContent = left.length
+        ? n + ' saved, ' + left.length + ' still open'
+        : 'All ' + n + ' saved';
       $('done').disabled = true;
       window.scrollTo({top:0,behavior:'smooth'});
       say('All saved', true);
     }, 800);
   });
+  $('jump').addEventListener('click', toBlank);
   window.addEventListener('beforeunload', flush);
 }
 
