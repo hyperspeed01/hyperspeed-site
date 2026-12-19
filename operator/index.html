@@ -532,6 +532,61 @@ footer{text-align:center;padding:44px 0 8px;color:var(--ink3);
   .bpr.hd>span:nth-child(3),.bpr.hd>span:nth-child(4){display:none}
 }
 
+/* ── modifying the daily form ─────────────────────────────────
+   A write surface, so everything on it says what it will do before it does
+   it, and a block that feeds the score has no switch at all. */
+.fblk{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:start;
+  padding:14px 15px;border-radius:12px;background:var(--g2);border:1px solid var(--edge)}
+.fblk+.fblk{margin-top:8px}
+.fblk.off{opacity:.5}
+.fsw{position:relative;flex:0 0 auto;width:40px;height:23px;border-radius:12px;cursor:pointer;
+  background:var(--g1);border:1px solid var(--edge2);padding:0;transition:background .14s}
+.fsw i{position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;
+  background:var(--ink3);transition:transform .14s,background .14s}
+.fsw.on{background:color-mix(in srgb,var(--good) 28%,transparent)}
+.fsw.on i{transform:translateX(17px);background:var(--good)}
+.fsw[disabled]{cursor:default;opacity:.45}
+.fblk .ft{min-width:0}
+.fblk .ft b{display:block;font:700 14.5px/1.25 -apple-system,BlinkMacSystemFont,sans-serif}
+.fblk .ft span{display:block;margin-top:4px;font:500 12.5px/1.5 -apple-system,sans-serif;color:var(--ink2)}
+.fblk .ft em{display:block;margin-top:6px;font-style:normal;
+  font:500 11.5px/1.45 -apple-system,sans-serif;color:var(--ink3)}
+.fblk .fg{flex:0 0 auto;font:700 8.5px/1.3 ui-monospace,monospace;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--ink3);white-space:nowrap;padding-top:4px}
+.fblk .fg.lk{color:var(--brass)}
+
+.fqs{display:grid;gap:8px}
+.fq{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;
+  padding:12px 14px;border-radius:11px;background:var(--g2);border:1px solid var(--edge)}
+.fq .fl{min-width:0}
+.fq .fl b{font:600 13.5px/1.3 -apple-system,sans-serif}
+.fq .fl i{display:block;font-style:normal;margin-top:3px;
+  font:500 10.5px/1.3 ui-monospace,monospace;color:var(--ink3)}
+.fq .fk{font:700 8.5px/1.3 ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--ink2);white-space:nowrap}
+.fq .fx{background:none;border:0;color:var(--ink3);font-size:17px;line-height:1;cursor:pointer;padding:2px 4px}
+.fq .fx:hover{color:var(--sig)}
+.fnone{color:var(--ink3);font-size:13px;margin:0}
+
+.fadd{margin-top:12px;padding:15px;border-radius:12px;border:1px dashed var(--edge2);
+  background:var(--g1);display:grid;gap:11px}
+.fadd input[type=text],.fadd input[type=number]{width:100%;background:var(--bg2);
+  border:1px solid var(--edge);border-radius:9px;padding:10px 12px;color:var(--strong);
+  font:500 13.5px/1.2 -apple-system,sans-serif}
+.fadd .frow{display:flex;flex-wrap:wrap;gap:9px}
+.fadd .frow>*{flex:1 1 120px;min-width:0}
+.fkind{display:flex;flex-wrap:wrap;gap:7px}
+.fkind i{font-style:normal;cursor:pointer;padding:7px 13px;border-radius:999px;
+  border:1px solid var(--edge2);background:var(--bg2);color:var(--ink2);
+  font:600 12px/1 -apple-system,sans-serif}
+.fkind i.on{border-color:var(--good);color:var(--strong);
+  background:color-mix(in srgb,var(--good) 14%,transparent)}
+.fadd .fsay{margin:0;font:500 12px/1.5 -apple-system,sans-serif;color:var(--ink3)}
+.fadd button{justify-self:start;padding:10px 20px;border-radius:9px;border:1px solid var(--edge2);
+  background:var(--g2);color:var(--strong);font:700 12px/1 -apple-system,sans-serif;cursor:pointer}
+.fadd button:hover{border-color:var(--good)}
+.fadd button[disabled]{opacity:.5;cursor:default}
+
 /* ═══ role demand ═══════════════════════════════════════════
    Declared work against its band, then one block per role. Severity is
    carried on --z so a check reads before it is read. */
@@ -2618,7 +2673,7 @@ function render(){
   </div>
 
   <div class="pane" id="p-work">
-    ${!VIEW.operator?"":`<div id="rdslot"></div><div id="bdslot"></div>`}
+    ${!VIEW.operator?"":`<div id="rdslot"></div><div id="bdslot"></div><div id="dfslot"></div>`}
     <div id="workslot">${WORK.totals?paneWorkTop(WORK):'<div class="card sk" style="height:300px"></div>'}</div>
 
     <section class="step"><div class="ey">Last seven days</div><h2>Where the hours went</h2>
@@ -3380,6 +3435,186 @@ function paneBattery(B){
       ${rows}
     </div>
   </div>`;
+}
+
+/* ── modifying the daily form ─────────────────────────────────
+   The third coach step. The first two explain; this one changes something, so
+   it is built the other way round: a block that feeds the score has no switch,
+   every added question says how many days already answered it, and nothing
+   here touches a day already on file.
+
+   The tier line is honest. A coach can do all of this to anyone, and the page
+   says plainly when what has been done is above what that subject is paying
+   for, rather than refusing it. */
+const FKIND={
+  over_tier:       ["var(--brass)","Above their tier"],
+  extra_over_tier: ["var(--brass)","Above their tier"],
+  blocks_off:      ["var(--sleep)","Switched off"],
+  mid_record:      ["var(--sleep)","Mid record"]
+};
+let FORM=null, FNEW={kind:"number"};
+function paneForm(F){
+  if(!F || F.ok===false) return "";
+  FORM=F;
+  return `
+  <section class="step"><div class="ey">The daily form</div>
+    <h2>What this person is asked every day</h2>
+    <p>Four blocks feed the score and cannot be switched off. The rest are
+       there for context and are yours to set. Anything you add starts from
+       their next submission, never backwards.</p></section>
+  <div id="dfcard">${fCard(F)}</div>`;
+}
+function fCard(F){
+  const B=F.blocks||[], E=F.extras||[], R=F.retired||[], CK=F.checks||[];
+  const on=B.filter(b=>b.on).length;
+
+  const checks=CK.map(c=>{
+    const m=FKIND[c.kind]||["var(--ink3)","Note"];
+    return `<div class="dchk" style="--z:${m[0]}"><b>${esc(m[1])}</b>${esc(c.say)}</div>`;
+  }).join("");
+
+  const blocks=B.map(b=>`<div class="fblk${b.on?"":" off"}">
+      <button class="fsw${b.on?" on":""}" data-fblk="${esc(b.block)}"
+        ${b.structural?"disabled":""} title="${b.structural
+          ?"Feeds the score. It stays."
+          :(b.on?"Switch it off for this person":"Switch it back on")}"><i></i></button>
+      <span class="ft"><b>${esc(b.title)}</b>
+        <span>${esc(b.strap||"")}</span>
+        <em>${esc(b.why||"")}</em></span>
+      <span class="fg${b.structural?" lk":""}">${b.structural?"Feeds the score":(b.on?"On":"Off")}</span>
+    </div>`).join("");
+
+  const qs=E.length
+    ? E.map(q=>`<div class="fq">
+        <span class="fl"><b>${esc(q.label)}</b>
+          <i>${esc(q.qkey)}${q.units?" \u00b7 "+esc(q.units):""}${q.required?" \u00b7 required":""}</i></span>
+        <span class="fk">${esc(q.kind)}${q.answers?" \u00b7 "+n0(q.answers)+" answered":""}</span>
+        <button class="fx" data-fdrop="${q.id}" title="Take it off the form">&times;</button>
+      </div>`).join("")
+    : `<p class="fnone">No added questions. The seven blocks above are the whole form.</p>`;
+
+  const kinds=(F.kinds||[]).map(k=>
+    `<i data-fkind="${esc(k.kind)}"${FNEW.kind===k.kind?' class="on"':""}>${esc(k.kind)}</i>`).join("");
+  const say=((F.kinds||[]).find(k=>k.kind===FNEW.kind)||{}).say||"";
+
+  return `<div class="card pad dcard">
+    <div class="dtop">
+      <div><div class="k">Tier</div><div class="v">${esc(F.tier||"--")}</div></div>
+      <div><div class="k">Blocks on</div><div class="v">${n0(on)}<small>of ${n0(B.length)}</small></div></div>
+      <div><div class="k">Added questions</div><div class="v">${n0(E.length)}${
+        R.length?`<small>${n0(R.length)} retired</small>`:""}</div></div>
+      <div><div class="k">Days already on file</div><div class="v">${n0(F.days)}<small>none of them change</small></div></div>
+    </div>
+    ${checks?`<div class="dchks">${checks}</div>`:""}
+  </div>
+
+  <div class="card pad" style="margin-top:11px">
+    <div class="ey" style="margin-bottom:14px">The seven blocks</div>
+    ${blocks}
+  </div>
+
+  <div class="card pad" style="margin-top:11px">
+    <div class="ey" style="margin-bottom:6px">Questions you added</div>
+    <p class="dnote" style="margin:0 0 14px">${F.can_add
+      ? "Their tier covers this."
+      : "Added questions are a T2 feature and this subject is on "+esc(F.tier||"T0")+
+        ". You can still add one. The page will keep saying so."}</p>
+    <div class="fqs">${qs}</div>
+
+    <div class="fadd" id="fadd">
+      <input type="text" id="fqlab" maxlength="80" placeholder="The question, in the words they will read">
+      <input type="text" id="fqstrap" maxlength="120" placeholder="A line under it, if it needs one. Optional.">
+      <div class="fkind">${kinds}</div>
+      <p class="fsay" id="fqsay">${esc(say)}</p>
+      <div class="frow" id="fqopts"></div>
+      <button id="fqadd">Add it to their form</button>
+    </div>
+  </div>`;
+}
+/* The fields under the kind row are the only part that changes shape, so it is
+   redrawn on its own rather than re-rendering the card and losing what is typed. */
+function fOpts(){
+  const box=$("fqopts"); if(!box) return;
+  const k=FNEW.kind;
+  box.innerHTML =
+    k==="number" ? `<input type="text" id="fqunits" maxlength="16" placeholder="Units, e.g. kg">
+        <input type="number" id="fqlo" placeholder="Lowest">
+        <input type="number" id="fqhi" placeholder="Highest">
+        <input type="number" id="fqstep" step="0.01" placeholder="Step">`
+  : k==="pick"   ? `<input type="text" id="fqchoices" maxlength="200"
+        placeholder="The bubbles, separated by commas">`
+  : "";
+  const s=$("fqsay");
+  if(s) s.textContent=(((FORM||{}).kinds||[]).find(x=>x.kind===k)||{}).say||"";
+}
+async function fRefresh(){
+  const d=await rpc("op_daily_form",{p_subject:SUBJ||OPME});
+  if(!d||!d.ok) return;
+  FORM=d;
+  const s=$("dfcard"); if(s) s.innerHTML=fCard(d);
+  wireForm();
+}
+function wireForm(){
+  const card=$("dfcard"); if(!card) return;
+  fOpts();
+
+  card.querySelectorAll("[data-fblk]").forEach(b=>b.onclick=async()=>{
+    if(b.disabled) return;
+    const want=!b.classList.contains("on");
+    b.disabled=true;
+    const r=await rpc("op_form_block",
+      {p_subject:SUBJ||OPME,p_block:b.dataset.fblk,p_on:want});
+    b.disabled=false;
+    if(!r||!r.ok){ if(r&&r.say) alertish(r.say); return; }
+    await fRefresh();
+  });
+
+  card.querySelectorAll("[data-fdrop]").forEach(b=>b.onclick=async()=>{
+    b.disabled=true;
+    const r=await rpc("op_form_extra",
+      {p_action:"retire",p_subject:SUBJ||OPME,p_id:Number(b.dataset.fdrop)});
+    if(!r||!r.ok){ b.disabled=false; return; }
+    await fRefresh();
+  });
+
+  card.querySelectorAll("[data-fkind]").forEach(i=>i.onclick=()=>{
+    FNEW.kind=i.dataset.fkind;
+    card.querySelectorAll("[data-fkind]").forEach(x=>x.classList.toggle("on",x===i));
+    fOpts();
+  });
+
+  const add=$("fqadd");
+  if(add) add.onclick=async()=>{
+    const lab=($("fqlab").value||"").trim();
+    if(!lab){ $("fqlab").focus(); return; }
+    const body={kind:FNEW.kind, label:lab, strap:($("fqstrap").value||"").trim()};
+    if(FNEW.kind==="number"){
+      const g=id=>{const e=$(id); return e&&e.value!==""?e.value:null;};
+      body.units=(($("fqunits")||{}).value||"").trim();
+      body.lo=g("fqlo"); body.hi=g("fqhi"); body.step=g("fqstep");
+    }
+    if(FNEW.kind==="pick"){
+      const raw=(($("fqchoices")||{}).value||"").split(",")
+        .map(s=>s.trim()).filter(Boolean);
+      if(raw.length<2){ $("fqchoices").focus(); return; }
+      body.options=raw;
+    }
+    add.disabled=true; const was=add.textContent; add.textContent="Adding\u2026";
+    const r=await rpc("op_form_extra",{p_action:"add",p_subject:SUBJ||OPME,p_body:body});
+    add.disabled=false; add.textContent=was;
+    if(!r||!r.ok){ if(r&&r.say) alertish(r.say); return; }
+    await fRefresh();
+  };
+}
+/* A refusal from the engine is a sentence, not a code, so it goes where the
+   coach is already looking rather than into a browser dialog. */
+function alertish(msg){
+  const c=$("dfcard"); if(!c) return;
+  let n=c.querySelector(".dchks");
+  if(!n){ n=document.createElement("div"); n.className="dchks";
+    (c.querySelector(".dcard")||c).appendChild(n); }
+  n.insertAdjacentHTML("afterbegin",
+    `<div class="dchk" style="--z:var(--sig)"><b>Not done</b>${esc(msg)}</div>`);
 }
 
 /* ── role demand ─────────────────────────────────────────────
@@ -4816,6 +5051,11 @@ async function boot(){
     rpc("op_battery_design",{p_subject:SUBJ||OPME}).then(d=>{
       const s=$("bdslot");
       if(s) s.innerHTML=(d&&d.ok)?paneBattery(d):"";
+    });
+    rpc("op_daily_form",{p_subject:SUBJ||OPME}).then(d=>{
+      const s=$("dfslot");
+      if(s && d && d.ok){ s.innerHTML=paneForm(d); wireForm(); }
+      else if(s) s.innerHTML="";
     });
   }
   if(dv&&dv.buckets){
