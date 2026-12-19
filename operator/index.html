@@ -125,7 +125,10 @@ h1,h2,h3{font-weight:700;letter-spacing:-.028em;line-height:1.14}
 .chips select{appearance:none;-webkit-appearance:none;background:transparent;border:0;
   font:700 var(--ts-micro,9px)/1 ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;
   letter-spacing:.15em;text-transform:uppercase;
-  color:var(--ink2);cursor:pointer;padding:0 15px 0 0;max-width:260px;
+  /* 18px, not 0. The pill is a 999px radius, so text set hard against its
+     left edge runs into the curve and the first letter looks clipped. This
+     shorthand used to zero the padding that the rule above sets. */
+  color:var(--ink2);cursor:pointer;padding:0 15px 0 18px;max-width:260px;
   background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),
     linear-gradient(135deg,currentColor 50%,transparent 50%);
   background-position:calc(100% - 7px) center,calc(100% - 3px) center;
@@ -355,7 +358,15 @@ h1,h2,h3{font-weight:700;letter-spacing:-.028em;line-height:1.14}
 .vs .t{font-size:14px;line-height:1.5;font-weight:500}
 
 /* ── actions, footer, states ────────────────────────────── */
-.acts{display:flex;gap:10px;flex-wrap:wrap;padding:0 2px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;padding:0 2px;align-items:center}
+/* Logging the day is the point of the whole thing, so the button that does it
+   is the largest thing at the foot of the page and does not sit level with
+   two links to other screens. */
+.acts a.go.lgb,.acts button.lgb{font-size:12px;padding:17px 30px;letter-spacing:.16em}
+@media(max-width:620px){
+  .acts{gap:9px}
+  .acts a.go.lgb,.acts button.lgb{flex:1 0 100%;justify-content:center}
+}
 .acts a,.acts button{display:inline-flex;align-items:center;background:var(--glass2);
   border:1px solid var(--edge);border-radius:999px;color:var(--ink2);text-decoration:none;
   font:800 10.5px/1 ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;letter-spacing:.14em;
@@ -2508,7 +2519,13 @@ function render(){
   <div class="pane" id="p-bio">${paneBio(PR, M)}</div>
 
   <div class="acts">
-    <a class="go" href="/log.html${TOK?"?k="+encodeURIComponent(TOK):""}">Log today</a>
+    ${TOK
+      ? `<a class="go lgb" href="/log.html?k=${encodeURIComponent(TOK)}">Log today</a>`
+      /* Signed in there is no token in the page, and this link used to fall
+         back to /log.html with no key, which cannot say who you are. It now
+         fetches the credential on the click, the same way the header does, so
+         it still never sits in the markup. */
+      : `<button class="go lgb" id="lgt2">Log today</button>`}
     <button id="jt">Today's report</button>
     <a class="go" href="/roster/" style="background:transparent;border:1px solid var(--edge2);color:var(--ink2)">Roster</a>
   </div>
@@ -4255,6 +4272,14 @@ function wire(){
   tickClock();
 
   const jt=$("jt"); if(jt) jt.onclick=()=>openDay(P.today);
+  /* The foot of the page, same credential-on-click rule as the header. */
+  const lg2=$("lgt2");
+  if(lg2) lg2.onclick=async function(){
+    lg2.disabled=true; const was=lg2.textContent; lg2.textContent="Opening\u2026";
+    const r=await rpc("my_log_url",{});
+    if(r && r.ok && r.url){ location.href=r.url; return; }
+    lg2.disabled=false; lg2.textContent=was;
+  };
   const jy=$("jy"); if(jy) jy.onclick=()=>{const w=$("wv");if(w)w.scrollIntoView({behavior:"smooth",block:"center"})};
 }
 
