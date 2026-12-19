@@ -487,6 +487,32 @@ footer{text-align:center;padding:44px 0 8px;color:var(--ink3);
 .written .src{margin-top:9px;font:500 10px/1.5 ui-monospace,monospace;letter-spacing:.09em;
   text-transform:uppercase;color:var(--ink3)}
 
+/* ═══ the read ══════════════════════════════════════════════
+   Five facts, evenly weighted, then the standing flags. Deliberately not
+   card-styled per item: it is one statement about a person, not five
+   competing tiles. */
+.readcard{display:grid;gap:20px}
+.readrow{display:flex;flex-wrap:wrap;gap:30px 38px}
+.readrow>div{min-width:0}
+.readrow .k{font:800 8.5px/1 ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;
+  letter-spacing:.17em;text-transform:uppercase;color:var(--ink3)}
+.readrow .v{margin-top:9px;font:700 21px/1.15 -apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;
+  letter-spacing:-.02em}
+.readrow .v small{display:block;margin-top:5px;font:500 12.5px/1.4 -apple-system,sans-serif;
+  letter-spacing:0;color:var(--ink2)}
+.readflags{display:flex;flex-wrap:wrap;gap:9px;padding-top:19px;
+  border-top:1px solid var(--edge)}
+.rfl{display:inline-flex;align-items:center;gap:9px;padding:8px 14px;border-radius:999px;
+  background:var(--g2);border:1px solid var(--edge);
+  font:500 12.5px/1 -apple-system,BlinkMacSystemFont,sans-serif;color:var(--ink)}
+.rfl b{font:700 10px/1 ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;
+  letter-spacing:.1em;color:var(--brass)}
+.rfl u{text-decoration:none;font:600 10px/1 ui-monospace,monospace;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--ink3)}
+.rfl.cleared{opacity:.6}
+.rfl.cleared b{color:var(--ink3)}
+@media(max-width:620px){ .readrow{gap:22px 26px} .readrow .v{font-size:18px} }
+
 /* ═══ written and done ══════════════════════════════════════
    Execution, kept visually apart from capacity. The battery card is one
    reading and this is another; they are never put side by side and never
@@ -3747,11 +3773,40 @@ function paneBio(PR, M){
     [IC.bolt,   "Strain", W.strain, "", "The device's own load score"]
   ].filter(x=>x[2]!=null);
 
+  /* ── THE READ ──────────────────────────────────────────────
+     What the model knows before it decides anything, as five plain facts
+     rather than one encoded tag, then the standing flags in the words
+     written for the subject. A flag whose registry row is not client
+     facing never reaches the payload, so nothing is filtered here. */
+  const RD=[
+    ["Band",       PR.bracket, PR.age?PR.age+" years":null],
+    ["Population", PR.pop,     PR.occupation],
+    ["Sport",      PR.sport,   [PR.level, PR.position].filter(Boolean).join(", ")],
+    ["Group",      PR.group,   null],
+    ["Goal",       PR.goal,    null]
+  ].filter(x=>x[1]);
+  const FG=(PR.flags||[]);
+  const readBlock = RD.length ? `
+  <section class="step"><div class="ey">The read</div>
+    <h2>What the engine knows before it decides anything</h2>
+    <p>Five facts and whatever is standing against your name. Nothing here is
+      scored. It is the ground every other number is read against.</p></section>
+  <div class="card pad readcard">
+    <div class="readrow">${RD.map(([k,v,s])=>
+      `<div><div class="k">${esc(k)}</div><div class="v">${esc(v)}${
+        s?`<small>${esc(s)}</small>`:""}</div></div>`).join("")}</div>
+    ${FG.length?`<div class="readflags">${FG.map(f=>
+      `<span class="rfl${f.cleared?" cleared":""}" title="${esc(f.line||"")}">
+         <b>${esc(f.code)}</b>${esc(f.short||f.code)}${
+         f.cleared?`<u>cleared ${esc(fmt(f.cleared,{day:"numeric",month:"short"}))}</u>`:""}</span>`).join("")}
+      </div>`:""}
+  </div>` : "";
+
   /* A roster line, not a second name block. The masthead already says who this
      is; this says what they are, the way a team sheet would. */
-  return `<section class="step"><div class="ey">The record behind the name</div>
-    <h2>Who the engine thinks you are</h2>
-    <p>Everything here is what the model reads before it decides anything.</p></section>
+  return readBlock + `<section class="step"><div class="ey">The record behind the name</div>
+    <h2>The record itself</h2>
+    <p>The measurements and the history underneath the read above.</p></section>
   <div class="roster">
     <span class="face">${PR.name?`<b>${esc(initials(PR.name))}</b>`:""}${
       PR.photo?`<img data-photo="me" alt="">`:""}</span>
