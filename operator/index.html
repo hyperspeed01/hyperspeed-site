@@ -487,6 +487,68 @@ footer{text-align:center;padding:44px 0 8px;color:var(--ink3);
 .written .src{margin-top:9px;font:500 10px/1.5 ui-monospace,monospace;letter-spacing:.09em;
   text-transform:uppercase;color:var(--ink3)}
 
+/* ═══ role demand ═══════════════════════════════════════════
+   Declared work against its band, then one block per role. Severity is
+   carried on --z so a check reads before it is read. */
+.dcard{display:grid;gap:20px}
+.dtop{display:flex;flex-wrap:wrap;gap:26px 40px}
+.dtop>div{min-width:0}
+.dtop .k{font:800 8.5px/1 ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;
+  letter-spacing:.17em;text-transform:uppercase;color:var(--ink3)}
+.dtop .v{margin-top:9px;font:700 24px/1.1 -apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;
+  letter-spacing:-.025em}
+.dtop .v.bad{color:var(--sig)}
+.dtop .v small{display:block;margin-top:6px;font:500 12px/1.4 -apple-system,sans-serif;
+  letter-spacing:0;color:var(--ink2)}
+.dchks{display:grid;gap:9px;padding-top:19px;border-top:1px solid var(--edge)}
+.dchk{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;
+  padding:12px 15px;border-radius:11px;background:var(--g2);
+  border:1px solid var(--edge);border-left:3px solid var(--z);
+  font:500 13.5px/1.5 -apple-system,BlinkMacSystemFont,sans-serif;color:var(--ink2)}
+.dchk b{color:var(--z);font:700 9.5px/1.5 ui-monospace,monospace;letter-spacing:.14em;
+  text-transform:uppercase;white-space:nowrap}
+
+.droles{display:grid;gap:11px;margin-top:11px}
+.drole{background:var(--glass2);border:1px solid var(--edge);border-radius:16px;
+  padding:19px 21px;display:grid;gap:14px;
+  -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.dh{display:flex;flex-wrap:wrap;gap:12px 26px;align-items:baseline}
+.dh .nm{flex:1 1 200px;min-width:0;display:flex;flex-direction:column;gap:3px}
+.dh .nm b{font:700 16px/1.2 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:-.015em}
+.dh .nm i{font-style:normal;font:500 12.5px/1.3 -apple-system,sans-serif;color:var(--ink2)}
+.dh .hr{font:600 14px/1 -apple-system,sans-serif;color:var(--ink)}
+.dh .hr b{font-weight:800;font-size:17px}
+.dh .hr em{font-style:normal;color:var(--ink3);font-size:12.5px}
+.dh .gp{display:flex;flex-direction:column;gap:4px;align-items:flex-end;text-align:right;
+  font:700 10px/1 ui-monospace,monospace;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--brass)}
+.dh .gp u{text-decoration:none;font-weight:500;letter-spacing:.06em;color:var(--ink3)}
+.dpat{display:flex;flex-wrap:wrap;gap:7px}
+.dpat i,.dpat u,.dpat em,.dpat span{font-style:normal;text-decoration:none}
+.dpat>i{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;
+  background:var(--g1);border:1px solid var(--edge);
+  font:600 11.5px/1 ui-monospace,monospace;letter-spacing:.05em;color:var(--ink2)}
+.dpat .none{font:500 12.5px/1 -apple-system,sans-serif;color:var(--ink3)}
+.dsc{display:flex;flex-wrap:wrap;gap:22px;padding-top:13px;border-top:1px solid var(--edge)}
+.dsc>span{display:flex;flex-direction:column;gap:4px}
+.dsc u{text-decoration:none;font:700 8.5px/1 ui-monospace,monospace;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--ink3)}
+.dsc b{font:700 17px/1 -apple-system,sans-serif}
+.dsc em{font-style:normal;font:500 10.5px/1 ui-monospace,monospace;color:var(--ink3)}
+.dsc .none{font:500 12.5px/1.4 -apple-system,sans-serif;color:var(--ink3)}
+.dself{margin-top:11px}
+.dnote{margin:15px 0 0;font:500 12.5px/1.55 -apple-system,sans-serif;color:var(--ink3)}
+.dret{margin-top:11px}
+.rets{display:flex;flex-wrap:wrap;gap:8px}
+.rets span{display:inline-flex;align-items:baseline;gap:7px;padding:8px 13px;border-radius:999px;
+  background:var(--g2);border:1px solid var(--edge);
+  font:500 12.5px/1 -apple-system,sans-serif;color:var(--ink2)}
+.rets i{font-style:normal;font-size:11px;color:var(--ink3)}
+@media(max-width:620px){
+  .dtop{gap:20px 26px} .dtop .v{font-size:20px}
+  .dh .gp{align-items:flex-start;text-align:left}
+}
+
 /* ═══ the read ══════════════════════════════════════════════
    Five facts, evenly weighted, then the standing flags. Deliberately not
    card-styled per item: it is one statement about a person, not five
@@ -2511,6 +2573,7 @@ function render(){
   </div>
 
   <div class="pane" id="p-work">
+    ${!VIEW.operator?"":`<div id="rdslot"></div>`}
     <div id="workslot">${WORK.totals?paneWorkTop(WORK):'<div class="card sk" style="height:300px"></div>'}</div>
 
     <section class="step"><div class="ey">Last seven days</div><h2>Where the hours went</h2>
@@ -3189,6 +3252,99 @@ function barRows(rows){
       background:${r.col||"var(--work)"};opacity:${r.now?1:.78}"></i></span>
     <span class="v">${esc(r.lab)}${r.sub?`<span>${esc(r.sub)}</span>`:""}</span></div>`).join("")}</div>`;
 }
+/* ── role demand ─────────────────────────────────────────────
+   The coach step after the assessment. It does not compute anything and it
+   does not feed the battery: PHYS and COG were retired as inputs on 7 Dec
+   2026 and hours are hours. What it does is put the declared work next to
+   the band it is read against, and say out loud what is wrong with it.
+
+   The overlap between roles is REAL. He works one job remotely from another
+   job's site. Nothing here offers to deduplicate it. */
+const DOWN=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+const CHK={
+  group_mismatch:["var(--sig)","The band does not match the work"],
+  over_band:     ["var(--sig)","Over the band"],
+  unscored:      ["var(--brass)","Never scored"],
+  no_hours:      ["var(--brass)","No hours"],
+  no_days:       ["var(--brass)","No weekday pattern"]
+};
+function paneDemand(D){
+  if(!D || D.ok===false) return "";
+  const R=D.roles||[], CK=D.checks||[], B=D.subject_band||{}, S=D.self||{}, L=D.logged||{};
+  const hrs=Number(D.declared_hours)||0;
+  const over = B.high_at!=null && hrs > Number(B.high_at);
+
+  const rows=R.map(r=>{
+    const bd=r.band||{}, days=r.days||[];
+    const pat = days.length
+      ? days.map(d=>`<i>${DOWN[d.dow]||"?"}</i>${esc(d.from||"")}<u>to</u>${esc(d.to||"")}${
+          d.mode?`<em>${esc(d.mode)}</em>`:""}`).join("")
+      : `<span class="none">No weekday pattern on file</span>`;
+    return `<div class="drole">
+      <div class="dh">
+        <span class="nm"><b>${esc(r.title||r.code)}</b><i>${esc(r.employer||r.code)}</i></span>
+        <span class="hr">${r.hours!=null?`<b>${n1(r.hours)}</b> h/wk`:`<em>no hours</em>`}</span>
+        <span class="gp">${esc(r.group||"ungrouped")}${
+          bd.lo!=null?`<u>band ${n0(bd.lo)} to ${n0(bd.hi)}</u>`:""}</span>
+      </div>
+      <div class="dpat">${pat}</div>
+      ${r.scored
+        ? `<div class="dsc">${[["Physical",r.phys],["Cognitive",r.cog],["Risk",r.risk]]
+             .filter(x=>x[1]!=null)
+             .map(([k,v])=>`<span><u>${k}</u><b>${n0(v)}</b>${
+               bd[k.toLowerCase().slice(0,4)]!=null?`<em>group ${n0(bd[k.toLowerCase().slice(0,4)])}</em>`:""}</span>`)
+             .join("")}</div>`
+        : `<div class="dsc"><span class="none">Never scored, so it says nothing about the work</span></div>`}
+    </div>`;
+  }).join("");
+
+  const checks = CK.map(c=>{
+    const m=CHK[c.kind]||["var(--ink3)","Note"];
+    return `<div class="dchk" style="--z:${m[0]}"><b>${esc(m[1])}</b>${esc(c.say)}</div>`;
+  }).join("");
+
+  const selfBits=[];
+  if(S.phys_demand) selfBits.push(["They said physical", S.phys_demand+" of 5"]);
+  if(S.cog_demand)  selfBits.push(["They said cognitive", S.cog_demand+" of 5"]);
+  if(S.work_interferes) selfBits.push(["Work gets in the way of recovering", S.work_interferes]);
+
+  return `
+  <section class="step"><div class="ey">Role demand</div>
+    <h2>The work, against the band it is read against</h2>
+    <p>Nothing here is computed and nothing here moves the battery. Hours are
+      hours. This is where the declared work gets checked against what the
+      reference says, and where what is missing gets named.</p></section>
+
+  <div class="card pad dcard">
+    <div class="dtop">
+      <div><div class="k">Declared</div><div class="v${over?" bad":""}">${
+        hrs?n1(hrs):"--"}<small>hours a week</small></div></div>
+      <div><div class="k">Read as</div><div class="v">${esc(B.code||D.subject_group||"--")}<small>${
+        esc(B.name||"no band on file")}</small></div></div>
+      ${B.lo!=null?`<div><div class="k">The band</div><div class="v">${n0(B.lo)} to ${n0(B.hi)}<small>high risk from ${n0(B.high_at)}</small></div></div>`:""}
+      ${L.avg_week!=null?`<div><div class="k">Actually logged</div><div class="v">${n1(L.avg_week)}<small>a week over ${n0(L.weeks)} weeks</small></div></div>`:""}
+    </div>
+    ${checks?`<div class="dchks">${checks}</div>`:
+      `<div class="dchks"><div class="dchk" style="--z:var(--good)"><b>Clean</b>Every live role is scored, has hours and has a weekday pattern.</div></div>`}
+  </div>
+
+  <div class="droles">${rows||`<div class="card pad"><p style="margin:0;color:var(--ink3)">No live roles on file.</p></div>`}</div>
+
+  ${selfBits.length?`<div class="card pad dself">
+    <div class="ey" style="margin-bottom:12px">Their own read, for comparison</div>
+    <div class="dtop">${selfBits.map(([k,v])=>
+      `<div><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>`).join("")}</div>
+    <p class="dnote">A cross-check, never an input. Where this disagrees with
+      the hours on their calendar, the calendar is the thing that happened.</p>
+  </div>`:""}
+
+  ${(D.retired||[]).length?`<div class="card pad dret">
+    <div class="ey" style="margin-bottom:11px">What they used to do</div>
+    <div class="rets">${D.retired.map(r=>
+      `<span>${esc(r.title||r.code)}${r.employer?`<i>${esc(r.employer)}</i>`:""}</span>`).join("")}</div>
+  </div>`:""}`;
+}
+
 function paneWorkTop(W){
   if(!W || !W.totals) return `<div class="card sk" style="height:260px"></div>`;
   const T=W.totals, MO=W.by_month||[], DW=W.by_dow||[], L7=W.last7||[],
@@ -4520,6 +4676,14 @@ async function boot(){
   }
   if(wv&&wv.totals){ WORK=wv; const s=$("workslot"); if(s) s.innerHTML=paneWorkTop(WORK); }
   else { const s=$("workslot"); if(s) s.innerHTML=""; }
+  /* Role demand is operator only and arrives on its own, so a slow or refused
+     read leaves the rest of the Work tab alone. */
+  if(VIEW.operator){
+    rpc("op_role_demand",{p_subject:SUBJ||OPME}).then(d=>{
+      const s=$("rdslot");
+      if(s) s.innerHTML=(d&&d.ok)?paneDemand(d):"";
+    });
+  }
   if(dv&&dv.buckets){
     RUND=dv;
     const s=$("rundslot");
