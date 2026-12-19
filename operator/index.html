@@ -476,6 +476,40 @@ footer{text-align:center;padding:44px 0 8px;color:var(--ink3);
 .written .src{margin-top:9px;font:500 10px/1.5 ui-monospace,monospace;letter-spacing:.09em;
   text-transform:uppercase;color:var(--ink3)}
 
+/* ═══ written and done ══════════════════════════════════════
+   Execution, kept visually apart from capacity. The battery card is one
+   reading and this is another; they are never put side by side and never
+   added together. */
+.wd{display:grid;gap:0}
+.wdrow{display:grid;
+  grid-template-columns:56px minmax(0,1fr) minmax(0,1fr) 118px minmax(0,132px);
+  gap:14px;align-items:center;padding:13px 0;border-top:1px solid var(--edge)}
+.wdrow:first-child{border-top:0;padding-top:2px}
+.wdrow .dt{display:flex;flex-direction:column;line-height:1.15}
+.wdrow .dt b{font:700 14px/1 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:-.01em}
+.wdrow .dt u{text-decoration:none;margin-top:4px;font:600 9.5px/1 ui-monospace,monospace;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+.wdrow .sd{display:flex;flex-direction:column;gap:5px;min-width:0;
+  font:500 13.5px/1.35 -apple-system,BlinkMacSystemFont,sans-serif}
+.wdrow .sd i{font-style:normal;font:800 8.5px/1 ui-monospace,monospace;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--ink3)}
+.wdrow .mk{display:inline-flex;align-items:center;gap:6px;justify-self:start;
+  padding:5px 11px;border:1px solid;border-radius:999px;
+  font:700 10.5px/1 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase}
+.wdrow .mk svg{width:13px;height:13px;display:block}
+.wdrow .gp{text-align:right;font:500 11.5px/1.45 ui-monospace,monospace;color:var(--ink3)}
+.wdrow .gp em{display:block;font-style:normal;opacity:.72}
+.wdfoot{margin-top:4px;padding-top:14px;border-top:1px solid var(--edge);
+  display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;
+  font:500 13.5px/1.45 -apple-system,BlinkMacSystemFont,sans-serif}
+.wdfoot span{font:500 11px/1.45 ui-monospace,monospace;letter-spacing:.06em;color:var(--ink3)}
+.wdempty{font:500 13.5px/1.55 -apple-system,BlinkMacSystemFont,sans-serif;color:var(--ink2)}
+@media(max-width:720px){
+  .wdrow{grid-template-columns:52px minmax(0,1fr);row-gap:9px}
+  .wdrow .mk{grid-column:2}
+  .wdrow .gp{grid-column:2;text-align:left}
+}
+
 /* ═══ running, as an identity ═══════════════════════════════ */
 .runid{display:grid;grid-template-columns:repeat(auto-fit,minmax(124px,1fr));gap:1px;
   background:var(--edge);border:1px solid var(--edge);border-radius:15px;overflow:hidden}
@@ -1887,6 +1921,38 @@ function fcNote(){
     : `Ahead of today is the week you described at intake, until enough days
        are logged for your own record to answer better.`;
 }
+
+/* ── reading a written day ───────────────────────────────────
+   A written day carries more than a run and a lift. Since 19 December 2026 it
+   also carries the interval block, the plyometrics that come before it, the
+   barefoot work attached to it, and the window he said he can actually train
+   in. The record has carried all four since that night and the page showed
+   none of them. These four read it.
+
+   They return PLAIN TEXT and every caller escapes the result, so nothing a
+   programme says can ever reach the page as markup. */
+const ivSay=iv=>{
+  if(!iv || iv.reps==null) return "";
+  return n0(iv.reps)
+    + (iv.distance_m?" x "+n0(iv.distance_m)+" m":"")
+    + (iv.target?" at "+iv.target:"");
+};
+/* The rest inside the intervals is a ratio, and nothing is run between the
+   reps. Wherever the page says the rest it says that too, because the page
+   got it wrong once and the correction was explicit. */
+const ivRest=iv=>{
+  if(!iv) return "";
+  const w=iv.work_rest ? iv.work_rest+" work to rest"
+        : iv.rest      ? String(iv.rest) : "";
+  return [w, iv.rest_note||""].filter(Boolean).join(". ");
+};
+const winSay=w=>(!w||!w.label) ? "" : w.label+(w.where?", "+w.where:"");
+const plyoSay=p=>{
+  if(!p) return "";
+  const m=Array.isArray(p.movements)?p.movements.join(", "):"";
+  return [p.style||"", m].filter(Boolean).join(": ") || (p.when||"Plyometrics");
+};
+
 function calendar(){
   const ms=months();
   if(!MO) MO=(P.today||"").slice(0,7)||ms[ms.length-2];
@@ -1903,9 +1969,17 @@ function calendar(){
     if(r.future){
       const p=r.prog||{}, f=r.fc||{};
       if(p.run)    L+=`<div class="pr">Run <b style="color:inherit">${esc(p.run)}</b></div>`;
+      if(p.intervals && p.intervals.reps!=null)
+                   L+=`<div class="pr">${esc(ivSay(p.intervals))}</div>`;
       if(p.lift)   L+=`<div class="pr">${esc(p.lift)}</div>`;
       if(p.session)L+=`<div class="pr">${esc(p.session)}</div>`;
       if(p.build)  L+=`<div class="pr">Build ${esc(p.build)}</div>`;
+      /* The detail the cell never showed. Quieter ink than the session,
+         because it is how the day goes rather than what the day is. */
+      if(p.plyo)     L+=`<div class="fc">Plyos first</div>`;
+      if(p.barefoot) L+=`<div class="fc">Barefoot work</div>`;
+      if(p.window && p.window.label)
+                     L+=`<div class="fc">${esc(winSay(p.window))}</div>`;
       /* What the day is expected to cost. On a record with no programme this
          is the whole cell, and it is the reason the calendar is worth opening
          on day one. It sits in quieter ink than anything that happened,
@@ -2004,8 +2078,18 @@ async function openDay(key){
     <span class="tx"><b>${b}</b>${sub?`<span>${sub}</span>`:""}</span></div>`;
   const writ=[];
   if(pr.run)     writ.push(dRow(IC.run,  esc(pr.run),  "Run"));
+  if(pr.intervals && pr.intervals.reps!=null)
+                 writ.push(dRow(IC.bolt, esc(ivSay(pr.intervals)),
+                   esc(ivRest(pr.intervals))||"Intervals"));
+  if(pr.plyo)    writ.push(dRow(IC.bolt, esc(plyoSay(pr.plyo)),
+                   esc([pr.plyo.when||"", pr.plyo.progression||""].filter(Boolean).join(". "))
+                   ||"Plyometrics"));
   if(pr.lift)    writ.push(dRow(IC.lift, esc(pr.lift), "Lift"));
   if(pr.session) writ.push(dRow(IC.ball, esc(pr.session),"Session"));
+  if(pr.barefoot)writ.push(dRow(IC.foot, esc(pr.barefoot), "Barefoot"));
+  if(pr.window && pr.window.label)
+                 writ.push(dRow(IC.pin,  esc(winSay(pr.window)),
+                   esc(pr.window.note||"")||"Where and when"));
   if(pr.build)   writ.push(dRow(IC.work, esc(pr.build),"Build"));
   if(pr.rest)    writ.push(dRow(IC.ok,   "Rest day",   "Nothing written on purpose"));
   const done=[];
@@ -2110,13 +2194,24 @@ function paintPlan(){
   const pr=(day&&day.prog)||{};
   const say=(P.readiness||{}).say;
   /* At the size of a thing you act on, not a caption under a number. */
-  const rows=[["Run",pr.run,1],["Lift",pr.lift,1],["Session",pr.session,0],["Build",pr.build,0]]
+  const rows=[["Run",pr.run,1],
+    ["Intervals",(pr.intervals&&pr.intervals.reps!=null)?ivSay(pr.intervals):null,1],
+    ["Lift",pr.lift,1],["Session",pr.session,0],["Build",pr.build,0]]
     .filter(x=>x[1])
     .map(([k,v,big])=>`<div><div class="k">${k}</div><div class="v${big?"":" sm"}">${esc(v)}</div></div>`)
     .join("");
+  /* How the day actually goes: the order, the rest inside the intervals, the
+     plyometrics first and the foot work. In the record since 19 December. */
+  const detail=[
+    pr.order||"",
+    (pr.intervals?ivRest(pr.intervals):""),
+    pr.plyo?plyoSay(pr.plyo)+(pr.plyo.when?" ("+pr.plyo.when+")":""):"",
+    pr.barefoot||""
+  ].filter(Boolean).map(t=>`<div class="wn">${esc(t)}</div>`).join("");
   host.innerHTML=`<div class="written">
     ${rows?`<div class="rows">${rows}</div>`
           :`<p style="color:var(--ink3);font-size:14.5px;margin:0">Nothing written for today.</p>`}
+    ${detail}
     ${pr.note?`<div class="wn">${esc(pr.note)}</div>`:""}
     ${say?`<div class="wn">${esc(say)}</div>`:""}
     ${(pr.source||(pr.window&&pr.window.label))?`<div class="src">${
@@ -2747,6 +2842,75 @@ IC.moon  = SV('<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>
 /* ── the Today screen ───────────────────────────────────────
    Who, the battery, the two readiness answers kept apart, the day's state,
    what the plan says against what the record says, then the week ahead. */
+/* ── written and done ────────────────────────────────────────
+   Two readings, deliberately kept apart. The battery card above is capacity.
+   This is execution and it NEVER moves the battery; they are not averaged,
+   not stacked and not shown side by side.
+
+   Four marks, and they are the engine's, not this page's: done, part done,
+   did something else, missed. A written rest day taken is done. Something
+   else done instead is not a miss and is never called one.
+
+   Nothing before the day the programme started being written ahead is judged.
+   The engine floors the window at that date itself and hands back a sentence
+   saying why, which is what this prints when there is nothing to show. */
+const WDM={
+  DID:  ["Did",       "var(--good)",  "ok"],
+  PART: ["Part done",  "var(--brass)", "bolt"],
+  ELSE: ["Did else",  "var(--sleep)", "move"],
+  NONE: ["Missed",    "var(--sig)",   "warn"]
+};
+/* Both of these escape every piece they take from the record and join the
+   escaped pieces, so the caller must not escape the result again. */
+function wdSaid(x){
+  const w=x.written||{}, b=[];
+  if(w.rest)        b.push("Rest day");
+  if(w.run)         b.push(w.run);
+  if(w.reps!=null)  b.push(n0(w.reps)+" reps");
+  if(w.lift)        b.push(w.lift);
+  return b.map(esc).join(" &middot; ")||"Nothing written";
+}
+function wdDid(x){
+  const d=x.did||{}, b=[];
+  if(d.run_mi!=null) b.push(n1(d.run_mi)+" mi");
+  if(d.reps!=null)   b.push(n0(d.reps)+" reps");
+  if(d.what)         b.push(d.what);
+  else if(d.lift)    b.push("Lift");
+  return b.map(esc).join(" &middot; ")||"Nothing logged";
+}
+function paneWritten(VR){
+  const days=(VR.days||[]).slice().sort((a,b)=>a.d<b.d?1:-1);
+  const S=VR.summary||{};
+  if(!days.length)
+    return `<div class="card pad wdempty">${esc(VR.note
+      || "Nothing has been written ahead of you in this window yet.")}</div>`;
+  const rows=days.map(x=>{
+    const m=WDM[x.verdict]||["Not scored","var(--ink3)","ok"];
+    const off=x.gap_say||x.reps_say||"";
+    return `<div class="wdrow">
+      <span class="dt"><b>${esc(fmt(x.d,{day:"numeric",month:"short"}))}</b><u>${
+        esc(fmt(x.d,{weekday:"short"}))}</u></span>
+      <span class="sd"><i>Written</i>${wdSaid(x)}</span>
+      <span class="sd"><i>Done</i>${wdDid(x)}</span>
+      <span class="mk" style="color:${m[1]};border-color:${m[1]}">${IC[m[2]]}${esc(m[0])}</span>
+      <span class="gp">${off?esc(off):""}${
+        x.d===TODAY?`<em>today, still live</em>`:""}${
+        x.instead&&x.instead.intensity?`<em>${esc(x.instead.intensity)}</em>`:""}</span>
+    </div>`;
+  }).join("");
+  const scored=Number(S.days_scored||0);
+  return `<div class="card pad wd">
+    ${rows}
+    <div class="wdfoot">
+      <b>${scored>0
+        ? `${n0(S.did||0)} of ${n0(scored)} days done${
+            S.adherence_pct!=null?" &middot; "+n0(S.adherence_pct)+"% adherence":""}`
+        : `Nothing scored yet. A day is only scored once it is over.`}</b>
+      <span>Execution, not capacity. This never moves the battery.</span>
+    </div>
+  </div>`;
+}
+
 function paneToday(TD, RD, RDon, firing, heading, fl){
   const PL = TD.plan||{}, VR = TD.variance||{}, VS=(VR.summary)||{}, SL=(VR.sleep)||{};
   const TR = TRENDS||{}, WK = (TR.weekly)||[], L7 = (TR.last7)||{}, TW = (TR.this_week)||{};
@@ -2812,6 +2976,13 @@ function paneToday(TD, RD, RDon, firing, heading, fl){
       <div class="because"><b>Why:</b> ${esc(PL.reason||"")}</div>
     </div>
   </div>
+  ${!VIEW.written?"":`
+  <section class="step"><div class="ey">Written and done</div>
+    <h2>What was asked, and what happened</h2>
+    <p>Four marks, read off the record: done, part done, did something else, or
+      missed. A rest day taken is done. <b>What counts as done is getting it
+      done</b>, and the hour it happened in does not come into it.</p></section>
+  ${paneWritten(VR)}`}
 
   <section class="step"><div class="ey">The battery</div><h2>What it is made of</h2>
     <p>A base the day started from, then what took away and what gave back.
@@ -2892,10 +3063,24 @@ function vitRow(icon,v,k,col,sub,why){
 function flowWritten(w){
   if(!w) return `<div class="fitem"><span class="tx"><b style="color:var(--ink3)">Nothing written for today.</b></span></div>`;
   const rows=[];
+  if(w.rest)    rows.push([IC.ok,   "Rest day", "Written as rest. Taking it counts as done"]);
   if(w.run)     rows.push([IC.run,  w.run,     "Run"]);
+  /* The session is the 400s; the mileage is whatever the 400s come to. The
+     rest between them is a ratio and nothing is run in it, which the page
+     says here because getting it wrong once cost an evening. */
+  if(w.intervals && w.intervals.reps!=null)
+                rows.push([IC.bolt, ivSay(w.intervals),
+                  ivRest(w.intervals)||"Intervals"]);
+  if(w.plyo)    rows.push([IC.bolt, plyoSay(w.plyo),
+                  [w.plyo.when||"", w.plyo.progression||""].filter(Boolean).join(". ")
+                  ||"Plyometrics"]);
   if(w.lift)    rows.push([IC.lift, w.lift,    "Lift"]);
   if(w.session) rows.push([IC.ball, w.session, "Session"]);
+  if(w.barefoot)rows.push([IC.foot, w.barefoot, "Barefoot"]);
+  if(w.window && w.window.label)
+                rows.push([IC.pin,  winSay(w.window), w.window.note||"Where and when"]);
   if(w.build)   rows.push([IC.work, w.build,   "Build"]);
+  if(w.order)   rows.push([IC.arrow, w.order,  "Order"]);
   if(!rows.length) rows.push([IC.ok,"Nothing prescribed","—"]);
   return rows.map(([ic,v,k])=>`<div class="fitem"><span class="ic">${ic}</span>
     <span class="tx"><b>${esc(v)}</b><span>${esc(k)}</span></span></div>`).join("")
