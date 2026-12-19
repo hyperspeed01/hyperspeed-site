@@ -231,6 +231,22 @@ h1{margin:0;font-size:clamp(34px,5vw,56px);line-height:1;font-weight:700;letter-
 .track{margin-top:11px;height:7px;border-radius:99px;background:var(--s3);
      border:1px solid var(--line);overflow:hidden}
 .track i{display:block;height:100%;border-radius:99px;transition:width .5s ease}
+/* ---------- the streak: seven dots and a sentence ----------
+   The battery says how they are. This says whether the record under it is
+   whole, and it is the one number a subject moves by turning up. */
+.stk{margin-top:11px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.stk .dots{display:flex;gap:5px}
+.stk .dots i{width:9px;height:9px;border-radius:50%;background:var(--s3);
+     border:1px solid var(--line2)}
+.stk .dots i.on{background:var(--ok);border-color:var(--ok)}
+.stk .dots i.now{box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 22%,transparent)}
+.stk .n{font-family:var(--d);font-size:20px;font-weight:700;letter-spacing:-.03em;
+     line-height:1}
+.stk .n u{text-decoration:none;font-family:var(--m);font-size:9px;font-weight:700;
+     letter-spacing:.14em;text-transform:uppercase;color:var(--tx3);margin-left:6px}
+.stk .sy{font-size:12.5px;color:var(--tx3);line-height:1.4;flex:1 1 140px;min-width:0}
+.stk.cold .n{color:var(--tx3)}
+
 .pane .why{margin:-4px 0 10px;font-size:12px;color:var(--tx3);line-height:1.45}
 
 /* ---------- console: the part that acts ---------- */
@@ -658,6 +674,26 @@ input[type=email]:focus{outline:none;border-color:var(--volt);box-shadow:0 0 0 3
           : '<p class="bnote">No reading yet. The battery appears on the fifth day of logging.</p>') +
       '</div>';
 
+    /* ---- the streak. Seven dots, because the rule is seven for seven, and
+            the dots fill left to right toward the next free week. A day in
+            progress is drawn as the live one, never as a miss. ---- */
+    var st = s.streak || {};
+    var run = Number(st.streak || 0);
+    var intoWeek = run % 7;
+    var live = st.today && st.today.logged && !st.today.clean;
+    var dots = '';
+    for (var di = 0; di < 7; di++){
+      var on = di < (run > 0 && intoWeek === 0 ? 7 : intoWeek);
+      dots += '<i class="' + (on ? 'on' : '') +
+              (on && di === (intoWeek === 0 ? 6 : intoWeek - 1) && live ? ' now' : '') + '"></i>';
+    }
+    var stkHtml = '<div class="stk' + (run ? '' : ' cold') + '">' +
+        '<span class="n">' + run + '<u>in a row</u></span>' +
+        '<span class="dots">' + dots + '</span>' +
+        '<span class="sy">' + esc(st.say || '') +
+          (st.today && st.today.say ? ' ' + esc(st.today.say) : '') + '</span>' +
+      '</div>';
+
     return '<article class="sub-card' + (awaiting ? ' awaiting' : '') + '">' +
       '<div class="sc-top">' +
         av +
@@ -673,6 +709,7 @@ input[type=email]:focus{outline:none;border-color:var(--volt);box-shadow:0 0 0 3
       '</div>' +
       alertHtml +
       battHtml +
+      stkHtml +
       '<div class="strip">' +
         cell('Days logged', loggedTxt, '', s.days ? '' : 'var(--tx3)') +
         cell('Last log', lastTxt, '',
