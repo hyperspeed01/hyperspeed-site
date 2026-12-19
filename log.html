@@ -119,6 +119,20 @@ input::placeholder,textarea::placeholder{color:var(--dim);opacity:.65}
   color:var(--accent-ink)}
 .pill input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
 
+/* questions this person's coach added. They are not scored and they are not
+   in the battery: they are here because somebody who knows them asked. */
+.fxq{margin-top:22px}
+.fxq .fxh{font-size:17px;font-weight:650;letter-spacing:-.01em;color:var(--strong)}
+.fxq .fxd{margin-top:4px;font-size:13.5px;line-height:1.5;color:var(--dim)}
+.fxq .fxb{margin-top:11px}
+.fxbub{display:flex;gap:7px;flex-wrap:wrap}
+.fxbub button{flex:0 1 auto;min-width:72px;padding:11px 15px;border-radius:10px;
+  border:1px solid var(--line);background:var(--bg);color:var(--strong);
+  font-size:14px;font-weight:600;cursor:pointer;line-height:1.25;transition:all .13s}
+.fxbub button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.fxtag{display:block;margin-top:20px;font-family:var(--mono);font-size:10px;
+  font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+
 /* meter: the optimal expression of a spectrum */
 .meter{margin-top:4px}
 .mlab{display:flex;justify-content:space-between;align-items:baseline;
@@ -336,7 +350,7 @@ ul.eg i{font-style:normal;color:var(--dim)}
   </div>
 
   <!-- 1 sleep -->
-  <div class="q" data-q="0">
+  <div class="q" data-q="0" data-blk="sleep">
     <div class="qh"><div class="qn">1</div><div>
       <div class="qt">Hours slept</div>
       <div class="qd">The night that just ended.</div></div></div>
@@ -349,7 +363,7 @@ ul.eg i{font-style:normal;color:var(--dim)}
   </div>
 
   <!-- 2 recovery -->
-  <div class="q" data-q="1">
+  <div class="q" data-q="1" data-blk="recovery">
     <div class="qh"><div class="qn">2</div><div>
       <div class="qt">Recovery, and how you feel</div>
       <div class="qd">Leave the device blank if you do not have one. Your own read is
@@ -369,7 +383,7 @@ ul.eg i{font-style:normal;color:var(--dim)}
   </div>
 
   <!-- 3 work -->
-  <div class="q" data-q="2">
+  <div class="q" data-q="2" data-blk="work">
     <div class="qh"><div class="qn">3</div><div>
       <div class="qt">Hours worked</div>
       <div class="qd">If you were paid for it, it is work. One number per job.</div></div></div>
@@ -379,7 +393,7 @@ ul.eg i{font-style:normal;color:var(--dim)}
   </div>
 
   <!-- 4 activity -->
-  <div class="q" data-q="3">
+  <div class="q" data-q="3" data-blk="activity">
     <div class="qh"><div class="qn">4</div><div>
       <div class="qt">What you trained</div>
       <div class="qd">A lift must say upper, lower or full. That is what makes a
@@ -430,7 +444,7 @@ ul.eg i{font-style:normal;color:var(--dim)}
   </div>
 
   <!-- 5 fuel and water -->
-  <div class="q" data-q="4">
+  <div class="q" data-q="4" data-blk="fuel">
     <div class="qh"><div class="qn">5</div><div>
       <div class="qt">Fuel and water</div>
       <div class="qd">Neither is scored and neither feeds the battery. They sit in
@@ -452,7 +466,7 @@ ul.eg i{font-style:normal;color:var(--dim)}
   </div>
 
   <!-- pain -->
-  <div class="q">
+  <div class="q" data-blk="pain">
     <label class="fl">PAIN OR SORENESS</label>
     <div class="qd" style="margin:4px 0 12px">Only if it is a three or above. Below that it is
       ordinary training soreness and the record does not need it.</div>
@@ -470,8 +484,11 @@ ul.eg i{font-style:normal;color:var(--dim)}
     </div>
   </div>
 
+  <!-- anything the coach added for this person -->
+  <div id="fxbox"></div>
+
   <!-- note -->
-  <div class="q">
+  <div class="q" data-blk="note">
     <label class="fl">ANYTHING ELSE WORTH KNOWING</label>
     <textarea id="note" placeholder="A bad night, something at work, anything the numbers miss. Optional."></textarea>
   </div>
@@ -680,13 +697,137 @@ ul.eg i{font-style:normal;color:var(--dim)}
     if (SPOKEN && !a.some(Boolean)) a[0] = true;   // said something, typed nothing
     return a;
   }
+
+  /* ---------- the form this person actually gets ----------
+     A coach can switch an optional block off and can add questions of their
+     own. The page is told which on every load and redraws itself around it.
+     Nothing here is scored and nothing here is in the battery: they are
+     questions somebody who knows this person decided to ask. */
+  var FX = [], FXV = {}, LIVE = [0,1,2,3,4];
+
+  function applyForm(F){
+    F = F || {};
+    var off = F.off || [], titles = F.titles || {};
+
+    Array.prototype.forEach.call(
+      document.querySelectorAll("[data-blk]"), function(el){
+        var b = el.getAttribute("data-blk");
+        el.style.display = off.indexOf(b) > -1 ? "none" : "";
+        if (titles[b]){
+          var t = el.querySelector(".qt") || el.querySelector(".fl");
+          if (t) t.textContent = titles[b];
+        }
+      });
+
+    LIVE = [];
+    Array.prototype.forEach.call(
+      document.querySelectorAll("[data-q]"), function(el){
+        if (el.style.display !== "none") LIVE.push(Number(el.getAttribute("data-q")));
+      });
+    var bars = $("rail").children;
+    for (var i = 0; i < bars.length; i++) bars[i].style.display = i < LIVE.length ? "" : "none";
+
+    FX = F.extras || [];
+    FXV = {};
+    var ans = F.answers || {};
+    FX.forEach(function(q){ if (ans[q.qkey] !== undefined) FXV[q.qkey] = ans[q.qkey]; });
+    drawFx();
+  }
+
+  function drawFx(){
+    var box = $("fxbox");
+    if (!box) return;
+    box.innerHTML = "";
+    if (!FX.length) return;
+
+    var tag = document.createElement("span");
+    tag.className = "fxtag";
+    tag.textContent = FX.length === 1 ? "ONE MORE, ASKED FOR YOU" : FX.length + " MORE, ASKED FOR YOU";
+    box.appendChild(tag);
+
+    FX.forEach(function(q){
+      var wrap = document.createElement("div");
+      wrap.className = "q fxq";
+
+      var h = document.createElement("div");
+      h.className = "fxh"; h.textContent = q.label;
+      wrap.appendChild(h);
+
+      if (q.strap){
+        var d = document.createElement("div");
+        d.className = "fxd"; d.textContent = q.strap;
+        wrap.appendChild(d);
+      }
+
+      var body = document.createElement("div");
+      body.className = "fxb";
+
+      if (q.kind === "pick" || q.kind === "yesno" || q.kind === "scale"){
+        var opts = q.kind === "yesno" ? ["Yes","No"]
+                 : q.kind === "scale" ? ["1","2","3","4","5","6","7","8","9","10"]
+                 : (q.options || []);
+        var row = document.createElement("div");
+        row.className = "fxbub";
+        opts.forEach(function(o){
+          var b = document.createElement("button");
+          b.type = "button";
+          b.textContent = o;
+          if (String(FXV[q.qkey]) === String(o)) b.className = "on";
+          b.onclick = function(){
+            FXV[q.qkey] = q.kind === "scale" ? Number(o) : o;
+            Array.prototype.forEach.call(row.children, function(x){
+              x.className = x === b ? "on" : "";
+            });
+          };
+          row.appendChild(b);
+        });
+        body.appendChild(row);
+      } else {
+        var inp = document.createElement("input");
+        inp.type = q.kind === "number" ? "number" : "text";
+        if (q.kind === "number"){
+          if (q.lo != null) inp.min = q.lo;
+          if (q.hi != null) inp.max = q.hi;
+          if (q.step != null) inp.step = q.step;
+        }
+        inp.placeholder = q.units || "\u2014";
+        if (FXV[q.qkey] !== undefined) inp.value = FXV[q.qkey];
+        inp.oninput = function(){
+          if (inp.value === "") delete FXV[q.qkey];
+          else FXV[q.qkey] = q.kind === "number" ? Number(inp.value) : inp.value;
+        };
+        body.appendChild(inp);
+        if (q.units){
+          var u = document.createElement("div");
+          u.className = "unit"; u.textContent = String(q.units).toUpperCase();
+          body.appendChild(u);
+        }
+      }
+
+      wrap.appendChild(body);
+      box.appendChild(wrap);
+    });
+  }
+
+  function fxPayload(){
+    var out = {}, any = false;
+    Object.keys(FXV).forEach(function(k){
+      if (FXV[k] !== null && FXV[k] !== undefined && FXV[k] !== ""){ out[k] = FXV[k]; any = true; }
+    });
+    return any ? out : null;
+  }
+
+  var WORDS = ["NO","ONE","TWO","THREE","FOUR","FIVE","SIX","SEVEN"];
   function rail(){
-    var a = answered(), bars = $("rail").children, n = 0;
-    for (var i = 0; i < 5; i++){
-      if (a[i]){ bars[i].className = "on"; n++; } else { bars[i].className = ""; }
+    var a = answered(), bars = $("rail").children, n = 0, tot = LIVE.length;
+    for (var i = 0; i < bars.length; i++){
+      var q = LIVE[i];
+      if (q === undefined){ bars[i].className = ""; continue; }
+      if (a[q]){ bars[i].className = "on"; n++; } else { bars[i].className = ""; }
     }
-    $("hsub").textContent = n === 0 ? "FIVE QUESTIONS"
-      : n === 5 ? "ALL FIVE ANSWERED" : n + " OF 5 ANSWERED";
+    $("hsub").textContent = n === 0 ? (WORDS[tot] || tot) + " QUESTIONS"
+      : n === tot ? "ALL " + (WORDS[tot] || tot) + " ANSWERED"
+      : n + " OF " + tot + " ANSWERED";
   }
   ["sleep","recdev","recfeel","meals","liftmin","note","pain","painsite"]
     .forEach(function(id){ var e = $(id); if (e) e.oninput = rail; });
@@ -883,6 +1024,7 @@ ul.eg i{font-style:normal;color:var(--dim)}
       pain_score: num("pain"),
       pain_site: ($("painsite").value || "").trim() || null,
       note: ($("note").value || "").trim() || null,
+      q: fxPayload(),
       spoken: SPOKEN || null,
       low_confidence: low
     };
@@ -1158,6 +1300,7 @@ ul.eg i{font-style:normal;color:var(--dim)}
         buildJobs();
       }
 
+      applyForm(c.form);
       fill(c);
       paintMeters();
       buildRec(); buildRecMins();
