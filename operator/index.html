@@ -487,6 +487,51 @@ footer{text-align:center;padding:44px 0 8px;color:var(--ink3);
 .written .src{margin-top:9px;font:500 10px/1.5 ui-monospace,monospace;letter-spacing:.09em;
   text-transform:uppercase;color:var(--ink3)}
 
+/* ═══ designing the battery ═════════════════════════════════
+   Terms as rows that read on or off at a glance, then a parameter table
+   where the last column is the honest one. */
+.binps{display:grid;gap:9px}
+.binp{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:14px;align-items:center;
+  padding:13px 15px;border-radius:12px;background:var(--g2);border:1px solid var(--edge);
+  opacity:.55}
+.binp.on{opacity:1;border-color:var(--edge2)}
+.binp .d{width:9px;height:9px;border-radius:50%;background:var(--ink3)}
+.binp.on .d{background:var(--good);box-shadow:0 0 0 4px color-mix(in srgb,var(--good) 18%,transparent)}
+.binp .tx{display:flex;flex-direction:column;gap:3px;min-width:0}
+.binp .tx b{font:700 14.5px/1.2 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:-.01em}
+.binp .tx span{font:500 12.5px/1.45 -apple-system,sans-serif;color:var(--ink2)}
+.binp .n{font:700 17px/1 -apple-system,sans-serif;color:var(--ink2);white-space:nowrap;
+  display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.binp .n u{text-decoration:none;font:600 8.5px/1 ui-monospace,monospace;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ink3)}
+
+.brows{display:grid;gap:1px;background:var(--edge);border:1px solid var(--edge);
+  border-radius:12px;overflow:hidden}
+.brow{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.8fr) minmax(0,1.1fr) minmax(0,.7fr);
+  gap:1px;background:var(--edge)}
+.brow>span{background:var(--panel,var(--bg2));padding:11px 14px;min-width:0;overflow-wrap:anywhere;
+  font:500 12.5px/1.4 -apple-system,BlinkMacSystemFont,sans-serif}
+.brow.hd>span{background:var(--g2);font:700 8.5px/1.4 ui-monospace,monospace;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ink3)}
+.brow.inh>span{background:color-mix(in srgb,var(--brass) 7%,var(--bg2))}
+.brow .pn{display:flex;flex-direction:column;gap:3px}
+.brow .pn b{font-weight:600;font-size:13px}
+.brow .pn i{font-style:normal;font:500 10.5px/1 ui-monospace,monospace;color:var(--ink3)}
+.brow .pv{font:700 14px/1.3 -apple-system,sans-serif;display:flex;flex-wrap:wrap;gap:3px 7px;align-items:baseline}
+.brow .pv u{text-decoration:none;font:500 10px/1 ui-monospace,monospace;color:var(--ink3)}
+.brow .pv em{font-style:normal;font:500 10.5px/1 ui-monospace,monospace;color:var(--ink3)}
+.brow .ps{color:var(--ink2);font-size:12px}
+.brow .pt{display:flex;flex-direction:column;gap:5px;align-items:flex-start}
+.brow .pt b{font:700 8.5px/1.3 ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
+.brow .pt b.inh{color:var(--brass)}
+.brow .pt b.ovr{color:var(--good)}
+.brow .pt b.lock{color:var(--ink3)}
+@media(max-width:760px){
+  .brow{grid-template-columns:minmax(0,1fr) minmax(0,.7fr)}
+  .brow>span:nth-child(3),.brow>span:nth-child(4){grid-column:span 1}
+  .brow.hd>span:nth-child(3),.brow.hd>span:nth-child(4){display:none}
+}
+
 /* ═══ role demand ═══════════════════════════════════════════
    Declared work against its band, then one block per role. Severity is
    carried on --z so a check reads before it is read. */
@@ -2573,7 +2618,7 @@ function render(){
   </div>
 
   <div class="pane" id="p-work">
-    ${!VIEW.operator?"":`<div id="rdslot"></div>`}
+    ${!VIEW.operator?"":`<div id="rdslot"></div><div id="bdslot"></div>`}
     <div id="workslot">${WORK.totals?paneWorkTop(WORK):'<div class="card sk" style="height:300px"></div>'}</div>
 
     <section class="step"><div class="ey">Last seven days</div><h2>Where the hours went</h2>
@@ -3252,6 +3297,91 @@ function barRows(rows){
       background:${r.col||"var(--work)"};opacity:${r.now?1:.78}"></i></span>
     <span class="v">${esc(r.lab)}${r.sub?`<span>${esc(r.sub)}</span>`:""}</span></div>`).join("")}</div>`;
 }
+/* ── designing the battery ───────────────────────────────────
+   The second coach step. It does not change the score and it has no controls:
+   it says which terms are live for this person, what each parameter is set to,
+   and where that number came from.
+
+   The honest column is the last one. A value marked INHERITED is still the
+   value fitted to S-001, which is a different thing from a value measured on
+   the person in front of you. */
+const BCHK={
+  inherited:    ["var(--brass)","Inherited"],
+  uncalibrated: ["var(--sig)",  "Uncalibrated"],
+  no_baseline:  ["var(--sig)",  "No baseline yet"],
+  not_fitted:   ["var(--sleep)","Still estimating"]
+};
+function paneBattery(B){
+  if(!B || B.ok===false) return "";
+  const IN=B.inputs||[], P=B.params||[], T=B.thresholds||{}, CK=B.checks||[];
+  const inherited=P.filter(p=>p.inherited).length;
+
+  const inputs=IN.map(i=>`<div class="binp${i.on?" on":""}">
+    <span class="d"></span>
+    <span class="tx"><b>${esc(i.name)}</b><span>${esc(i.say)}</span></span>
+    <span class="n">${i.n!=null?n0(i.n):"--"}<u>days</u></span>
+  </div>`).join("");
+
+  const rows=P.map(p=>{
+    const val=p.value!=null?String(p.value):"--";
+    const moved = p.overridden && String(p.default)!==String(p.value);
+    return `<div class="brow${p.inherited?" inh":""}">
+      <span class="pn"><b>${esc(p.label||p.param)}</b><i>${esc(p.param)}</i></span>
+      <span class="pv">${esc(val)}${p.units?`<u>${esc(p.units)}</u>`:""}${
+        moved?`<em>was ${esc(String(p.default))}</em>`:""}</span>
+      <span class="ps">${esc(p.source||"")}</span>
+      <span class="pt">${p.inherited?`<b class="inh">inherited</b>`:
+        p.overridden?`<b class="ovr">set for them</b>`:""}${
+        p.open_to_tier?"":`<b class="lock">${esc(p.tier_min||"")} and up</b>`}</span>
+    </div>`;
+  }).join("");
+
+  const checks=CK.map(c=>{
+    const m=BCHK[c.kind]||["var(--ink3)","Note"];
+    return `<div class="dchk" style="--z:${m[0]}"><b>${esc(m[1])}</b>${esc(c.say)}</div>`;
+  }).join("");
+
+  return `
+  <section class="step"><div class="ey">Designing the battery</div>
+    <h2>Which terms are live, and whose numbers they are using</h2>
+    <p>The default battery is their own sleep, their own read, their own rest
+      pattern and a penalty past their own normal week. Everything beyond that
+      needs data they may not have yet. Nothing on this screen changes the
+      score.</p></section>
+
+  <div class="card pad dcard">
+    <div class="dtop">
+      <div><div class="k">Tier</div><div class="v">${esc(B.tier||"--")}</div></div>
+      <div><div class="k">Days on file</div><div class="v">${n0(B.days)}</div></div>
+      <div><div class="k">Battery switches on</div><div class="v">${
+        T.baseline_met?"On":n0(T.baseline_at)}<small>${
+        T.baseline_met?"past the "+n0(T.baseline_at)+" reading minimum":"readings needed"}</small></div></div>
+      <div><div class="k">Fitted to them</div><div class="v">${
+        T.own_median_met?"Yes":n0(T.days_to_fitted)}<small>${
+        T.own_median_met?"the engine measures rather than estimates":"more days"}</small></div></div>
+      ${inherited?`<div><div class="k">Inherited values</div><div class="v bad">${n0(inherited)}<small>still fitted to S-001</small></div></div>`:""}
+    </div>
+    ${checks?`<div class="dchks">${checks}</div>`:
+      `<div class="dchks"><div class="dchk" style="--z:var(--good)"><b>Clean</b>Every live parameter is either structural or fitted to this person.</div></div>`}
+  </div>
+
+  <div class="card pad" style="margin-top:11px">
+    <div class="ey" style="margin-bottom:14px">The terms</div>
+    <div class="binps">${inputs}</div>
+  </div>
+
+  <div class="card pad" style="margin-top:11px">
+    <div class="ey" style="margin-bottom:6px">Every live parameter</div>
+    <p class="dnote" style="margin:0 0 16px">${n0(P.length)} live, ${
+      n0((B.retired||[]).length)} retired and not shown. A parameter locked to a
+      higher tier is one this person cannot have personalised yet.</p>
+    <div class="brows">
+      <div class="brow hd"><span>Parameter</span><span>Value</span><span>Where it came from</span><span></span></div>
+      ${rows}
+    </div>
+  </div>`;
+}
+
 /* ── role demand ─────────────────────────────────────────────
    The coach step after the assessment. It does not compute anything and it
    does not feed the battery: PHYS and COG were retired as inputs on 7 Dec
@@ -4682,6 +4812,10 @@ async function boot(){
     rpc("op_role_demand",{p_subject:SUBJ||OPME}).then(d=>{
       const s=$("rdslot");
       if(s) s.innerHTML=(d&&d.ok)?paneDemand(d):"";
+    });
+    rpc("op_battery_design",{p_subject:SUBJ||OPME}).then(d=>{
+      const s=$("bdslot");
+      if(s) s.innerHTML=(d&&d.ok)?paneBattery(d):"";
     });
   }
   if(dv&&dv.buckets){
