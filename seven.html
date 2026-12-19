@@ -93,8 +93,8 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.9px;font-weight:800;
 .door:hover{border-color:var(--accent)}
 .door:active{transform:translateY(1px)}
 .door[disabled]{opacity:.55;cursor:default}
-.door .dl{font-size:17px;font-weight:700;letter-spacing:-.3px}
-.door .ds{font-size:13.5px;color:var(--dim);line-height:1.55;margin-top:5px}
+.door .dl{display:block;font-size:17px;font-weight:700;letter-spacing:-.3px}
+.door .ds{display:block;font-size:13.5px;color:var(--dim);line-height:1.55;margin-top:5px}
 .door.first{border-color:var(--good);border-width:2px}
 .door.first .dl{color:var(--good)}
 
@@ -294,14 +294,15 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.9px;font-weight:800;
   function system(R){
     var sy = R.system || {}, st = R.streak || {};
     var left = sy.days_to_measuring;
+    /* Past twenty-eight days the first sentence has already said this, and
+       repeating it in different words is how a page stops being believed. */
     var p2 = left > 0
       ? "<b>" + left + " more " + pl(left,"day","days") +
         "</b> and it stops estimating. At twenty-eight days the system has enough " +
         "of your own record to measure you rather than infer you, and you get the " +
         "full overview: your real week, your own baselines, and what the work is " +
         "actually costing you."
-      : "You are past the point where this is inference. Everything above is " +
-        "measured off your own record.";
+      : "";
     var p3 = st.streak > 0
       ? "You are <b>" + st.streak + " " + pl(st.streak,"day","days") +
         " in a row</b>. This runs on by itself from here. You can receive it doing " +
@@ -309,7 +310,7 @@ h1{font-size:30px;line-height:1.12;letter-spacing:-.9px;font-weight:800;
       : "This runs on by itself from here. You can receive it doing nothing more " +
         "than you already are.";
     return '<div class="sysbox"><p>' + esc(sy.say||"") + '</p>' +
-           '<p>' + p2 + '</p><p>' + p3 + '</p></div>';
+           (p2 ? '<p>' + p2 + '</p>' : "") + '<p>' + p3 + '</p></div>';
   }
 
   /* ---------- the doors ---------- */
