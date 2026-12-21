@@ -1272,28 +1272,27 @@ footer{text-align:center;padding:44px 0 8px;color:var(--ink3);
   border-radius:15px;overflow:hidden;margin-top:10px}
 .wrow{display:grid;grid-template-columns:72px 46px 86px 1fr;gap:14px;align-items:center;
   background:var(--g2);padding:13px 17px;border-left:3px solid var(--z)}
-.wrow.nil{opacity:.82}
+.wrow.nil{opacity:.9}
 .wrow .dt b{display:block;font:700 13px/1.2 -apple-system,sans-serif}
 .wrow .dt u{display:block;text-decoration:none;margin-top:3px;
-  font:500 10.5px/1 ui-monospace,monospace;color:var(--ink3)}
+  font:500 10.5px/1 ui-monospace,monospace;color:var(--ink2)}
 .wrow .pips{display:flex;gap:4px}
 .wrow .pips i{width:11px;height:11px;border-radius:3px;background:var(--g1);
   border:1px solid var(--edge)}
 .wrow .pips i.on{background:var(--z);border-color:transparent}
-.wrow .pips u{text-decoration:none;font:500 10px/1 ui-monospace,monospace;color:var(--ink3)}
+.wrow .pips u{text-decoration:none;font:500 10px/1 ui-monospace,monospace;color:var(--ink2)}
 .wrow .gr{font:700 8.5px/1.3 ui-monospace,monospace;letter-spacing:.1em;
   text-transform:uppercase;color:var(--z)}
-.wrow .de{font-size:11.5px;line-height:1.5;color:var(--ink3);min-width:0}
+.wrow .de{font-size:11.5px;line-height:1.5;color:var(--ink2);min-width:0}
 /* A dimmed container multiplies every colour inside it, so the quietest tier
    stops being readable exactly where it is already smallest. Inside anything
    marked inactive the text steps up a tier and the dimming does the rest. */
 .binp:not(.on) .tx span,
 .fblk.off .ft span, .fblk.off .ft em,
-.wrow.nil .de,
 .pgday.past .was{color:var(--ink2)}
-.wrow .de b{color:var(--ink2);font-weight:600}
+.wrow .de b{color:var(--ink);font-weight:600}
 .wrow .gr em.may{display:block;margin-top:4px;font-style:normal;font-size:8px;
-  letter-spacing:.1em;color:var(--ink3);opacity:.8}
+  letter-spacing:.1em;color:var(--ink2)}
 .wrow .de em.warnx{font-style:normal;color:var(--mid);font-weight:600}
 /* the body pane borrows the window row but needs its own proportions: the arc
    gives its bar the room, the flag rows give it to the sentence */
