@@ -23,7 +23,7 @@
   --sunk:rgba(0,0,0,.26);
   --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 36px -8px rgba(0,0,0,.5);
   --blur:saturate(1.7) blur(30px);
-  --ink:#eeece7; --ink2:#aab1bb; --ink3:#787f89;
+  --ink:#eeece7; --ink2:#aab1bb; --ink3:#848b95;
   --brass:#c49a4e; --sig:#d4463c; --good:#55b87d; --mid:#d2ac4e;
   --cap1:#d4463c; --cap2:#d2ac4e; --cap3:#55b87d;
   --work:#7d9256; --sleep:#5e90b5; --run:#cfc7b6;
@@ -493,7 +493,7 @@ footer{text-align:center;padding:44px 0 8px;color:var(--ink3);
 .binps{display:grid;gap:9px}
 .binp{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:14px;align-items:center;
   padding:13px 15px;border-radius:12px;background:var(--g2);border:1px solid var(--edge);
-  opacity:.55}
+  opacity:.82}
 .binp.on{opacity:1;border-color:var(--edge2)}
 .binp .d{width:9px;height:9px;border-radius:50%;background:var(--ink3)}
 .binp.on .d{background:var(--good);box-shadow:0 0 0 4px color-mix(in srgb,var(--good) 18%,transparent)}
@@ -572,7 +572,7 @@ footer{text-align:center;padding:44px 0 8px;color:var(--ink3);
 
 .pgday{border:1px solid var(--edge);border-radius:12px;background:var(--g2);
   padding:13px 15px;display:grid;gap:10px}
-.pgday.past{opacity:.6}
+.pgday.past{opacity:.82}
 .pgday.today{border-color:var(--brass)}
 .pgday .dh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .pgday .dh .dd{font:700 15px/1 -apple-system,BlinkMacSystemFont,sans-serif;
@@ -644,7 +644,7 @@ footer{text-align:center;padding:44px 0 8px;color:var(--ink3);
 .fblk{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:start;
   padding:14px 15px;border-radius:12px;background:var(--g2);border:1px solid var(--edge)}
 .fblk+.fblk{margin-top:8px}
-.fblk.off{opacity:.5}
+.fblk.off{opacity:.82}
 .fsw{position:relative;flex:0 0 auto;width:40px;height:23px;border-radius:12px;cursor:pointer;
   background:var(--g1);border:1px solid var(--edge2);padding:0;transition:background .14s}
 .fsw i{position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;
@@ -1272,7 +1272,7 @@ footer{text-align:center;padding:44px 0 8px;color:var(--ink3);
   border-radius:15px;overflow:hidden;margin-top:10px}
 .wrow{display:grid;grid-template-columns:72px 46px 86px 1fr;gap:14px;align-items:center;
   background:var(--g2);padding:13px 17px;border-left:3px solid var(--z)}
-.wrow.nil{opacity:.52}
+.wrow.nil{opacity:.82}
 .wrow .dt b{display:block;font:700 13px/1.2 -apple-system,sans-serif}
 .wrow .dt u{display:block;text-decoration:none;margin-top:3px;
   font:500 10.5px/1 ui-monospace,monospace;color:var(--ink3)}
@@ -1284,6 +1284,13 @@ footer{text-align:center;padding:44px 0 8px;color:var(--ink3);
 .wrow .gr{font:700 8.5px/1.3 ui-monospace,monospace;letter-spacing:.1em;
   text-transform:uppercase;color:var(--z)}
 .wrow .de{font-size:11.5px;line-height:1.5;color:var(--ink3);min-width:0}
+/* A dimmed container multiplies every colour inside it, so the quietest tier
+   stops being readable exactly where it is already smallest. Inside anything
+   marked inactive the text steps up a tier and the dimming does the rest. */
+.binp:not(.on) .tx span,
+.fblk.off .ft span, .fblk.off .ft em,
+.wrow.nil .de,
+.pgday.past .was{color:var(--ink2)}
 .wrow .de b{color:var(--ink2);font-weight:600}
 .wrow .gr em.may{display:block;margin-top:4px;font-style:normal;font-size:8px;
   letter-spacing:.1em;color:var(--ink3);opacity:.8}
