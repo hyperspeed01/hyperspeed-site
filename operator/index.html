@@ -3252,6 +3252,10 @@ const WDM={
   DID:  ["Did",       "var(--good)",  "ok"],
   PART: ["Part done",  "var(--brass)", "bolt"],
   ELSE: ["Did else",  "var(--sleep)", "move"],
+  /* The fifth mark. A day the operator stood down is not a day that was
+     missed, and it does not enter the adherence denominator. The engine
+     scores it OVER; this is the only place that word becomes English. */
+  OVER: ["Override",  "var(--brass)", "flag"],
   NONE: ["Missed",    "var(--sig)",   "warn"]
 };
 /* Both of these escape every piece they take from the record and join the
@@ -3270,7 +3274,7 @@ function wdDid(x){
   if(d.reps!=null)   b.push(n0(d.reps)+" reps");
   if(d.what)         b.push(d.what);
   else if(d.lift)    b.push("Lift");
-  return b.map(esc).join(" &middot; ")||"Nothing logged";
+  return b.map(esc).join(" &middot; ")||(x.override?"Nothing was due":"Nothing logged");
 }
 function paneWritten(VR){
   const days=(VR.days||[]).slice().sort((a,b)=>a.d<b.d?1:-1);
@@ -3288,6 +3292,7 @@ function paneWritten(VR){
       <span class="sd"><i>Done</i>${wdDid(x)}</span>
       <span class="mk" style="color:${m[1]};border-color:${m[1]}">${IC[m[2]]}${esc(m[0])}</span>
       <span class="gp">${off?esc(off):""}${
+        x.override&&x.override.why?`<em>${esc(x.override.why)}</em>`:""}${
         x.d===TODAY?`<em>today, still live</em>`:""}${
         x.instead&&x.instead.intensity?`<em>${esc(x.instead.intensity)}</em>`:""}</span>
     </div>`;
@@ -3768,6 +3773,20 @@ function vitRow(icon,v,k,col,sub,why){
 /* The plan, read as rows with a mark each, not a paragraph. */
 function flowWritten(w){
   if(!w) return `<div class="fitem"><span class="tx"><b style="color:var(--ink3)">Nothing written for today.</b></span></div>`;
+  /* An override replaces the session rather than annotating it. Leaving the
+     run listed under a banner that says rest tells the person two different
+     things at once, and the one in bigger type wins. */
+  const ov = w.override || null;
+  if(ov){
+    const was=[w.run?"Run "+w.run:"", w.lift||"", w.session||"",
+               w.build?"Build "+w.build:""].filter(Boolean).join(" \u00b7 ");
+    const orows=[[IC.ok, ov.kind==="REST"?"Rest":"Stood down",
+                  "Operator override &middot; logged, not missed"]];
+    if(was) orows.push([IC.flag, was, "What had been written"]);
+    return orows.map(([ic,v,k])=>`<div class="fitem"><span class="ic">${ic}</span>
+      <span class="tx"><b>${esc(v)}</b><span>${k}</span></span></div>`).join("")
+      + (ov.why?`<div class="coachnote"><b>Why it was stood down</b>${esc(ov.why)}</div>`:"");
+  }
   const rows=[];
   if(w.rest)    rows.push([IC.ok,   "Rest day", "Written as rest. Taking it counts as done"]);
   if(w.run)     rows.push([IC.run,  w.run,     "Run"]);
