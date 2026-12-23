@@ -487,6 +487,28 @@ footer{text-align:center;padding:44px 0 8px;color:var(--ink3);
 .written .src{margin-top:9px;font:500 10px/1.5 ui-monospace,monospace;letter-spacing:.09em;
   text-transform:uppercase;color:var(--ink3)}
 
+/* An override is not a miss. When the operator stands a day down the day has
+   to say so in its own voice, with the reason on it, or it reads later as a
+   gap in the record and the record lies about what happened. */
+.ovbar{margin:0 0 15px;padding:12px 15px;border:1px solid var(--brass);
+  border-radius:12px;background:color-mix(in srgb,var(--brass) 11%,transparent)}
+.ovbar b{display:block;font:700 10.5px/1 ui-monospace,monospace;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--brass);margin-bottom:6px}
+.ovbar span{display:block;font-size:13.5px;line-height:1.55;color:var(--ink2)}
+.ovbar u{display:block;margin-top:7px;text-decoration:none;
+  font:500 10px/1.4 ui-monospace,monospace;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--ink3)}
+/* Where the week actually stands, against what was written for it. */
+.wkline{margin-top:15px;padding-top:13px;border-top:1px solid var(--edge);
+  display:flex;gap:18px;flex-wrap:wrap;align-items:baseline;
+  font:600 11px/1.4 ui-monospace,monospace;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--ink3)}
+.wkline b{font-weight:700;color:var(--ink2)}
+.wkline i{font-style:normal;color:var(--brass)}
+/* On a past cell, the one word that separates stood down from skipped. */
+.ovr{font:600 9.5px/1.3 ui-monospace,monospace;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--brass)}
+
 /* ═══ designing the battery ═════════════════════════════════
    Terms as rows that read on or off at a glance, then a parameter table
    where the last column is the honest one. */
@@ -2312,6 +2334,8 @@ function calendar(){
           r.move.length>1?" +"+(r.move.length-1):""}</div>`;}
       if(r.hours) L+=`<div>${n1(r.hours)} h work</div>`;
       if(r.sleep) L+=`<div>${hm(r.sleep)} slept</div>`;
+      /* Stood down on purpose reads differently from nothing logged. */
+      if((r.prog||{}).override) L+=`<div class="ovr">Stood down</div>`;
       if(!L&&r.rest) L+=`<div>${esc(r.rest)}</div>`;
     }
     /* Icons read faster than three lines of prose at this size: what the day
@@ -2519,12 +2543,37 @@ function paintPlan(){
     pr.plyo?plyoSay(pr.plyo)+(pr.plyo.when?" ("+pr.plyo.when+")":""):"",
     pr.barefoot||""
   ].filter(Boolean).map(t=>`<div class="wn">${esc(t)}</div>`).join("");
+  /* An operator override stands the written day down on purpose. It is not a
+     miss and it must never be read as one: the log is there, the day is
+     complete, the training was called off by the person who wrote it. */
+  const ov = pr.override || null;
+  const ovHtml = ov ? `<div class="ovbar"><b>Operator override${
+      ov.kind?" &middot; "+esc(String(ov.kind).toLowerCase()):""}</b>
+    <span>${esc(ov.why||"Stood down by the operator.")}</span>
+    <u>Logged, not missed${ov.set_on?" &middot; set "+esc(ov.set_on):""}</u></div>` : "";
+
+  /* Where the week stands, against what was written for it. Counted off the
+     calendar the page already holds, so it costs nothing to show. */
+  const wl = pr.week_label || "";
+  const wkDays = wl ? (CAL.days||[]).filter(x=>((x.prog||{}).week_label)===wl) : [];
+  const wkMi = wkDays.reduce((a,x)=>a+(Number(x.miles)||0),0);
+  const wkLeft = wkDays.filter(x=>x.future).length;
+  const wkHrs = wkDays.reduce((a,x)=>a+(Number(x.hours)||0),0);
+  const wkHtml = wl ? `<div class="wkline">
+      <span><i>${esc(wl)}</i></span>
+      <span>Run <b>${n1(wkMi)}</b>${pr.week_target?" of "+esc(pr.week_target):" mi"}</span>
+      <span>Worked <b>${n1(wkHrs)}</b> h</span>
+      <span><b>${n0(wkLeft)}</b> day${wkLeft===1?"":"s"} left</span>
+    </div>` : "";
+
   host.innerHTML=`<div class="written">
+    ${ovHtml}
     ${rows?`<div class="rows">${rows}</div>`
           :`<p style="color:var(--ink3);font-size:14.5px;margin:0">Nothing written for today.</p>`}
     ${detail}
     ${pr.note?`<div class="wn">${esc(pr.note)}</div>`:""}
     ${say?`<div class="wn">${esc(say)}</div>`:""}
+    ${wkHtml}
     ${(pr.source||(pr.window&&pr.window.label))?`<div class="src">${
       pr.source?"Written by "+esc(pr.source):""}${
       (pr.source&&pr.window&&pr.window.label)?" &middot; ":""}${
