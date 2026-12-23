@@ -2427,6 +2427,19 @@ async function openDay(key){
                    esc(pr.window.note||"")||"Where and when"));
   if(pr.build)   writ.push(dRow(IC.work, esc(pr.build),"Build"));
   if(pr.rest)    writ.push(dRow(IC.ok,   "Rest day",   "Nothing written on purpose"));
+  /* An override replaces what was written. Without this the written column
+     still lists the run, the done column is empty, and a day the operator
+     deliberately stood down reads for ever after as a day that was skipped. */
+  const dov = pr.override || null;
+  if(dov){
+    const was=[pr.run?"Run "+pr.run:"", pr.lift||"", pr.session||"",
+               pr.build?"Build "+pr.build:""].filter(Boolean).join(" \u00b7 ");
+    writ.length=0;
+    writ.push(dRow(IC.ok, dov.kind==="REST"?"Rest, by operator override"
+                                           :"Stood down by operator override",
+                   esc(dov.why||"")));
+    if(was) writ.push(dRow(IC.flag, "Stood down: "+esc(was), "What had been written"));
+  }
   const done=[];
   (r.runs||[]).forEach(x=>done.push(dRow(IC.run, n1(x.mi)+" mi",
     [x.pace?esc(x.pace)+" a mile":"", x.elev?n0(x.elev)+" ft":""].filter(Boolean).join(" · ")||"Run")));
@@ -2468,7 +2481,7 @@ async function openDay(key){
         <div><div class="l" style="color:var(--ink3)">Written</div>
           ${writ.join("")||dRow(IC.ok,"Nothing written","",`non`)}</div>
         <div><div class="l" style="color:var(--brass)">Done</div>
-          ${done.join("")||dRow(IC.ok,"Nothing logged","",`non`)}</div></div>
+          ${done.join("")||dRow(IC.ok,dov?"Nothing was due":"Nothing logged","",`non`)}</div></div>
       ${pr.note?`<div class="coachnote" style="margin:15px -20px -18px"><b>Note on the session</b>${
         esc(pr.note)}</div>`:""}`):""}
 
@@ -2547,10 +2560,15 @@ function paintPlan(){
      miss and it must never be read as one: the log is there, the day is
      complete, the training was called off by the person who wrote it. */
   const ov = pr.override || null;
+  /* What the override called off. Naming it is the difference between a day
+     that says nothing and a day that says what was given up and why. */
+  const stood=[pr.run?"Run "+pr.run:"", pr.lift||"", pr.session||"",
+               pr.build?"Build "+pr.build:""].filter(Boolean).join(" \u00b7 ");
+  const ovWord = ov ? (ov.kind==="REST"?"Rest":"Stood down") : "";
   const ovHtml = ov ? `<div class="ovbar"><b>Operator override${
       ov.kind?" &middot; "+esc(String(ov.kind).toLowerCase()):""}</b>
     <span>${esc(ov.why||"Stood down by the operator.")}</span>
-    <u>Logged, not missed${ov.set_on?" &middot; set "+esc(ov.set_on):""}</u></div>` : "";
+    <u>Logged, not missed${stood?" &middot; stood down: "+esc(stood):""}</u></div>` : "";
 
   /* Where the week stands, against what was written for it. Counted off the
      calendar the page already holds, so it costs nothing to show. */
@@ -2566,12 +2584,17 @@ function paintPlan(){
       <span><b>${n0(wkLeft)}</b> day${wkLeft===1?"":"s"} left</span>
     </div>` : "";
 
+  /* An override is not a note on top of the session. It replaces it. If the
+     day still reads "Run 4 mi" under a banner saying rest, the page is telling
+     the person two different things and the banner loses. */
   host.innerHTML=`<div class="written">
     ${ovHtml}
-    ${rows?`<div class="rows">${rows}</div>`
-          :`<p style="color:var(--ink3);font-size:14.5px;margin:0">Nothing written for today.</p>`}
-    ${detail}
-    ${pr.note?`<div class="wn">${esc(pr.note)}</div>`:""}
+    ${ov?`<div class="rows"><div><div class="k">Today</div><div class="v">${
+           esc(ovWord)}</div></div></div>`
+        :(rows?`<div class="rows">${rows}</div>`
+              :`<p style="color:var(--ink3);font-size:14.5px;margin:0">Nothing written for today.</p>`)}
+    ${ov?"":detail}
+    ${(!ov&&pr.note)?`<div class="wn">${esc(pr.note)}</div>`:""}
     ${say?`<div class="wn">${esc(say)}</div>`:""}
     ${wkHtml}
     ${(pr.source||(pr.window&&pr.window.label))?`<div class="src">${
