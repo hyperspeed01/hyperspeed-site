@@ -2992,7 +2992,14 @@ function dayLine(M, TR){
   const bits=[
     cell(`${M.prog_day||"--"}<small>of ${M.prog_total||365}</small>`, "Day"),
     M.block_left!=null ? cell(M.block_left, `left in ${esc(M.block_label||"the month")}`) : "",
-    M.place ? cell(M.days_here||"--", `days in ${esc(M.place)}`, "locbtn") : "",
+    /* days_here counts days AT HOME and skips every away day, so pairing it
+       with the current place said "184 days in Port St. Lucie" on his first
+       morning there. The count belongs to home. Where he is right now is its
+       own cell, and it only appears when it differs from home. 24 Dec 2026. */
+    (M.home||M.place) ? cell(M.days_here||"--",
+       `days in ${esc(M.home||M.place)}`, "locbtn") : "",
+    (M.away && M.place && M.place!==M.home)
+       ? cell(`<small style="font-size:inherit">in</small> ${esc(M.place)}`, "right now") : "",
     trip.place ? cell(trip.in_days, `until ${esc(trip.place)}`) : ""
   ].filter(Boolean).join("");
   return `<div class="daybar">
