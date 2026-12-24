@@ -1823,5 +1823,142 @@ input:focus,select:focus{outline:none;border-color:var(--tr);box-shadow:0 0 0 3p
 })();
 </script>
 
+<script>
+/* ── analytics + the homepage handoff ───────────────────────────
+   Added 24 Dec 2026. Three jobs:
+     1. the same first-party collector the homepage runs
+     2. a funnel event each time a stage is completed, so we can see
+        exactly where people stop
+     3. prefill from the two fields they already gave on the homepage,
+        so nobody types their name twice
+   No cookies, no IP, no third party, no fingerprint. Honours DNT/GPC. */
+(function(){
+  "use strict";
+  var SB = { url:"https://lhjiczwpffxrfsscwtqx.supabase.co",
+             key:"sb_publishable_O8nIVHcxss0kmE3U0rnN1A_FSBHOSha" };
+
+  /* ── 1. the handoff. This runs even when tracking is off. ── */
+  try {
+    var raw = sessionStorage.getItem("hs-lead");
+    if (raw) {
+      var lead = JSON.parse(raw);
+      var fn = document.getElementById("fn"), em = document.getElementById("em");
+      var fire = function(el, v){
+        if (!el || !v || el.value) return;
+        var d = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), "value");
+        d.set.call(el, v);
+        el.dispatchEvent(new Event("input",  {bubbles:true}));
+        el.dispatchEvent(new Event("change", {bubbles:true}));
+      };
+      fire(fn, lead.n);
+      fire(em, lead.e);
+    }
+  } catch (e) {}
+
+  if (navigator.doNotTrack === "1" || window.doNotTrack === "1" ||
+      navigator.globalPrivacyControl === true) return;
+
+  var visit;
+  try {
+    visit = sessionStorage.getItem("hs-visit");
+    if (!visit) {
+      visit = (Date.now().toString(36) + Math.random().toString(36).slice(2, 12));
+      sessionStorage.setItem("hs-visit", visit);
+    }
+  } catch (e) { return; }
+
+  var W = window.innerWidth;
+  var device = W < 620 ? "phone" : W < 1000 ? "tablet" : "desk";
+  var refHost = "";
+  try { refHost = document.referrer ? new URL(document.referrer).host : ""; } catch (e) {}
+  if (refHost === location.host) refHost = "";
+
+  function send(event, meta, beacon){
+    var body = JSON.stringify({ p_visit:visit, p_event:event, p_path:"/intake/",
+                                p_meta:meta || {}, p_ref:refHost || null, p_device:device });
+    var url = SB.url + "/rest/v1/rpc/track";
+    if (beacon && navigator.sendBeacon) {
+      navigator.sendBeacon(url + "?apikey=" + encodeURIComponent(SB.key),
+                           new Blob([body], {type:"application/json"}));
+      return;
+    }
+    fetch(url, { method:"POST", keepalive:true,
+      headers:{ apikey:SB.key, Authorization:"Bearer "+SB.key,
+                "Content-Type":"application/json" },
+      body: body }).catch(function(){});
+  }
+
+  var started = Date.now();
+  send("view", { t:"intake" });
+
+  var hit = {}, marks = [25,50,75,100], ticking = false;
+  function depth(){
+    ticking = false;
+    var h = document.documentElement;
+    var pct = Math.min(100, Math.round((h.scrollTop + innerHeight) / h.scrollHeight * 100));
+    for (var i=0;i<marks.length;i++){
+      if (pct >= marks[i] && !hit[marks[i]]) { hit[marks[i]] = 1; send("depth", {pct:marks[i]}); }
+    }
+  }
+  addEventListener("scroll", function(){
+    if (!ticking) { ticking = true; requestAnimationFrame(depth); }
+  }, {passive:true});
+  depth();
+
+  /* which question they reached. Ids here, because this form uses ids. */
+  var seen = {};
+  addEventListener("focusin", function(ev){
+    var el = ev.target;
+    if (!/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) return;
+    var key = el.getAttribute("name") || el.id;
+    if (!key || seen[key]) return;
+    seen[key] = 1;
+    send("field", { name: key });
+  }, true);
+
+  /* the funnel. Each stage button completes a section. */
+  var STAGES = { n0:"stage-1-you", n1:"stage-2-training",
+                 n2:"stage-3-work", n3:"stage-4-sleep" };
+  var stageSeen = {};
+  addEventListener("click", function(ev){
+    var el = ev.target.closest("a,button");
+    if (!el) return;
+    if (STAGES[el.id] && !stageSeen[el.id]) {
+      stageSeen[el.id] = 1;
+      send("field", { name: STAGES[el.id] });
+    }
+    send("click", { what: el.id || (el.textContent||"").trim().slice(0,32) || "?" });
+  }, true);
+
+  /* the finish. Watch the submit call rather than reach into the page. */
+  var realFetch = window.fetch;
+  window.fetch = function(input, init){
+    var url = (typeof input === "string") ? input : (input && input.url) || "";
+    var p = realFetch.apply(this, arguments);
+    if (url.indexOf("intake_submit_v2") > -1) {
+      p.then(function(res){
+        res.clone().json().then(function(j){
+          if (j && j.ok === true) send("submit", { form:"intake" }, true);
+          else send("error", { at:"intake_submit" });
+        }).catch(function(){});
+      }).catch(function(){ send("error", { at:"intake_network" }); });
+    }
+    return p;
+  };
+
+  var gone = false;
+  function leave(){
+    if (gone) return; gone = true;
+    send("leave", { s: Math.round((Date.now()-started)/1000),
+                    pct: Math.max.apply(null, Object.keys(hit).map(Number).concat([0])),
+                    last: Object.keys(stageSeen).length }, true);
+  }
+  addEventListener("visibilitychange", function(){
+    if (document.visibilityState === "hidden") leave();
+  });
+  addEventListener("pagehide", leave);
+})();
+</script>
+
 </body>
 </html>
