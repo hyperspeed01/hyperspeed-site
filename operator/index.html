@@ -2882,7 +2882,7 @@ function render(){
   <div class="pane" id="p-run">
     <section class="step"><div class="ey">Running</div>
       <h2 id="runhead">${RUNS.total?esc(n1(RUNS.total.miles)+" miles on foot, "+RUNS.total.runs+" outings"):"Running"}</h2>
-      <p>Every mile on foot the record holds, runs, hikes and rucks, from ${esc(fmt(RUNS.total&&RUNS.total.first,{day:"numeric",month:"long",year:"numeric"})||"the beginning")}.</p></section>
+      <p>Every mile on foot the record holds, runs, hikes and rucks, from ${esc(fmt(RUNS.total&&RUNS.total.first,{day:"numeric",month:"long",year:"numeric"})||"the beginning")}.${(RUNS.walks&&RUNS.walks.outings)?` Walked <b>${n1(RUNS.walks.miles)} miles</b> across <b>${RUNS.walks.outings}</b> more, counted apart because they are recovery, not training.`:""}</p></section>
     <div id="rundslot">${RUND.buckets?paneRunTop(RUND,RUNS.total):'<div class="card sk" style="height:300px"></div>'}</div>
     <section class="step"><div class="ey">Month by month</div><h2>The year in runs</h2></section>
     <div id="runslot">${RUNS.by_month?runs():'<div class="card sk" style="height:260px"></div>'}</div>
