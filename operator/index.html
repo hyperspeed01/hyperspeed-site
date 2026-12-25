@@ -5285,7 +5285,11 @@ function tabsFor(){
     k === "run"   ? VIEW.running :
     k === "clock" ? VIEW.clock   :
     k === "body"  ? VIEW.body    :
-    k === "prog"  ? VIEW.operator : true);
+    /* Write is retired, 25 Dec 2026, at his instruction. The workout designer
+       was wrong twice over and he stopped trying to fix it. The pane is left
+       in place and unreachable rather than torn out, so bringing it back is
+       one word: put VIEW.operator here again. */
+    k === "prog"  ? false : true);
 }
 let TAB=(location.hash||"#today").slice(1);
 function paintTabs(){
