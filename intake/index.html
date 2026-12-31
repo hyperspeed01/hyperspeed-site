@@ -1003,11 +1003,11 @@ input:focus,select:focus{outline:none;border-color:var(--tr);box-shadow:0 0 0 3p
       ['STUDENT','I am a student','school is the predominant focus','a student','stu','']
     ],
     GOAL:[
-      ['Aging and longevity','keep doing this for a long time','age'],
-      ['Total optimization','all of it, properly measured','opt'],
-      ['Sports performance','something specific to compete in','target'],
-      ['Job performance','the work itself is the test','chart'],
-      ['Body composition','change what the scale and the mirror say','scalez'],
+      ['Staying able as I get older','keep doing this for a long time','age'],
+      ['The whole picture','all of it, properly measured','opt'],
+      ['Performing in my sport','something specific to compete in','target'],
+      ['Holding up at work','the work itself is the test','chart'],
+      ['How I am built','change what the scale and the mirror say','scalez'],
       ['Coming back from an injury','bounded by what the body allows','rehab']
     ],
     SPORT:[['Football','fball'],['Basketball','hoops'],['Baseball','bsb'],['Soccer','soccer'],['Track and Field','tf'],['Hockey','hky'],['Lacrosse','lax'],['Something else','other']],
@@ -1588,19 +1588,28 @@ input:focus,select:focus{outline:none;border-color:var(--tr);box-shadow:0 0 0 3p
 
     var POPC={WORK:'ADULT',ATH:'ATH',MILITARY:'TAC',STUDENT:'STU'};
     var POPX={ADULT:'Working adult. Your job is the training nobody counts.',ATH:'Athlete. Training is already the centre of your week.',TAC:'Tactical. Readiness is a condition of the job.',STU:'Student. Study is the bulk of the week.'};
-    var GOALC={'Aging and longevity':'GOAL-LONG','Total optimization':'GOAL-TOTAL','Sports performance':'GOAL-SPORT','Job performance':'GOAL-JOB','Body composition':'GOAL-COMP','Coming back from an injury':'GOAL-REHAB'};
+    var GOALC={'Staying able as I get older':'GOAL-LONG','The whole picture':'GOAL-TOTAL','Performing in my sport':'GOAL-SPORT','Holding up at work':'GOAL-JOB','How I am built':'GOAL-COMP','Coming back from an injury':'GOAL-REHAB',
+      /* wording changed 31 Dec 2026; records written before that still resolve */
+      'Aging and longevity':'GOAL-LONG','Total optimization':'GOAL-TOTAL','Sports performance':'GOAL-SPORT','Job performance':'GOAL-JOB','Body composition':'GOAL-COMP'};
+    var GRPNAME={CORP:'Office and knowledge work',HEALTH:'Healthcare',TACTICAL:'Law enforcement, first response or military',TRADES:'Trades and manual work',SPORTS:'Fitness and sports',HOSP:'Hospitality and food service',EDU:'Education',ARTS:'Arts and entertainment',TRANS:'Transport and aviation',STUDENT:'Study',HOME:'Household and family care'};
+    var ACTWORD={'ACT-HIGH':'Trains most days','ACT-MOD':'Trains most weeks','ACT-LOW':'Moves a couple of days','ACT-LW':'Moves about once a week','ACT-NONE':'Not training right now','ACT-NA':'Not stated'};
+    var POPWORD={ADULT:'Working adult',ATH:'Athlete',TAC:'Tactical',STU:'Student'};
     var actC = A.days==null?'ACT-NA':(A.days>=5?'ACT-HIGH':A.days>=3?'ACT-MOD':A.days>=1?'ACT-LOW':'ACT-NONE');
     var LVLS={'Professional':'PRO','NCAA Division 1':'D1','NCAA Division 2':'D2','NCAA Division 3':'D3','NAIA':'NAIA','Junior college':'JUCO','High school':'HS','Recreational':'REC','Military':'MIL','Competed, but none of these fit':'NA'};
     var histC = A.hist!=='Yes' ? 'HIST-NONE'
       : (LVLS[A.level]==='PRO' ? 'PRO' : (['D1','D2','D3','NAIA','JUCO'].indexOf(LVLS[A.level])>-1 ? 'COL('+LVLS[A.level]+(A.pos?'·'+A.pos.split(' ')[0]:'')+')' : (LVLS[A.level]||'REC')));
-    var segs=[[POPC[A.pop]||'ADULT','Population',POPX[POPC[A.pop]||'ADULT']],
-              [(brk?brk[0]:'A?'),'Age bracket','Sets every reference range on this page. '+(A.age||'')],
-              [(gk||'—'),'Domain','The industry you are evaluated against, set by your primary role.'],
-              [actC,'Activity','How much you already train, before anything is added.'],
-              [histC,'History',A.hist==='Yes'?'What your body has been held to before.':'No competitive history on record.'],
-              [(GOALC[A.goal]||'GOAL-NA'),'Goal','What everything gets pointed at.']];
-    $('r-acro').textContent=segs.map(function(s){return s[0];}).join('  ·  ');
-    $('r-acrox').innerHTML=segs.map(function(s){return '<div><b>'+s[0]+'</b><span>'+s[1]+'. '+s[2]+'</span></div>';}).join('');
+    /* Four parts now: the code, the label, the explanation, and the words a
+       person actually reads. The code is kept, it just stopped being the headline. */
+    var histWord = A.hist!=='Yes' ? 'No competitive history'
+      : (A.level ? (A.level + (A.pos ? ', ' + A.pos : '')) : 'Competed');
+    var segs=[[POPC[A.pop]||'ADULT','Population',POPX[POPC[A.pop]||'ADULT'], POPWORD[POPC[A.pop]||'ADULT']||'Working adult'],
+              [(brk?brk[0]:'A?'),'Age bracket','Sets every reference range on this page.', (A.age||'Age not given')],
+              [(gk||'—'),'Domain','The industry you are evaluated against, set by your primary role.', (GRPNAME[gk]||'Not given')],
+              [actC,'Activity','How much you already train, before anything is added.', (ACTWORD[actC]||'Not stated')],
+              [histC,'History',A.hist==='Yes'?'What your body has been held to before.':'No competitive history on record.', histWord],
+              [(GOALC[A.goal]||'GOAL-NA'),'Goal','What everything gets pointed at.', (A.goal||'Not given')]];
+    $('r-acro').textContent=segs.map(function(s){return s[3];}).join('  ·  ');
+    $('r-acrox').innerHTML=segs.map(function(s){return '<div><b>'+s[3]+'</b><span>'+s[1]+'. '+s[2]+' <i>'+s[0]+'</i></span></div>';}).join('');
 
     /* 01 frame */
     var t='';
