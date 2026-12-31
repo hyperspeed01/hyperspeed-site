@@ -1608,8 +1608,22 @@ input:focus,select:focus{outline:none;border-color:var(--tr);box-shadow:0 0 0 3p
               [actC,'Activity','How much you already train, before anything is added.', (ACTWORD[actC]||'Not stated')],
               [histC,'History',A.hist==='Yes'?'What your body has been held to before.':'No competitive history on record.', histWord],
               [(GOALC[A.goal]||'GOAL-NA'),'Goal','What everything gets pointed at.', (A.goal||'Not given')]];
-    $('r-acro').textContent=segs.map(function(s){return s[3];}).join('  ·  ');
-    $('r-acrox').innerHTML=segs.map(function(s){return '<div><b>'+s[3]+'</b><span>'+s[1]+'. '+s[2]+' <i>'+s[0]+'</i></span></div>';}).join('');
+    if(A.srvRead && A.srvRead.line){
+      $('r-acro').textContent=A.srvRead.line;
+      var sv=(A.srvRead.base||[]).concat(A.srvRead.added||[]);
+      $('r-acrox').innerHTML=sv.map(function(x){
+        return '<div><b>'+x.word+'</b><span><i>'+x.code+'</i></span></div>'; }).join('');
+    } else {
+      $('r-acro').textContent=segs.map(function(s){return s[3];}).join('  ·  ');
+      $('r-acrox').innerHTML=segs.map(function(s){return '<div><b>'+s[3]+'</b><span>'+s[1]+'. '+s[2]+' <i>'+s[0]+'</i></span></div>';}).join('');
+    }
+    /* the sentence sits directly under the chips */
+    if(A.srvSentence){
+      var sen=document.getElementById('r-sentence');
+      if(!sen){ sen=document.createElement('p'); sen.id='r-sentence'; sen.className='rlede';
+                var ax=$('r-acrox'); ax.parentNode.insertBefore(sen, ax.nextSibling); }
+      sen.textContent=A.srvSentence;
+    }
 
     /* 01 frame */
     var t='';
@@ -1852,6 +1866,9 @@ input:focus,select:focus{outline:none;border-color:var(--tr);box-shadow:0 0 0 3p
         warn.classList.add('on'); btn.disabled=false; btn.innerHTML=label; return false;
       }
       A.sid=j.subject_id; A.tok=j.log_token; A.serverTag=j.tag_display; A.serverFlags=j.flags||[];
+      /* The read is generated in the database now. The page prefers it and
+         falls back to its own render if the server did not send one. */
+      A.srvRead=j.read||null; A.srvSentence=j.sentence||null; A.srvStandard=j.standard||null;
       warn.classList.remove('on');
       btn.disabled=false; btn.innerHTML=label;
       return true;
