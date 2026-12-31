@@ -783,9 +783,9 @@ input:focus,select:focus{outline:none;border-color:var(--tr);box-shadow:0 0 0 3p
             <button class="card plain" type="button" data-v="No"><span class="t">No</span></button>
           </div>
           <div class="reveal" id="surgWrap" hidden>
-            <div class="q"><span class="q-l">Which body part?</span><div class="chips" id="injPart" data-multi="1"></div></div>
-            <div class="q"><span class="q-l">What happened?</span><div class="chips" id="injType" data-multi="1"></div></div>
-            <div class="q"><label class="q-l" for="surgList">Anything else, and roughly when</label><input type="text" id="surgList" placeholder="Left knee, 2019"></div>
+            <div id="injs"></div>
+            <button class="add" type="button" id="addInj">Add another injury</button>
+            <div class="q"><label class="q-l" for="surgList">Anything else <span class="opt">optional</span></label><input type="text" id="surgList" placeholder="Anything that does not fit above"></div>
           </div>
         </div>
 
@@ -1033,6 +1033,11 @@ input:focus,select:focus{outline:none;border-color:var(--tr);box-shadow:0 0 0 3p
          [66,200,'66+','Function is the goal. What you can still do matters more than what you can add.']]
   };
   var DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  /* Injury rows need these at this scope. PARTS lives inside an IIFE below and
+     is not reachable from here, so the list is declared once, here. */
+  var INJPARTS=["Head","Neck","Shoulder","Upper back","Lower back","Elbow","Wrist or hand","Ribs or trunk","Hip","Groin","Hamstring","Quad","Knee","Calf","Achilles","Ankle","Foot"];
+  var INJTYPES=["Surgery","Fracture","Sprain","Strain","Tear","Dislocation","Tendinopathy","Concussion","Car accident","Something else"];
+  var INJSIDES=["Left","Right","Both"];
   var A={name:null,age:null,ageSays:null,read:null,hist:null,sport:null,level:null,pos:null,pop:null,sex:null,intf:null,sid:null,tok:null,days:null,sets:null,mods:[],map:{},goal:null,sleep:null,stress:null};
   var NEED=['name','age','read','hist','goal','days'];
 
@@ -1088,8 +1093,7 @@ input:focus,select:focus{outline:none;border-color:var(--tr);box-shadow:0 0 0 3p
     chips('condChips',["High blood pressure","High cholesterol","Heart condition","Diabetes","Thyroid condition","Asthma or respiratory","Sleep apnea","Autoimmune condition","Arthritis","Gastrointestinal condition","Mental health condition","Cancer","Kidney or liver condition","Blood condition","Anemia","Allergies","Vitamin or mineral deficiency","Hormonal condition","Skin condition","Neurological condition","Migraines","Concussion history","Car accident","Chronic fatigue","Osteoporosis","Long COVID"]);
     chips('medChips',["Blood pressure","Cholesterol","Thyroid","Diabetes or insulin","Antidepressant or anxiety","ADHD","Sleep aid","Pain or anti-inflammatory","Hormone or TRT","Birth control","Allergy","Creatine","Protein","Multivitamin","Vitamin D","Magnesium","Omega-3","Caffeine or pre-workout","Something else"]);
     var PARTS=["Head","Neck","Shoulder","Upper back","Lower back","Elbow","Wrist or hand","Ribs or trunk","Hip","Groin","Hamstring","Quad","Knee","Calf","Achilles","Ankle","Foot"];
-    chips('injPart',PARTS); chips('painPart',PARTS);
-    chips('injType',["Surgery","Fracture","Sprain","Strain","Tear","Dislocation","Tendinopathy","Concussion","Car accident","Something else"]);
+    chips('painPart',PARTS);
     chips('wearChips',["WHOOP","Oura","Garmin","Apple Watch","Fitbit","Samsung Galaxy Watch","Hume Band","Polar","Coros","Something else"]);
     var ps=$('painScale'); for(var q=1;q<=10;q++){ var pb=document.createElement('button'); pb.type='button'; pb.className='dayb'; pb.textContent=q; pb.setAttribute('data-n',q); ps.appendChild(pb); }
   })();
@@ -1338,6 +1342,38 @@ input:focus,select:focus{outline:none;border-color:var(--tr);box-shadow:0 0 0 3p
   function wcard(v,t,s,ic){
     return '<button class="card wk" type="button" data-v="'+v+'">'+sv(I[ic],'ic')+'<span class="t">'+t+'</span><span class="s">'+s+'</span></button>';
   }
+  /* One row per injury, 31 Dec 2026. Was two flat chip lists, which could never
+     say which part went with which injury. */
+  var injSeq=0;
+  function injRows(){
+    var out=[];
+    document.querySelectorAll('#injs .inj').forEach(function(d){
+      var part=d.querySelector('.ipart').value, type=d.querySelector('.itype').value;
+      if(!part && !type) return;
+      out.push({ part:part, side:d.querySelector('.iside').value,
+                 type:type, year:d.querySelector('.iyear').value });
+    });
+    return out;
+  }
+  function injOpts(list,ph){
+    return '<option value="">'+ph+'</option>'+list.map(function(x){
+      return '<option value="'+x+'">'+x+'</option>'; }).join('');
+  }
+  function addInj(){
+    var id=++injSeq;
+    var d=document.createElement('div');
+    d.className='role inj'; d.id='inj'+id;
+    d.innerHTML='<h4><span>Injury '+(id<10?'0':'')+id+'</span>'+
+      (id>1?'<button class="rm" type="button" data-rminj="'+id+'">remove</button>':'')+'</h4>'+
+      '<div class="q"><label class="q-l" for="ip'+id+'">Which body part?</label><select id="ip'+id+'" class="ipart">'+injOpts(INJPARTS,'Pick the part')+'</select></div>'+
+      '<div class="q"><label class="q-l" for="is'+id+'">Which side <span class="opt">optional</span></label><select id="is'+id+'" class="iside">'+injOpts(INJSIDES,'Not sure or not relevant')+'</select></div>'+
+      '<div class="q"><label class="q-l" for="it'+id+'">What happened?</label><select id="it'+id+'" class="itype">'+injOpts(INJTYPES,'Pick what happened')+'</select></div>'+
+      '<div class="q"><label class="q-l" for="iy'+id+'">Roughly what year <span class="opt">optional</span></label><input type="number" id="iy'+id+'" class="iyear" min="1950" max="2035" step="1" placeholder="2019"></div>';
+    $('injs').appendChild(d);
+    d.querySelectorAll('select,input').forEach(function(i){
+      i.addEventListener('change',function(){ railPaint(); foot(); });
+    });
+  }
   function addRole(){
     var id=++roleSeq;
     var opts='<option value="">Select the closest industry</option>'+
@@ -1372,6 +1408,13 @@ input:focus,select:focus{outline:none;border-color:var(--tr);box-shadow:0 0 0 3p
     railPaint(); foot();
   }
   $('addRole').addEventListener('click',function(){ addRole(); workLine(); });
+  $('addInj').addEventListener('click',function(){ addInj(); });
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-rminj]'); if(!b) return;
+    var n=document.getElementById('inj'+b.getAttribute('data-rminj'));
+    if(n) n.remove();
+    railPaint(); foot();
+  });
   document.addEventListener('click',function(e){
     var rm=e.target.closest('[data-rm]');
     if(rm){ var el=$('role'+rm.getAttribute('data-rm')); if(el) el.remove(); workLine(); return; }
@@ -1748,8 +1791,9 @@ input:focus,select:focus{outline:none;border-color:var(--tr);box-shadow:0 0 0 3p
       cond_when:  openYes('condWrap') ? val('condWhen')  : '',
       meds_text:  openYes('medsWrap') ? picked('#medChips .chip.on').join(', ') : '',
       meds_other: openYes('medsWrap') ? val('medsList') : '',
-      injury_parts_text: openYes('surgWrap') ? picked('#injPart .chip.on').join(', ') : '',
-      injury_types_text: openYes('surgWrap') ? picked('#injType .chip.on').join(', ') : '',
+      injuries:          openYes('surgWrap') ? injRows() : [],
+      injury_parts_text: openYes('surgWrap') ? injRows().map(function(r){ return [r.side,r.part].filter(Boolean).join(' '); }).filter(Boolean).join(', ') : '',
+      injury_types_text: openYes('surgWrap') ? injRows().map(function(r){ return r.type; }).filter(Boolean).join(', ') : '',
       injury_note:       openYes('surgWrap') ? val('surgList') : '',
       pain_parts_text: openYes('painWrap') ? picked('#painPart .chip.on').join(', ') : '',
       pain_level:      openYes('painWrap') && painLvl ? painLvl.getAttribute('data-n') : '',
@@ -1819,7 +1863,7 @@ input:focus,select:focus{outline:none;border-color:var(--tr);box-shadow:0 0 0 3p
     if (first) setTimeout(function(){ first.focus({preventScroll:true}); }, 420);
   });
 
-  drawWeek(); addRole(); paint();
+  drawWeek(); addRole(); addInj(); paint();
 })();
 </script>
 
