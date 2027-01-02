@@ -573,6 +573,29 @@ input:focus,select:focus{outline:none;border-color:var(--tr);box-shadow:0 0 0 3p
           <input type="email" id="em" placeholder="you@example.com" autocomplete="email">
         </div>
 
+        <div class="q">
+          <label class="q-l" for="ph">Phone <span class="opt">optional</span></label>
+          <span class="q-h">Only if you want the short version by text.</span>
+          <input type="tel" id="ph" placeholder="(555) 000-0000" autocomplete="tel">
+        </div>
+
+        <div class="q">
+          <span class="q-l">Date of birth</span>
+          <span class="q-h">This sets your age bracket. That is the only thing it does.</span>
+          <div class="row"><select id="dmon" aria-label="Month"></select><select id="dday" aria-label="Day"></select><select id="dyear" aria-label="Year"></select></div>
+        </div>
+
+        <div class="q">
+          <span class="q-l">Gender</span>
+          <span class="q-h">A few reference ranges are banded by sex. Where that applies and you would rather not say, we leave the band out rather than guess.</span>
+          <div class="cards c2" data-g="sex">
+            <button class="card plain" type="button" data-v="Man"><span class="t">Man</span></button>
+            <button class="card plain" type="button" data-v="Woman"><span class="t">Woman</span></button>
+            <button class="card plain" type="button" data-v="Non-binary"><span class="t">Non-binary</span></button>
+            <button class="card plain" type="button" data-v="Not stated"><span class="t">Prefer not to say</span></button>
+          </div>
+        </div>
+
         <div class="sec"><span class="sec-n">02</span><span><span class="sec-t">Your frame</span><span class="sec-s">Unverified is fine. It gives us a scale to read everything else against.</span></span></div>
 
         <div class="q">
@@ -604,28 +627,6 @@ input:focus,select:focus{outline:none;border-color:var(--tr);box-shadow:0 0 0 3p
         </div>
 
         
-        <div class="q">
-          <label class="q-l" for="ph">Phone <span class="opt">optional</span></label>
-          <span class="q-h">Only if you want the short version by text.</span>
-          <input type="tel" id="ph" placeholder="(555) 000-0000" autocomplete="tel">
-        </div>
-
-        <div class="q">
-          <span class="q-l">Date of birth</span>
-          <span class="q-h">This sets your age bracket. That is the only thing it does.</span>
-          <div class="row"><select id="dmon" aria-label="Month"></select><select id="dday" aria-label="Day"></select><select id="dyear" aria-label="Year"></select></div>
-        </div>
-
-        <div class="q">
-          <span class="q-l">Gender</span>
-          <span class="q-h">A few reference ranges are banded by sex. Where that applies and you would rather not say, we leave the band out rather than guess.</span>
-          <div class="cards c2" data-g="sex">
-            <button class="card plain" type="button" data-v="Man"><span class="t">Man</span></button>
-            <button class="card plain" type="button" data-v="Woman"><span class="t">Woman</span></button>
-            <button class="card plain" type="button" data-v="Non-binary"><span class="t">Non-binary</span></button>
-            <button class="card plain" type="button" data-v="Not stated"><span class="t">Prefer not to say</span></button>
-          </div>
-        </div>
 
         <div class="sec"><span class="sec-n">03</span><span><span class="sec-t">Where you sit</span><span class="sec-s">The shape of your week, and what you are aiming at.</span></span></div>
 
