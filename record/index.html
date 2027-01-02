@@ -208,9 +208,16 @@ function render(j){
   if(id.age!=null) bits.push(id.age);
   if(role.label) bits.push(role.label);
   if(role.employer) bits.push(role.employer);
+  if((id.location||{}).label) bits.push(id.location.label);
   var phys=[];
   if(id.height_in!=null) phys.push(Math.floor(id.height_in/12)+"'"+Math.round(id.height_in%12)+'"');
   if(id.weight_lb!=null) phys.push(one(id.weight_lb)+' lb');
+  // "Endomorph, broad or heavy" is two registers in one string; the card only
+  // has room for the plain half, which is the half that means something here
+  if(id.build&&!/not sure/i.test(id.build)){
+    var plain=String(id.build).split(',').pop().trim();
+    phys.push(plain.charAt(0).toUpperCase()+plain.slice(1));
+  }
   if(id.sport) phys.push(id.sport+(id.level?', '+id.level:''));
 
   h+='<div class="hero"><div class="hrow">'
