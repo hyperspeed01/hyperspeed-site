@@ -573,6 +573,37 @@ input:focus,select:focus{outline:none;border-color:var(--tr);box-shadow:0 0 0 3p
           <input type="email" id="em" placeholder="you@example.com" autocomplete="email">
         </div>
 
+        <div class="sec"><span class="sec-n">02</span><span><span class="sec-t">Your frame</span><span class="sec-s">Unverified is fine. It gives us a scale to read everything else against.</span></span></div>
+
+        <div class="q">
+          <span class="q-l">Height</span>
+          <div class="row"><select id="hft"></select><select id="hin"></select></div>
+        </div>
+
+        <div class="q">
+          <label class="q-l" for="wlb">Weight <span class="opt">lb</span></label>
+          <input type="number" id="wlb" min="50" max="600" placeholder="160">
+        </div>
+
+        <div class="q">
+          <span class="q-l">How would you describe your build?</span>
+          <span class="q-h">However you would describe yourself. Nobody is measuring.</span>
+          <div class="chips" id="buildChips" data-g="btype">
+            <button class="chip" type="button" data-v="Ectomorph, small and slim"><span class="t">Small and slim</span></button>
+            <button class="chip" type="button" data-v="Mesomorph, athletic"><span class="t">Athletic</span></button>
+            <button class="chip" type="button" data-v="Endomorph, broad or heavy"><span class="t">Broad or heavy</span></button>
+            <button class="chip" type="button" data-v="Somewhere in between"><span class="t">In between</span></button>
+            <button class="chip" type="button" data-v="Not sure"><span class="t">Not sure</span></button>
+          </div>
+        </div>
+
+        <div class="q">
+          <label class="q-l" for="city">Where are you based? <span class="opt">optional</span></label>
+          <span class="q-h">City and state. We already know your time zone from your browser, which is what decides the day your log lands on. Altitude and climate both matter more than people expect.</span>
+          <input type="text" id="city" placeholder="Colorado Springs, CO" autocomplete="address-level2">
+        </div>
+
+        
         <div class="q">
           <label class="q-l" for="ph">Phone <span class="opt">optional</span></label>
           <span class="q-h">Only if you want the short version by text.</span>
@@ -596,7 +627,7 @@ input:focus,select:focus{outline:none;border-color:var(--tr);box-shadow:0 0 0 3p
           </div>
         </div>
 
-        <div class="sec"><span class="sec-n">02</span><span><span class="sec-t">Where you sit</span><span class="sec-s">The shape of your week, and what you are aiming at.</span></span></div>
+        <div class="sec"><span class="sec-n">03</span><span><span class="sec-t">Where you sit</span><span class="sec-s">The shape of your week, and what you are aiming at.</span></span></div>
 
         <div class="q">
           <span class="q-l">Which of these sounds most like you?</span>
@@ -642,7 +673,7 @@ input:focus,select:focus{outline:none;border-color:var(--tr);box-shadow:0 0 0 3p
       </section>
 
       <section id="s1" hidden>
-        <div class="sec"><span class="sec-n">03</span><span><span class="sec-t">Your activity</span><span class="sec-s">What you do, how often, and where it actually lands in the week.</span></span></div>
+        <div class="sec"><span class="sec-n">04</span><span><span class="sec-t">Your activity</span><span class="sec-s">What you do, how often, and where it actually lands in the week.</span></span></div>
 
         <div class="q">
           <span class="q-l">How many days a week are you physically active?<span class="req">required</span></span>
@@ -679,7 +710,7 @@ input:focus,select:focus{outline:none;border-color:var(--tr);box-shadow:0 0 0 3p
       </section>
 
       <section id="s2" hidden>
-        <div class="sec w"><span class="sec-n">04</span><span><span class="sec-t">Your work</span><span class="sec-s">Most people hold one role. Add every one you actually hold, paid or not. This is the half nothing else measures.</span></span></div>
+        <div class="sec w"><span class="sec-n">05</span><span><span class="sec-t">Your work</span><span class="sec-s">Most people hold one role. Add every one you actually hold, paid or not. This is the half nothing else measures.</span></span></div>
 
         <div id="roles"></div>
         <button class="add" type="button" id="addRole">+ add another role</button>
@@ -693,17 +724,6 @@ input:focus,select:focus{outline:none;border-color:var(--tr);box-shadow:0 0 0 3p
       </section>
 
       <section id="s3" hidden>
-        <div class="sec"><span class="sec-n">05</span><span><span class="sec-t">Your frame</span><span class="sec-s">Unverified is fine. Type what you know and leave the rest blank.</span></span></div>
-
-        <div class="q">
-          <span class="q-l">Height</span>
-          <div class="row"><select id="hft"></select><select id="hin"></select></div>
-        </div>
-        <div class="q">
-          <label class="q-l" for="wlb">Weight <span class="opt">lb</span></label>
-          <input type="number" id="wlb" min="50" max="600" placeholder="160">
-        </div>
-
         <div class="sec"><span class="sec-n">06</span><span><span class="sec-t">A normal week</span><span class="sec-s">Sleep, food, water and pressure. These four move more than anything else you will log.</span></span></div>
 
         <div class="q">
@@ -1212,6 +1232,7 @@ input:focus,select:focus{outline:none;border-color:var(--tr);box-shadow:0 0 0 3p
     group.querySelectorAll('.card, .chip').forEach(function(c){ c.classList.toggle('on',c===b); });
     if(g==='sex'){ A.sex=v; }
     if(g==='intf'){ A.intf=v; }
+    if(g==='btype'){ A.btype=v; }
     if(g==='arch'){ A.read=b.getAttribute('data-read'); A.pop=v; set('v-read',A.read,'tr'); }
     if(g==='hist'){
       A.hist=v; $('sportWrap').hidden=(v!=='Yes');
@@ -1806,6 +1827,9 @@ input:focus,select:focus{outline:none;border-color:var(--tr);box-shadow:0 0 0 3p
       meals: meals?meals.getAttribute('data-n'):'', water: val('wtr'),
       work_interferes: A.intf||'',
       height_ft: val('hft'), height_in: val('hin'), weight_lb: val('wlb'),
+      body_type: A.btype||'',
+      place: (val('city').split(',')[0]||'').trim(),
+      region: (val('city').split(',')[1]||'').trim(),
       rhr: val('rhr'), bodyfat: val('bf'), bp: val('bp'),
       wearables_text: openYes('wearWrap') ? picked('#wearChips .chip.on').join(', ') : '',
       wearable_other: openYes('wearWrap') ? val('wearOther') : '',
