@@ -1,113 +1,117 @@
 <!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Your record - HyperSpeed</title>
+<title>Your block - HyperSpeed</title>
 <style>
 :root{--bg:#f6f6f4;--card:#fff;--ink:#15161a;--body:#3a3832;--dim:#6a6761;--line:#e3e1dd;
- --line2:#eeece8;--accent:#1f5fa8;--good:#2f7d58;--watch:#b07400;--flag:#a33a2a;--r:14px;
- --cell:#e6e3dd}
+ --line2:#eeece8;--accent:#1f5fa8;--good:#2f7d58;--watch:#b07400;--flag:#a33a2a;
+ --cell:#e6e3dd;--hero:#15161a;--heroink:#f4f5f7;--herodim:#9a9792;--herocell:#2c2e36;--r:16px}
 @media(prefers-color-scheme:dark){:root{--bg:#0a0b0e;--card:#14161c;--ink:#f2f4f8;--body:#c9ccd4;
  --dim:#9a978f;--line:#272b34;--line2:#1d212a;--accent:#5a9bf0;--good:#4bb77f;--watch:#d9a23b;
- --flag:#e0705c;--cell:#272b34}}
+ --flag:#e0705c;--cell:#272b34;--hero:#1b1e26;--heroink:#f4f5f7;--herodim:#9a978f;--herocell:#2f333d}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--body);padding:20px 14px 60px;
- font:15px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.wrap{max-width:620px;margin:0 auto}
+body{margin:0;background:var(--bg);color:var(--body);padding:18px 13px 64px;
+ font:15px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+ -webkit-font-smoothing:antialiased}
+.wrap{max-width:640px;margin:0 auto}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
- padding:22px 20px;margin:0 0 14px}
-.lab{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:9px;
- letter-spacing:1.1px;color:var(--dim);text-transform:uppercase;margin:0 0 10px}
-h1{font-size:22px;line-height:1.25;margin:0 0 6px;color:var(--ink);letter-spacing:-.02em}
-h2{font-size:15px;margin:0 0 4px;color:var(--ink)}
+ padding:20px;margin:0 0 13px}
+.lab{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:8.5px;
+ letter-spacing:1.2px;color:var(--dim);text-transform:uppercase;margin:0 0 12px}
+h1{font-size:21px;line-height:1.25;margin:0 0 8px;color:var(--ink);letter-spacing:-.02em}
 p{margin:0 0 12px}
-.hd{display:flex;align-items:center;gap:12px;margin:0 0 16px}
-.hd img{width:42px;height:auto;display:block}
-.hd .t{font-size:16px;font-weight:700;color:var(--ink);line-height:1.2}
-.hd .s{font-size:9.5px;letter-spacing:.4px;color:var(--dim)}
-.hd .r{margin-left:auto;font-size:11px;font-weight:600;color:var(--dim)}
 
-/* identity */
-/* flex rather than grid: an auto-fit grid leaves empty cells at the end of the
-   last row and they read as a hole in the card */
-.idrow{display:flex;flex-wrap:wrap;gap:1px;background:var(--line2);
- border:1px solid var(--line2);border-radius:10px;overflow:hidden}
-.idc{background:var(--card);padding:11px 12px;flex:1 1 112px;min-width:112px}
-.idc .k{font-family:ui-monospace,monospace;font-size:8px;letter-spacing:1px;color:var(--dim)}
-.idc .v{font-size:14px;font-weight:700;color:var(--ink);margin-top:3px;line-height:1.3}
+/* masthead */
+.top{display:flex;align-items:center;gap:11px;margin:0 0 14px;padding:0 2px}
+.top img{width:34px;display:block}
+.top .t{font-size:15px;font-weight:700;color:var(--ink);letter-spacing:-.02em}
+.top .s{font-size:8.5px;letter-spacing:1px;color:var(--dim)}
+.top .r{margin-left:auto;font-size:8.5px;letter-spacing:1px;color:var(--dim);text-align:right}
 
-/* battery */
-.bat{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.bnum{font-size:44px;font-weight:800;color:var(--ink);line-height:1;letter-spacing:-.03em}
-.bof{font-size:15px;color:var(--dim);font-weight:600}
-.bword{font-family:ui-monospace,monospace;font-size:10px;letter-spacing:1.2px}
-.batwrap{display:inline-flex;align-items:center}
-.shell{display:inline-flex;align-items:center;gap:3px;border:2px solid var(--ink);
- border-radius:9px;padding:4px;opacity:.9}
-.shell i{display:block;width:13px;height:22px;border-radius:2px;background:var(--cell)}
-.nub{width:4px;height:11px;background:var(--ink);border-radius:0 2px 2px 0;opacity:.9}
-.meta{font-size:12.5px;color:var(--dim);margin-top:12px}
+/* the card: roster / player card */
+.hero{background:var(--hero);border:1px solid var(--hero);border-radius:var(--r);
+ padding:20px;margin:0 0 13px;color:var(--heroink)}
+.hrow{display:flex;align-items:center;gap:15px}
+.face{width:74px;height:74px;border-radius:14px;flex:0 0 74px;object-fit:cover;
+ background:var(--herocell);border:1px solid rgba(255,255,255,.14);display:block}
+.face.ph{display:flex;align-items:center;justify-content:center;
+ font:700 26px/1 ui-sans-serif,system-ui;color:var(--herodim)}
+.who{min-width:0;flex:1}
+.who .nm{font-size:21px;font-weight:800;color:var(--heroink);letter-spacing:-.03em;
+ line-height:1.15}
+.who .sub{font-size:12.5px;color:var(--herodim);margin-top:3px;line-height:1.4}
+.who .tag{font-family:ui-monospace,monospace;font-size:8.5px;letter-spacing:.9px;
+ color:var(--herodim);margin-top:7px;word-break:break-word;opacity:.85}
+.bwrap{text-align:right;flex:0 0 auto}
+.bnum{font-size:40px;font-weight:800;line-height:1;letter-spacing:-.04em}
+.bsub{font-family:ui-monospace,monospace;font-size:8.5px;letter-spacing:1.1px;
+ color:var(--herodim);margin-top:4px}
 
-/* 90 day history, bars not a line */
-.hist{display:flex;align-items:flex-end;gap:1px;height:48px;margin-top:14px}
-.hist i{flex:1;min-width:1px;background:var(--cell);border-radius:1px 1px 0 0}
-.histk{display:flex;justify-content:space-between;font-size:10px;color:var(--dim);margin-top:5px}
+/* the longitudinal block bar: one cell per day */
+.blockbar{display:flex;gap:2px;margin:18px 0 0;height:30px;align-items:flex-end}
+.blockbar i{flex:1;border-radius:2px;background:var(--herocell);min-width:2px;height:100%}
+.bk{display:flex;justify-content:space-between;font-family:ui-monospace,monospace;
+ font-size:8.5px;letter-spacing:.7px;color:var(--herodim);margin-top:7px}
 
-/* stats */
-.st{border-top:1px solid var(--line2);padding:13px 0}
-.st:first-of-type{border-top:0}
-.sth{display:flex;align-items:baseline;gap:8px}
-.sth .ic{width:17px;height:17px;flex:0 0 17px;opacity:.75}
-.sth .n{font-size:13px;font-weight:700;color:var(--ink)}
-.sth .v{margin-left:auto;font-size:15px;font-weight:800;color:var(--ink)}
-.src{font-family:ui-monospace,monospace;font-size:8px;letter-spacing:.8px;
- border:1px solid var(--line);border-radius:4px;padding:2px 5px;color:var(--dim)}
-.bar{height:7px;background:var(--cell);border-radius:4px;margin:8px 0 6px;overflow:hidden}
+/* verdict chips */
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:2px}
+.chip{font-family:ui-monospace,monospace;font-size:8.5px;letter-spacing:.9px;
+ border:1px solid var(--line);border-radius:999px;padding:5px 10px;color:var(--dim)}
+.chip b{font-weight:700}
+
+/* numbers */
+.st{border-top:1px solid var(--line2);padding:15px 0}
+.st:first-of-type{border-top:0;padding-top:2px}
+.sth{display:flex;align-items:center;gap:9px}
+.sth .ic{width:19px;height:19px;flex:0 0 19px;opacity:.72}
+.sth .n{font-size:13.5px;font-weight:700;color:var(--ink)}
+.sth .v{margin-left:auto;font-size:19px;font-weight:800;color:var(--ink);letter-spacing:-.02em}
+.sth .u{font-size:11.5px;color:var(--dim);font-weight:600;margin-left:3px}
+.verd{font-family:ui-monospace,monospace;font-size:8px;letter-spacing:.9px;
+ padding:3px 7px;border-radius:5px;margin-top:7px;display:inline-block}
+.bar{height:6px;background:var(--cell);border-radius:4px;margin:9px 0 0;overflow:hidden}
 .bar i{display:block;height:100%;border-radius:4px}
-.sub{font-size:12.5px;color:var(--dim)}
+.sub{font-size:12.5px;color:var(--dim);margin-top:7px}
+
+/* trends */
+.tr{display:flex;align-items:baseline;gap:9px;padding:9px 0;border-top:1px solid var(--line2)}
+.tr:first-of-type{border-top:0}
+.tr .k{font-size:13.5px;font-weight:700;color:var(--ink);text-transform:capitalize}
+.tr .c{margin-left:auto;font-family:ui-monospace,monospace;font-size:12px;color:var(--dim)}
 
 /* week */
 table{width:100%;border-collapse:collapse;font-size:13px}
 th{font-family:ui-monospace,monospace;font-size:8px;letter-spacing:1px;color:var(--dim);
  text-align:left;font-weight:400;padding:0 6px 7px 0}
-td{padding:7px 6px 7px 0;border-top:1px solid var(--line2);vertical-align:top}
-td.d{white-space:nowrap;color:var(--ink);font-weight:600}
-.today td{background:rgba(31,95,168,.05)}
-.sd{color:var(--dim)}
-.dd{color:var(--ink);font-weight:600}
+td{padding:8px 6px 8px 0;border-top:1px solid var(--line2);vertical-align:top}
+td.d{white-space:nowrap;color:var(--ink);font-weight:700}
 .off{color:var(--dim)}
 
-/* decode */
-.dec{border-top:1px solid var(--line2);padding:12px 0}
-.dec:first-of-type{border-top:0;padding-top:2px}
-.dec .k{font-family:ui-monospace,monospace;font-size:8px;letter-spacing:1.1px;color:var(--dim)}
-.dec .v{font-size:14px;font-weight:700;color:var(--ink);margin:4px 0 3px}
-.dec .m{font-size:12.5px;color:var(--body)}
-
-/* flags */
-.fl{display:flex;gap:10px;padding:11px 0;border-top:1px solid var(--line2)}
-.fl:first-of-type{border-top:0}
-.fl .dot{width:8px;height:8px;border-radius:50%;margin-top:6px;flex:0 0 8px}
-.fl .s{font-size:13px;font-weight:700;color:var(--ink)}
-.fl .l{font-size:12.5px;color:var(--dim)}
-
-.cta{display:block;background:var(--accent);color:#fff;text-align:center;font-weight:700;
- text-decoration:none;padding:15px;border-radius:11px;margin-top:4px}
-.foot{font-size:11.5px;color:var(--dim);text-align:center;margin:18px 0 0;line-height:1.7}
+/* actions */
+.ask{font-size:15px;font-weight:700;color:var(--ink);margin:0 0 4px}
+.cta{display:block;width:100%;background:var(--accent);color:#fff;text-align:center;
+ font:inherit;font-weight:700;text-decoration:none;padding:15px;border-radius:12px;
+ border:0;cursor:pointer;margin-top:10px}
+.cta.alt{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+.two{display:flex;gap:9px;margin-top:10px}
+.two button{flex:1}
+textarea{width:100%;margin-top:10px;padding:12px;font:inherit;font-size:14px;color:var(--ink);
+ background:transparent;border:1px solid var(--line);border-radius:11px;resize:vertical;
+ min-height:74px}
+textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.done{font-size:13.5px;color:var(--good);font-weight:600;margin-top:11px}
+.foot{font-size:11.5px;color:var(--dim);text-align:center;margin:20px 0 0;line-height:1.7}
 .hide{display:none}
-#err h1{margin-bottom:10px}
 </style></head><body>
 <div class="wrap">
-
-<div id="boot" class="card"><p class="sub">Reading your record…</p></div>
-
+<div id="boot" class="card"><p class="sub" style="margin:0">Reading your record…</p></div>
 <div id="err" class="card hide">
   <h1>That link is not one of ours.</h1>
   <p class="sub">It may have been copied incompletely. Your log link is a private address that
    does not expire, and you can have it sent again.</p>
   <a class="cta" href="/access">Get my link back</a>
 </div>
-
 <main id="page" class="hide"></main>
 </div>
 
@@ -115,286 +119,287 @@ td.d{white-space:nowrap;color:var(--ink);font-weight:600}
 var SB='https://lhjiczwpffxrfsscwtqx.supabase.co';
 var KEY='sb_publishable_O8nIVHcxss0kmE3U0rnN1A_FSBHOSha';
 var ASSET='https://hyperspeed.systems/assets';
+var TOKEN='';
 
 function q(n){return new URLSearchParams(location.search).get(n)||'';}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){
   return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-// Number(null) is 0 and Number('') is 0, so a missing value was rendering as
-// a real zero: "averaging 0 over seven days" for somebody with no readings in
-// the window, and a red tone on every absent battery. Absent is not zero.
-function num(v){
-  if(v===null||v===undefined||v==='') return null;
-  var n=Number(v);return isFinite(n)?n:null;
-}
+// Number(null) is 0 and Number('') is 0. Absent is not zero.
+function num(v){if(v===null||v===undefined||v==='')return null;
+  var n=Number(v);return isFinite(n)?n:null;}
 function one(v){var n=num(v);return n===null?null:Math.round(n*10)/10;}
-
-/* the battery is a battery. his instruction, and it is not negotiable. */
-function battery(pct,tone){
-  var lit=Math.max(0,Math.min(10,Math.round((num(pct)||0)/10))),cells='';
-  for(var i=0;i<10;i++){cells+='<i style="background:'+(i<lit?'var(--'+tone+')':'var(--cell)')+'"></i>';}
-  // shell and terminal nub are one unit, or the flex gap floats the nub away
-  return '<span class="batwrap"><span class="shell">'+cells+'</span><span class="nub"></span></span>';
+function rpc(fn,body){
+  return fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',
+    headers:{apikey:KEY,'Content-Type':'application/json'},
+    body:JSON.stringify(body)}).then(function(r){return r.json();});
 }
+
 function toneFor(v){var n=num(v);return n===null?'dim':n>=70?'good':n>=50?'watch':'flag';}
 function wordFor(v){var n=num(v);return n===null?'':n>=70?'CHARGED':n>=50?'HOLDING':'DEPLETED';}
 
+/* a verdict is only worth printing in a colour that means something */
+function verdTone(v){
+  v=String(v||'');
+  if(/NOT ON RECORD|NOT STARTED|NOT ENOUGH/.test(v)) return 'dim';
+  if(/UNDER THE FLOOR|WELL OVER|ALL THREE|THIN/.test(v)) return 'flag';
+  if(/SHORT OF|OVER THE BAND|UNDER THE GUIDELINE|PULLING|SOME DAYS/.test(v)) return 'watch';
+  return 'good';
+}
+function verdict(v){
+  var t=verdTone(v);
+  var bg=t==='dim'?'var(--cell)':'color-mix(in srgb, var(--'+t+') 14%, transparent)';
+  return '<span class="verd" style="color:var(--'+t+');background:'+bg+'">'+esc(v)+'</span>';
+}
 function bar(pct,tone){
   var p=Math.max(0,Math.min(100,num(pct)||0));
   return '<div class="bar"><i style="width:'+p+'%;background:var(--'+tone+')"></i></div>';
 }
 
-function statRow(icon,name,value,src,barHtml,sub){
+function statRow(icon,name,value,unit,verd,barHtml,sub){
   return '<div class="st"><div class="sth">'
    +'<img class="ic" src="'+ASSET+'/'+icon+'.png" alt="">'
    +'<span class="n">'+esc(name)+'</span>'
-   +(src?'<span class="src">'+esc(src)+'</span>':'')
-   +'<span class="v">'+value+'</span></div>'
-   +(barHtml||'')+(sub?'<div class="sub">'+sub+'</div>':'')+'</div>';
+   +'<span class="v">'+value+(unit?'<span class="u">'+esc(unit)+'</span>':'')+'</span></div>'
+   +(barHtml||'')+(verd?verdict(verd):'')
+   +(sub?'<div class="sub">'+sub+'</div>':'')+'</div>';
 }
 
-var SEG={population:'Population',age:'Age bracket',domain:'Industry',
-         activity:'Activity',history:'History',goal:'Goal'};
-
-/* Built from their own numbers, not described in general. This is the full
-   decode: all six segments. Four of them were taken out of the welcome email
-   on 1 Jan because the line above them already said the same words. Here
-   there is room to say what each one actually does. */
-function meaning(seg,j){
-  var r=j.ref||{}, h=(j.standard&&j.standard.hours)||{};
-  var band=h.ideal?String(h.ideal).replace('-',' to '):null;
-  switch(seg){
-    case 'population':
-      return 'Which kind of load your life is built around. Your job is read first, and your training is read on top of it, never the other way round.';
-    case 'age':
-      return r.sleep_rec_lo!=null
-        ? 'Sets every reference range on this page. At your bracket the sleep range is '+r.sleep_rec_lo+' to '+r.sleep_rec_hi+' hours, and the floor is '+r.sleep_floor+'.'
-        : 'Sets every reference range on this page.';
-    case 'domain':
-      return band
-        ? 'The demand profile you are measured against. Your occupational band is '+band+' hours a week'+(h.notice_at?', it gets noticed above '+h.notice_at:'')+(h.flag_at?' and flagged above '+h.flag_at:'')+'.'
-        : 'The demand profile you are measured against.';
-    case 'activity':
-      return 'What you already do in a week, before anything is added. Nothing gets prescribed on top of this without counting it first.';
-    case 'history':
-      return 'What your body has been held to before. It sets the ceiling and it changes what would ever be asked of you.';
-    case 'goal':
-      return 'What all of it gets pointed at. It decides which of these numbers matters most when two of them disagree.';
-    default: return '';
-  }
+function initials(n){
+  return String(n||'').trim().split(/\s+/).slice(0,2)
+    .map(function(p){return p[0]||'';}).join('').toUpperCase()||'?';
 }
 
 function render(j){
-  var id=j.identity||{}, b=j.battery||{}, s=j.standard||{}, r=j.ref||{},
-      rec=j.record||{}, code=j.code||{};
+  var id=j.identity||{}, b=j.battery||{}, a=j.block||{}, w=j.words||{},
+      blk=(a.block)||{}, avg=(a.averages)||{}, rec=j.record||{}, code=j.code||{};
   var h='';
 
-  /* header */
-  h+='<div class="hd"><img src="'+ASSET+'/hs-mark.png" alt="HyperSpeed">'
-   +'<div><div class="t">HyperSpeed</div><div class="s mono">'+esc(j.subject_id)+' &middot; YOUR RECORD</div></div>'
-   +'<div class="r">'+esc(rec.days_logged||0)+' days</div></div>';
+  /* masthead */
+  h+='<div class="top"><img src="'+ASSET+'/hs-mark.png" alt="HyperSpeed">'
+   +'<div><div class="t">HyperSpeed</div>'
+   +'<div class="s mono">'+esc(j.subject_id)+' &middot; BLOCK REVIEW</div></div>'
+   +'<div class="r mono">BLOCK '+esc(blk.n||1)+'<br>DAY '+esc(blk.day_of||0)
+   +' OF '+esc(blk.length||28)+'</div></div>';
 
-  /* who you are */
-  var cells=[];
-  if(id.full_name) cells.push(['NAME',esc(id.full_name)]);
-  if(id.age!=null) cells.push(['AGE',esc(id.age)+(id.bracket_label?' <span style="font-weight:400;color:var(--dim)">'+esc(id.bracket_label)+'</span>':'')]);
-  if(id.height_in!=null) cells.push(['HEIGHT',Math.floor(id.height_in/12)+"'"+Math.round(id.height_in%12)+'"']);
-  if(id.weight_lb!=null) cells.push(['WEIGHT',esc(one(id.weight_lb))+' lb']);
-  var role=(id.roles&&id.roles[0])||null;
-  if(role){
-    cells.push(['ROLE',esc(role.label||role.short||'')]);
-    if(role.employer) cells.push(['EMPLOYER',esc(role.employer)]);
-  }
-  if(id.sport) cells.push(['SPORT',esc(id.sport)+(id.level?' <span style="font-weight:400;color:var(--dim)">'+esc(id.level)+'</span>':'')]);
-  if(cells.length){
-    h+='<div class="card"><div class="lab">Who the record has</div><div class="idrow">';
-    cells.forEach(function(c){h+='<div class="idc"><div class="k">'+c[0]+'</div><div class="v">'+c[1]+'</div></div>';});
-    h+='</div></div>';
-  }
+  /* the card.
+     The hero number is THIS BLOCK's battery, not the all-time latest. Showing
+     the latest reading here put 64.6 on the card above a sentence saying the
+     battery is not scored yet, because the last reading belonged to the
+     previous block. A block review's headline has to come from the block. */
+  var lat=one((avg.battery||{}).v), tn=toneFor(lat);
+  var role=(id.roles&&id.roles[0])||{};
+  var bits=[];
+  if(id.age!=null) bits.push(id.age);
+  if(role.label) bits.push(role.label);
+  if(role.employer) bits.push(role.employer);
+  var phys=[];
+  if(id.height_in!=null) phys.push(Math.floor(id.height_in/12)+"'"+Math.round(id.height_in%12)+'"');
+  if(id.weight_lb!=null) phys.push(one(id.weight_lb)+' lb');
+  if(id.sport) phys.push(id.sport+(id.level?', '+id.level:''));
 
-  /* the battery */
-  var togo=num(b.to_go)||0, lat=one(b.latest);
-  h+='<div class="card"><div class="lab">Your battery</div>';
-  if(togo>0||lat===null){
-    h+='<div class="bat">'+battery(0,'dim')+'<div><div class="bof">'+(7-togo)+' of 7 mornings in</div></div></div>'
-     +'<p class="meta">The battery switches on at seven logged days. '+togo+' to go. It reads your work, your sleep and your training as one number, which is the only place those three meet.</p>';
-  }else{
-    var tn=toneFor(lat);
-    h+='<div class="bat"><div class="bnum" style="color:var(--'+tn+')">'+lat+'</div>'
-     +'<div><div class="bof">/100</div><div class="bword" style="color:var(--'+tn+')">'+wordFor(lat)+'</div></div>'
-     +battery(lat,tn)+'</div>';
-    // "averaging" has to lead whichever window actually exists, and when the
-    // two agree there is only one fact, so say it once
-    var m7=one(b.mean_7), m28=one(b.mean_28), bits=[];
-    if(m7!=null&&m28!=null){
-      bits.push(m7===m28 ? 'averaging '+m7+' so far'
-                         : 'averaging '+m7+' over seven days and '+m28+' over twenty-eight');
-    }else if(m7!=null) bits.push('averaging '+m7+' over seven days');
-    else if(m28!=null) bits.push('averaging '+m28+' over twenty-eight days');
-    h+='<p class="meta">This is the only number that reads your work, your sleep and your training as one thing'
-     +(bits.length?', '+bits.join(' and '):'')+'. '+esc(b.readings||0)+' readings on file.</p>';
+  h+='<div class="hero"><div class="hrow">'
+   +'<img id="face" class="face" alt="" src="'+ASSET+'/hs-mark.png" style="visibility:hidden">'
+   +'<div id="facePh" class="face ph">'+esc(initials(id.full_name))+'</div>'
+   +'<div class="who"><div class="nm">'+esc(id.full_name||id.first_name||'')+'</div>'
+   +(bits.length?'<div class="sub">'+esc(bits.join(' · '))+'</div>':'')
+   +(phys.length?'<div class="sub">'+esc(phys.join(' · '))+'</div>':'')
+   +(code.tag?'<div class="tag">'+esc(code.tag)+'</div>':'')
+   +'</div>'
+   +'<div class="bwrap"><div class="bnum" style="color:var(--'+tn+')">'
+   +(lat!=null?lat:'&mdash;')+'</div>'
+   +'<div class="bsub">'+(lat!=null?wordFor(lat):'NOT SCORED')+'</div></div>'
+   +'</div>';
 
-    /* history as bars. not a line chart. */
-    var ser=(b.series||[]).filter(function(x){return x.v!=null;});
-    if(ser.length>6){
-      h+='<div class="hist">';
-      ser.forEach(function(x){
-        var v=num(x.v)||0;
-        h+='<i style="height:'+Math.max(4,v)+'%;background:var(--'+toneFor(v)+');opacity:.75"></i>';
-      });
-      h+='</div><div class="histk"><span>'+esc(ser[0].d)+'</span><span>'+esc(ser[ser.length-1].d)+'</span></div>';
-    }
-  }
-  h+='</div>';
-
-  /* how the system sees you, in full */
-  h+='<div class="card"><div class="lab">How the system sees you</div>';
-  // tag_display is not consistent across subjects: the live intake writes a
-  // code, older rows hold the plain sentence. Printing a prose tag above the
-  // plain line says the same thing twice, which is exactly the duplication
-  // taken out of the welcome email. Only treat it as a code if it reads like one.
-  var tag=String(code.tag||'');
-  var upper=(tag.match(/[A-Z]/g)||[]).length, lower=(tag.match(/[a-z]/g)||[]).length;
-  var isCode=tag.length>0&&upper>=lower;
-  if(isCode) h+='<div class="mono" style="font-size:13px;font-weight:700;color:var(--ink);line-height:1.6;word-break:break-word">'+esc(tag)+'</div>';
-  if(code.line) h+='<div style="font-size:13px;font-weight:600;color:var(--ink);'+(isCode?'margin-top:9px':'')+'">'+esc(code.line)+'</div>';
-  if(code.sentence) h+='<p style="font-size:14px;margin-top:11px">'+esc(code.sentence)+'</p>';
-  var base=code.base||[];
-  if(base.length){
-    h+='<div style="border-top:1px solid var(--line2);margin-top:14px"></div>'
-     +'<div class="lab" style="padding-top:12px;margin-bottom:2px">What each part means, for you</div>';
-    base.forEach(function(x){
-      var seg=String(x.seg||''), w=String(x.word||'');
-      if(seg==='goal') w=w.replace(/^Goal:\s*/i,'');
-      if(seg==='age'&&id.bracket_label) w=w+', in the '+id.bracket_label+' bracket';
-      h+='<div class="dec"><div class="k">'+esc((SEG[seg]||seg).toUpperCase())+'</div>'
-       +'<div class="v">'+esc(w)+'</div><div class="m">'+esc(meaning(seg,j))+'</div></div>';
+  /* the longitudinal bar: one cell per day of the block */
+  var days=(blk.days||[]);
+  if(days.length){
+    h+='<div class="blockbar">';
+    days.forEach(function(d){
+      var v=num(d.battery);
+      if(d.ahead) h+='<i style="opacity:.25;height:34%"></i>';
+      else if(!d.logged) h+='<i style="background:transparent;border:1px dashed rgba(255,255,255,.22);height:34%"></i>';
+      else if(v===null) h+='<i style="height:34%"></i>';
+      else h+='<i style="height:'+Math.max(22,v)+'%;background:var(--'+toneFor(v)+')"></i>';
     });
+    h+='</div><div class="bk"><span>'+esc(blk.from||'')+'</span>'
+     +'<span>'+esc(blk.logged||0)+' LOGGED &middot; '+esc(blk.missed||0)+' MISSED</span>'
+     +'<span>'+esc(blk.to||'')+'</span></div>';
   }
   h+='</div>';
 
-  /* the three readings */
-  var sl=s.sleep||{}, ac=s.activity||{}, hr=s.hours||{};
-  h+='<div class="card"><div class="lab">Your numbers</div>';
-  if(sl.avg_7d!=null||sl.source){
-    var need=r.sleep_rec_lo, hi=r.sleep_rec_hi, v=one(sl.avg_7d);
-    var tn=sl.band==='UNDER'?'flag':sl.band==='OVER'?'watch':'good';
-    h+=statRow('icon-sleep','Sleep',(v!=null?v+' h':'&mdash;'),
-      sl.source==='record'?'LOGGED':'DECLARED',
-      v!=null&&hi?bar(v/hi*100,tn):'',
-      need?'Your bracket needs '+need+' to '+hi+' hours. '+(sl.nights_28!=null?sl.nights_28+' nights on record in the last 28.':''):'');
-  }
-  if(hr.per_week!=null){
-    var band=hr.ideal?String(hr.ideal).replace('-',' to '):null;
-    var hv=one(hr.per_week), hiH=hr.flag_at||70;
-    var tnh=hr.band==='OVER'||hr.band==='HIGH'?'watch':'good';
-    h+=statRow('icon-work','Work',hv+' h/wk',
-      hr.source==='record'?'LOGGED':'DECLARED',
-      bar(hv/hiH*100,tnh),
-      band?'Your industry band is '+band+' hours a week.':'');
-  }
-  if(ac.min_7d!=null||ac.days_declared!=null){
-    var mins=num(ac.min_7d);
-    h+=statRow('icon-train','Training',
-      (mins!=null?Math.round(mins)+' min':(ac.days_declared+' d/wk')),
-      ac.source==='record'?'LOGGED':'DECLARED',
-      mins!=null?bar(mins/420*100,ac.band==='ABOVE'?'good':'watch'):'',
-      'Measured against 150 minutes a week, the public health guideline. You are '
-      +esc(String(ac.band||'').toLowerCase())+' it.');
-  }
+  /* what this block says */
+  h+='<div class="card"><div class="lab">What this block says</div>';
+  if(w.headline) h+='<h1>'+esc(w.headline)+'</h1>';
+  if(w.capacity) h+='<p>'+esc(w.capacity)+'</p>';
+  h+='<div class="chips">'
+   +'<span class="chip">BALANCE <b style="color:var(--'+verdTone(w.balance)+')">'+esc(w.balance||'')+'</b></span>'
+   +'<span class="chip">CONSISTENCY <b style="color:var(--'+verdTone((w.consistency||{}).word)+')">'
+   +esc((w.consistency||{}).word||'')+'</b> '+esc((w.consistency||{}).pct||0)+'%</span>'
+   +'</div></div>';
+
+  /* your numbers, as averages, each with a verdict */
+  var sl=avg.sleep||{}, wk=avg.work||{}, tr=avg.training||{};
+  h+='<div class="card"><div class="lab">Your numbers, averaged across this block</div>';
+
+  var slv=one(sl.v);
+  h+=statRow('icon-sleep','Sleep', slv!=null?slv:'&mdash;', slv!=null?'h / night':'', w.sleep,
+    slv!=null&&sl.hi?bar(slv/sl.hi*100, verdTone(w.sleep)):'',
+    sl.lo?('Your bracket needs '+sl.lo+' to '+sl.hi+' hours.'
+      +(sl.declared!=null?' You expected '+one(sl.declared)+'.':'')):'');
+
+  var wkv=one(wk.v);
+  h+=statRow('icon-work','Work', wkv!=null?wkv:'&mdash;', wkv!=null?'h / week':'', w.work,
+    wkv!=null&&wk.flag_at?bar(wkv/wk.flag_at*100, verdTone(w.work)):'',
+    (wk.band?'Your industry band is '+String(wk.band).replace('-',' to ')+' hours a week.':'')
+    +(wk.declared!=null?' You told us '+one(wk.declared)+'.':''));
+
+  var trv=one(tr.v);
+  h+=statRow('icon-train','Training', trv!=null?trv:'&mdash;', trv!=null?'min / week':'', w.training,
+    trv!=null?bar(trv/300*100, verdTone(w.training)):'',
+    // four combinations of (days known, declared known) and all four have to
+    // come out as a sentence rather than "a week., against the 4 you described"
+    (function(){
+      var s='The guideline is 150 minutes a week.';
+      if(tr.days!=null&&tr.declared_days!=null)
+        s+=' You are on '+one(tr.days)+' days a week, against the '+tr.declared_days+' you described.';
+      else if(tr.days!=null) s+=' You are on '+one(tr.days)+' days a week.';
+      else if(tr.declared_days!=null) s+=' You described '+tr.declared_days+' training days a week.';
+      return s;
+    })());
   h+='</div>';
 
-  /* the week, said against did */
-  var wk=(j.week&&j.week.days)||[];
-  if(wk.length){
-    h+='<div class="card"><div class="lab">This week</div>'
-     +'<table><tr><th>Day</th><th>Said</th><th>Did</th></tr>';
-    wk.forEach(function(d){
-      var sd=d.said||{}, dd=d.did||{};
-      var off=(num(sd.work_h)||0)===0&&(num(dd.work_h)||0)===0;
-      var sa=(sd.acts||[]).map(function(a){return typeof a==='string'?a:(a.label||a.kind||'');}).filter(Boolean);
-      // "off · Golf" contradicts itself. A day with no work but something on it
-      // is not an off day, it is a day with no work in it.
-      var saidTxt;
-      if(off) saidTxt=sa.length?sa.slice(0,2).join(', '):'<span class="off">off</span>';
-      else{
-        saidTxt=sd.work_h!=null?one(sd.work_h)+' h work':'&mdash;';
-        if(sa.length) saidTxt+=' · '+sa.slice(0,2).join(', ');
-      }
-      var didTxt=dd.logged?((dd.work_h!=null?one(dd.work_h)+' h':'')
-        +((dd.acts||[]).length?' · '+(dd.acts||[]).map(function(a){return typeof a==='string'?a:(a.label||a.kind||'');}).filter(Boolean).slice(0,2).join(', '):'')):'';
-      if(!didTxt) didTxt=d.ahead?'<span class="off">ahead</span>':'<span class="off">nothing yet</span>';
-      h+='<tr'+(d.is_today?' class="today"':'')+'><td class="d">'+esc(d.abbr||'')+' '+esc(d.dnum||'')
-       +'</td><td class="sd">'+saidTxt+'</td><td class="dd">'+didTxt+'</td></tr>';
-    });
-    h+='</table><div class="sub" style="margin-top:10px">What you said your week looks like, against what the record actually holds.</div></div>';
-  }
-
-  /* flags */
-  var fl=j.flags||[];
-  if(fl.length){
-    h+='<div class="card"><div class="lab">What we noticed</div>';
-    fl.forEach(function(f){
-      var t=f.tone==='flag'?'flag':f.tone==='watch'?'watch':'accent';
-      h+='<div class="fl"><span class="dot" style="background:var(--'+t+')"></span><div>'
-       +'<div class="s">'+esc(f.short)+'</div><div class="l">'+esc(f.line)+'</div></div></div>';
+  /* what they actually did */
+  var trends=(a.trends||[]).filter(function(x){return (num(x.times)||0)>0;});
+  if(trends.length){
+    h+='<div class="card"><div class="lab">What you actually did</div>';
+    trends.forEach(function(x){
+      var d=[];
+      if(x.minutes) d.push(one(x.minutes)+' min');
+      if(x.miles) d.push(one(x.miles)+' mi');
+      h+='<div class="tr"><span class="k">'+esc(x.label||x.kind)+'</span>'
+       +'<span class="c">&times;'+esc(x.times)+(d.length?' &middot; '+esc(d.join(' · ')):'')+'</span></div>';
     });
     h+='</div>';
   }
 
-  /* the record itself */
-  var foot=rec.foot||{}, tr=foot.training||{}, wlk=foot.walking||{};
-  h+='<div class="card"><div class="lab">On the record</div><div class="idrow">'
-   +'<div class="idc"><div class="k">DAYS LOGGED</div><div class="v">'+esc(rec.days_logged||0)+'</div></div>'
-   +'<div class="idc"><div class="k">SINCE</div><div class="v">'+esc(rec.first_day||'&mdash;')+'</div></div>';
-  // a pair of zeroes is noise, not information. Only show foot miles once
-  // there are some.
-  var anyFoot=(num(tr.miles)||0)>0||(num(wlk.miles)||0)>0;
-  if(anyFoot){
-    if((num(tr.miles)||0)>0) h+='<div class="idc"><div class="k">FOOT TRAINING</div><div class="v">'+one(tr.miles)+' mi</div></div>';
-    if((num(wlk.miles)||0)>0) h+='<div class="idc"><div class="k">WALKED</div><div class="v">'+one(wlk.miles)+' mi</div></div>';
-  }
-  h+='</div>';
-  if(anyFoot) h+='<div class="sub" style="margin-top:10px">Foot training is runs, hikes and rucks. Walks are counted, and counted apart, because they are recovery rather than training.</div>';
-  h+='</div>';
-
-  /* the last 28 days */
-  var days=(rec.days||[]).filter(function(d){return d.sleep!=null||d.work!=null||d.battery!=null||(d.acts||[]).length;});
-  if(days.length){
-    h+='<div class="card"><div class="lab">The last 28 days</div>'
-     +'<table><tr><th>Day</th><th>Sleep</th><th>Work</th><th>Battery</th><th>Did</th></tr>';
-    days.forEach(function(d){
-      var acts=(d.acts||[]).map(function(a){
-        return (a.label||a.kind)+(a.mi?' '+one(a.mi)+' mi':a.min?' '+one(a.min)+' min':'');}).join(', ');
-      h+='<tr><td class="d">'+esc(d.d)+'</td>'
-       +'<td>'+(d.sleep!=null?one(d.sleep):'&mdash;')+'</td>'
-       +'<td>'+(d.work!=null?one(d.work):'&mdash;')+'</td>'
-       +'<td style="color:var(--'+toneFor(d.battery)+');font-weight:700">'+(d.battery!=null?one(d.battery):'&mdash;')+'</td>'
-       +'<td class="sd">'+esc(acts||'')+'</td></tr>';
+  /* the week as it stands, which is what the first button changes */
+  var wkd=(j.week&&j.week.days)||[];
+  if(wkd.length){
+    h+='<div class="card"><div class="lab">Your week, as it stands</div>'
+     +'<table><tr><th>Day</th><th>Planned</th></tr>';
+    wkd.forEach(function(d){
+      var sd=d.said||{};
+      var sa=(sd.acts||[]).map(function(x){return typeof x==='string'?x:(x.label||x.kind||'');}).filter(Boolean);
+      var off=(num(sd.work_h)||0)===0;
+      var t;
+      if(off) t=sa.length?sa.slice(0,2).join(', '):'<span class="off">off</span>';
+      else{ t=one(sd.work_h)+' h work'; if(sa.length) t+=' · '+sa.slice(0,2).join(', '); }
+      h+='<tr><td class="d">'+esc(d.abbr||'')+'</td><td>'+t+'</td></tr>';
     });
-    h+='</table></div>';
+    h+='</table>'
+     +'<div class="sub">This is the shape the next block is measured against. If it is wrong, '
+     +'everything measured against it is wrong too.</div>'
+     +'<button class="cta alt" id="layoutBtn">Change my week</button>'
+     +'<div id="layoutBox" class="hide"><textarea id="layoutNote" '
+     +'placeholder="What should change? For example: golf moved to Tuesday and Saturday, '
+     +'and I never train five days."></textarea>'
+     +'<button class="cta" id="layoutSend">Send this</button></div>'
+     +'<div id="layoutDone" class="done hide">Got it. That is on the record and it will be '
+     +'looked at before your next block.</div>'
+     +'</div>';
   }
 
-  h+='<a class="cta" href="/log?k='+encodeURIComponent(q('k'))+'">Log today</a>'
-   +'<div class="foot">This page is yours and the address is private. Nothing here is shared.<br>'
+  /* the question at the bottom */
+  h+='<div class="card"><div class="lab">Before the next block</div>'
+   +'<div class="ask">Is this working the way you want it to?</div>'
+   +'<div class="sub" style="margin-top:0">Nothing here is automatic. If the answer is no, '
+   +'the next block gets built differently.</div>'
+   +'<div class="two"><button class="cta alt" id="satYes">Yes, keep going</button>'
+   +'<button class="cta alt" id="satNo">No, change it</button></div>'
+   +'<div id="satBox" class="hide"><textarea id="satNote" '
+   +'placeholder="What is off? Say it plainly."></textarea>'
+   +'<button class="cta" id="satSend">Send this</button></div>'
+   +'<div id="satDone" class="done hide"></div>'
+   +'</div>';
+
+  h+='<a class="cta" href="/log?k='+encodeURIComponent(TOKEN)+'">Log today</a>'
+   +'<div class="foot">This page is yours and the address is private.<br>'
    +'Everything on it comes from what you logged.</div>';
 
-  document.getElementById('page').innerHTML=h;
-  document.getElementById('page').className='';
+  var page=document.getElementById('page');
+  page.innerHTML=h; page.className='';
   document.getElementById('boot').className='hide';
+  wireActions();
+  loadFace(j);
+}
+
+/* the photograph is signed for an hour, never public */
+function loadFace(j){
+  if(!j.has_photo) return;
+  fetch(SB+'/functions/v1/face',{method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({action:'url',token:TOKEN})})
+  .then(function(r){return r.json();})
+  .then(function(o){
+    if(!o||!o.url) return;
+    var img=document.getElementById('face'), ph=document.getElementById('facePh');
+    img.onload=function(){img.style.visibility='visible'; if(ph) ph.remove();};
+    img.src=o.url;
+  }).catch(function(){});
+}
+
+function wireActions(){
+  var on=function(id,fn){var el=document.getElementById(id); if(el) el.onclick=fn;};
+
+  on('layoutBtn',function(){
+    document.getElementById('layoutBox').className='';
+    document.getElementById('layoutBtn').className='hide';
+  });
+  on('layoutSend',function(){
+    var btn=this; btn.disabled=true; btn.textContent='Sending';
+    rpc('block_respond',{p_token:TOKEN,p_kind:'layout',p_answer:'change',
+      p_note:document.getElementById('layoutNote').value})
+    .then(function(){
+      document.getElementById('layoutBox').className='hide';
+      document.getElementById('layoutDone').className='done';
+    }).catch(function(){ btn.disabled=false; btn.textContent='Send this'; });
+  });
+
+  var answer='';
+  var openSat=function(a){
+    answer=a;
+    document.getElementById('satBox').className='';
+    document.getElementById('satNote').placeholder = a==='yes'
+      ? 'Anything you would still change? Optional.'
+      : 'What is off? Say it plainly.';
+  };
+  on('satYes',function(){openSat('yes');});
+  on('satNo',function(){openSat('no');});
+  on('satSend',function(){
+    var btn=this; btn.disabled=true; btn.textContent='Sending';
+    rpc('block_respond',{p_token:TOKEN,p_kind:'satisfaction',p_answer:answer,
+      p_note:document.getElementById('satNote').value})
+    .then(function(){
+      document.getElementById('satBox').className='hide';
+      var d=document.getElementById('satDone');
+      d.textContent = answer==='yes'
+        ? 'Good. The next block carries on from this one.'
+        : 'Got it. The next block gets built differently, and somebody reads this.';
+      d.className='done';
+    }).catch(function(){ btn.disabled=false; btn.textContent='Send this'; });
+  });
 }
 
 (async function(){
-  var k=q('k');
+  TOKEN=q('k');
   function fail(){document.getElementById('boot').className='hide';
                   document.getElementById('err').className='card';}
-  if(!k) return fail();
+  if(!TOKEN) return fail();
   try{
-    var res=await fetch(SB+'/rest/v1/rpc/record_page',{
-      method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},
-      body:JSON.stringify({p_token:k})});
-    var j=await res.json();
+    var j=await rpc('record_page',{p_token:TOKEN});
     if(!j||j.ok!==true) return fail();
-    document.title=(j.identity&&j.identity.first_name?j.identity.first_name+"'s":'Your')+' record - HyperSpeed';
+    document.title=(j.identity&&j.identity.first_name?j.identity.first_name+"'s":'Your')
+                   +' block - HyperSpeed';
     render(j);
   }catch(e){ fail(); }
 })();
