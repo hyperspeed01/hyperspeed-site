@@ -48,11 +48,16 @@ p{margin:0 0 12px}
 .bsub{font-family:ui-monospace,monospace;font-size:8.5px;letter-spacing:1.1px;
  color:var(--herodim);margin-top:4px}
 
-/* the longitudinal block bar: one cell per day */
-.blockbar{display:flex;gap:2px;margin:18px 0 0;height:30px;align-items:flex-end}
-.blockbar i{flex:1;border-radius:2px;background:var(--herocell);min-width:2px;height:100%}
+/* THE BATTERY. A battery, not a chart and not a row of blocks. It is the
+   longitudinal element on the card: full width, under the person. */
+.batwrap{display:flex;align-items:center;gap:0;margin:16px 0 0}
+.shell{display:flex;align-items:center;gap:3px;flex:1;border:2px solid var(--heroink);
+ border-radius:8px;padding:4px;opacity:.92}
+.shell i{flex:1;height:20px;border-radius:2px;background:var(--herocell);min-width:3px}
+.nub{width:5px;height:12px;background:var(--heroink);border-radius:0 2px 2px 0;opacity:.92;
+ flex:0 0 5px}
 .bk{display:flex;justify-content:space-between;font-family:ui-monospace,monospace;
- font-size:8.5px;letter-spacing:.7px;color:var(--herodim);margin-top:7px}
+ font-size:8.5px;letter-spacing:.7px;color:var(--herodim);margin-top:8px}
 
 /* verdict chips */
 .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:2px}
@@ -134,6 +139,17 @@ function rpc(fn,body){
     body:JSON.stringify(body)}).then(function(r){return r.json();});
 }
 
+/* A battery. Ten cells in a casing with a terminal nub, spanning the card.
+   Not a chart, not a row of day blocks. */
+function batteryWide(pct,tone){
+  var lit=Math.max(0,Math.min(10,Math.round((num(pct)||0)/10))),cells='';
+  for(var i=0;i<10;i++){
+    cells+='<i style="background:'+(i<lit?'var(--'+tone+')':'var(--herocell)')+'"></i>';
+  }
+  return '<div class="batwrap"><span class="shell">'+cells+'</span>'
+       + '<span class="nub"></span></div>';
+}
+
 function toneFor(v){var n=num(v);return n===null?'dim':n>=70?'good':n>=50?'watch':'flag';}
 function wordFor(v){var n=num(v);return n===null?'':n>=70?'CHARGED':n>=50?'HOLDING':'DEPLETED';}
 
@@ -210,21 +226,11 @@ function render(j){
    +'<div class="bsub">'+(lat!=null?wordFor(lat):'NOT SCORED')+'</div></div>'
    +'</div>';
 
-  /* the longitudinal bar: one cell per day of the block */
-  var days=(blk.days||[]);
-  if(days.length){
-    h+='<div class="blockbar">';
-    days.forEach(function(d){
-      var v=num(d.battery);
-      if(d.ahead) h+='<i style="opacity:.25;height:34%"></i>';
-      else if(!d.logged) h+='<i style="background:transparent;border:1px dashed rgba(255,255,255,.22);height:34%"></i>';
-      else if(v===null) h+='<i style="height:34%"></i>';
-      else h+='<i style="height:'+Math.max(22,v)+'%;background:var(--'+toneFor(v)+')"></i>';
-    });
-    h+='</div><div class="bk"><span>'+esc(blk.from||'')+'</span>'
-     +'<span>'+esc(blk.logged||0)+' LOGGED &middot; '+esc(blk.missed||0)+' MISSED</span>'
-     +'<span>'+esc(blk.to||'')+'</span></div>';
-  }
+  /* the battery, full width, directly under the person */
+  h+=batteryWide(lat, tn);
+  h+='<div class="bk"><span>'+esc(blk.from||'')+'</span>'
+   +'<span>'+esc(blk.logged||0)+' LOGGED &middot; '+esc(blk.missed||0)+' MISSED</span>'
+   +'<span>'+esc(blk.to||'')+'</span></div>';
   h+='</div>';
 
   /* what this block says */
